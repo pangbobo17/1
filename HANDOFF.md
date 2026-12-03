@@ -29,6 +29,7 @@
 - **配音**：ElevenLabs，**Eric**（VO），模型 `eleven_flash_v2_5`（便宜档，不用高级模型），**`language_code: 'en'` 必须强制**（否则个别句子会跑成别的口音）。VO speed .88；角色 speed .95。
 - **音乐**：BGM 和 SFX 在旁白时压低（ducking）。注意：制作 prompt 原文要求"使用真实的免版权音乐，不要自己生成"，上一期用的是 `music.py` 程序化生成的配乐——**下一期开工前跟用户确认用哪种**。
 - 每 3–4 秒切镜头，不允许 10 秒以上的静止画面。
+- **画面连续性（硬规矩，不许出现跳变）**：跨越多个镜头的卡片、图解、道具动画，计时一律跟着**台词或全局时间**（`t - at(key)`），**不准用镜头内时间 `lt`**——否则一切镜动画就从头重播。在一句台词中间加切镜时，只换背景/机位，前景的卡片和图解必须连续。每章 build 后必须做切点自查：把每个切点前后各一帧并排出图逐个看，确认没有"动画倒退、元素消失又出现、卡片位置跳一下"；再逐帧扫一遍帧差，所有突变都必须落在计划好的切点上。自查不过不准发预览。
 - 结尾：剧本的结尾台词 + 约 7 秒 end screen（两个视频位 + 订阅位）。
 
 ## 3. 目录结构
@@ -60,7 +61,7 @@ docs/characters/  固定角色 you 的设定、绘制源码、头像
    - 角色：`hero(t, x, {...})`、`char('mom', t, x, inch, {...})`、`person(o, t)`；`say(t, key, x, y)` 对白气泡
    - 参考 `episodes/hard-truth/ch02/shots.js`。
 5. **中文字幕**：`chNN/zh.json`（key → 中文）。
-6. **构建**：`WORKERS=4 tools/build.sh NN` → cues → 混音 → 1080p30 渲染 → 烧双语字幕 → `motion.txt` → `contact.png`（接触表，用来自查画面）。
+6. **构建**：`WORKERS=4 tools/build.sh NN` → cues → 混音 → 1080p30 渲染 → 烧双语字幕 → `motion.txt` → `contact.png`（接触表，用来自查画面）。**然后做切点自查（见第 2 节"画面连续性"），不过不准发。**
 7. **全片预览**：`tools/assemble_preview.sh` → `HARD-TRUTH_preview_1080p.mp4` + 拼接 srt（改脚本里的文件名）。然后 `python3 tools/motion.py <全片>`。
 8. **改版对比**：`tools/compare.py`（v1/v2 同一句台词处各截一段，顶部标注改了什么）。drawtext 标签里**不要出现 `%`**。
 9. **4K 成片**：`tools/final4k.sh`（每章 `prender.sh chNN 60 2`，`VB=30M` 直接按 30 Mbps 编码，音频逐章 loudnorm −14 LUFS 后对齐视频时长拼接）。可断点续跑（已完成的 `final/vNN.mp4` 会跳过）。然后按 `final/vdur.txt` 重新对齐英文 srt。
@@ -73,6 +74,7 @@ docs/characters/  固定角色 you 的设定、绘制源码、头像
 
 ## 6. 踩过的坑
 
+- EP2 第 1 章：为提高运动量在一句台词中间加了切镜，图解动画用的是镜头内时间 `lt`，切镜后从头重播，观众看到明显一跳（用户发现）。见第 2 节"画面连续性"。
 - 全片运动量不达标的常见位置：FACT 卡、手机屏幕特写、角色静站的镜头。解法：镜头推进（engine 里每个镜头默认 +10% 推镜）、卡片闪光粒子 `cardSparkles`、卡片位移/旋转摆动、加大 cam 起止差。
 - `while read` 循环里调用 ffmpeg/渲染会吃掉 stdin → 用 `while read -u 3 ...; done 3< file`。
 - 等待函数叫 `Wt()`，不要叫 `W`（和常量冲突）。
