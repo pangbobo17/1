@@ -16,7 +16,7 @@
 - 不要在片中加订阅条（用户试过后明确不要）。
 - **固定主角 you**：见 `docs/characters/YOU.md`（黑色圆头、两只白色椭圆眼、无嘴、黄色毛线帽、橙色卫衣）。每期都用它，不要重新设计。
 - 别的频道的参考图只是参考风格，不要照搬其角色。
-- ElevenLabs 密钥：**不要让用户把密钥贴到聊天里**。用 `request_credential`（host `api.elevenlabs.io`，header `xi-api-key`）让用户在安全表单里填；代码里 header 写 `proxy-injected`，由代理注入。
+- ElevenLabs 密钥：用户已放在本项目文档 **`Eric Api`** 里。开工时用 `project_read` 读出，写到容器 `~/.secrets/elevenlabs_key`（chmod 600），`tts_el.py` 从环境变量 `ELEVEN_API_KEY` 读取。**密钥绝不写进仓库、代码、提交信息或聊天回复。** 项目里读不到时再用 `request_credential`（host `api.elevenlabs.io`，header `xi-api-key`，代码里写 `proxy-injected`）。
 - 提交信息/代码里不要写模型名。
 
 ## 2. 制作规矩（上一期的 production prompt v2，下一期默认沿用，除非用户给新 prompt）
@@ -87,7 +87,7 @@ docs/characters/  固定角色 you 的设定、绘制源码、头像
 
 1. 拿到用户的剧本、分镜、production prompt（若有新 prompt，以新的为准）。
 2. 确认：配乐来源（程序化 vs 免版权曲库）、时长目标、角色表（you 固定）。
-3. 请求 ElevenLabs 凭证（`request_credential`）。
+3. 从项目文档 `Eric Api` 读取 ElevenLabs 密钥（见第 1 节）。
 4. 冷开场先做 30 秒样片给用户确认风格 → 通过后做全片。
 5. 每章 build → 看 contact.png 自查 → 全片拼接 → 全片运动量 → 发 1080p 双语预览。
 6. 用户审片意见 → 改 → 前后对比短片 + v2 预览 → 用户说"过" → 4K60 + 英文 srt → 分卷交付。

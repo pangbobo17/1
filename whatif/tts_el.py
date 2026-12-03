@@ -6,6 +6,6 @@ for i,(who,txt) in enumerate(lines):
     p=f'{out}/{i:02d}.mp3'
     if os.path.exists(p): continue
     r=requests.post(f'https://api.elevenlabs.io/v1/text-to-speech/{V[who]}?output_format=mp3_44100_128',
-      headers={'xi-api-key':'proxy-injected'},json={'text':txt,'model_id':'eleven_flash_v2_5','language_code':'en',
+      headers={'xi-api-key':os.environ.get('ELEVEN_API_KEY','proxy-injected')},json={'text':txt,'model_id':'eleven_flash_v2_5','language_code':'en',
       'voice_settings':SET.get(who,dict(stability=.35,similarity_boost=.8,style=.35,use_speaker_boost=True,speed=.95))},timeout=60)
     r.raise_for_status(); open(p,'wb').write(r.content); print(i,who,txt)
