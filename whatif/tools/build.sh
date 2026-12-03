@@ -10,3 +10,4 @@ tools/prender.sh $d 30 1 $DUR $d/video_1080.mp4 ${WORKERS:-4}
 ffmpeg -y -loglevel error -i $d/video_1080.mp4 -i $d/mix.wav -vf "ass=$d/bi.ass:fontsdir=lib" -c:v libx264 -crf 18 -preset medium -pix_fmt yuv420p -af "loudnorm=I=-14:TP=-1.5:LRA=11" -ar 48000 -c:a aac -b:a 192k -shortest $d/${d}_preview_1080p.mp4
 python3 tools/motion.py $d/video_1080.mp4 | tee $d/motion.txt
 ffmpeg -loglevel error -y -i $d/${d}_preview_1080p.mp4 -vf "fps=1,scale=320:-1,tile=8x8" -frames:v 1 $d/contact.png
+python3 tools/cutcheck.py $d

@@ -36,22 +36,33 @@ if missing: print('MISSING SFX',missing)
 mix=vo+mus+fx*.75
 mix=np.tanh(mix*1.05)*.95
 sf.write(f'{d}/mix.wav',np.stack([mix,mix],1),SR)
-zh=json.load(open(f'{d}/zh.json')) if os.path.exists(f'{d}/zh.json') else {}
 def srt(x): h=int(x//3600); m=int(x%3600//60); s=x%60; return f"{h:02}:{m:02}:{int(s):02},{int((s%1)*1000):03d}"
 def ass(x): h=int(x//3600); m=int(x%3600//60); s=x%60; return f"{h}:{m:02}:{int(s):02}.{int((s%1)*100):02d}"
+zh=json.load(open(f'{d}/zh.json')) if os.path.exists(f'{d}/zh.json') else {}
+# optional long-line splits: chNN/en_split.json {key:"part1|part2"} with zh.json value "zh1|zh2" (same count)
+esp=json.load(open(f'{d}/en_split.json')) if os.path.exists(f'{d}/en_split.json') else {}
 V=sorted(C['vo'],key=lambda v:v['t']); cues=[]
 for i,v in enumerate(V):
     a=v['t']; b=max(a+v['d']+.3,a+.9)
     if i+1<len(V): b=min(b,V[i+1]['t']-.05)
-    cues.append((a,b,v['k']))
-for fn,get in (('captions.en.srt',lambda k:txt[k]),('captions.zh.srt',lambda k:zh.get(k,''))):
+    k=v['k']
+    if k in esp:
+        ep=esp[k].split('|'); zp=zh.get(k,'').split('|') if zh.get(k) else ['']*len(ep)
+        assert len(ep)==len(zp), k
+        tot=sum(len(p) for p in ep); acc=0
+        for j,(e1,z1) in enumerate(zip(ep,zp)):
+            a1=v['t']+v['d']*acc/tot; acc+=len(e1)
+            b1=v['t']+v['d']*acc/tot-.05 if j+1<len(ep) else b
+            cues.append((a1,b1,(e1.strip(),z1.strip())))
+    else: cues.append((a,b,(txt[k],zh.get(k,''))))
+for fn,ix in (('captions.en.srt',0),('captions.zh.srt',1)):
     with open(f'{d}/{fn}','w') as f:
-        for i,(a,b,k) in enumerate(cues): f.write(f"{i+1}\n{srt(a)} --> {srt(b)}\n{get(k)}\n\n")
+        for i,(a,b,k) in enumerate(cues): f.write(f"{i+1}\n{srt(a)} --> {srt(b)}\n{k[ix]}\n\n")
 hdr=open('tools/ass_header.txt').read()
 with open(f'{d}/bi.ass','w') as f:
     f.write(hdr)
     for a,b,k in cues:
-        e=txt[k].replace('\n',' '); z=zh.get(k,'')
+        e=k[0].replace('\n',' '); z=k[1]
         f.write(f"Dialogue: 0,{ass(a)},{ass(b)},Bi,,0,0,0,,{e}"+(f"\\N{{\\fnWenQuanYi Zen Hei\\fs46}}{z}" if z else '')+"\n")
-nz=[k for a,b,k in cues if k not in zh]
+nz=[v['k'] for v in V if v['k'] not in zh]
 print(d,'mix ok',round(T,2),'missing zh:',nz if nz else 'none')

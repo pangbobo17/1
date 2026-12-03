@@ -80,7 +80,7 @@ function person(o, t) {
   out += `<circle cx="0" cy="${hy}" r="18.5" fill="url(#headG)"/>`;
   out += `<ellipse cx="-7" cy="${hy - 9}" rx="5.5" ry="3" fill="#fff" opacity=".13" transform="rotate(-30 -7 ${hy - 9})"/>`;
   out += eyes(o, t, hy);
-  if (o.hair === 'beanie') out += `<path d="M-18.2,${hy - 9} Q-17,${hy - 27} 0,${hy - 27.5} Q17,${hy - 27} 18.2,${hy - 9} Z" fill="#ffc93c"/><rect x="-19.5" y="${hy - 14}" width="39" height="7" rx="3.5" fill="#f2a200"/><circle cx="0" cy="${hy - 29}" r="4.5" fill="#ffdf73"/><path d="M-11,${hy - 16} v-5 M-5.5,${hy - 16} v-7 M0,${hy - 16} v-8 M5.5,${hy - 16} v-7 M11,${hy - 16} v-5" stroke="#e8a800" stroke-width="1.1" opacity=".6"/>`;
+  if (o.hair === 'beanie') out += `<g transform="rotate(${o.beanieTilt || 0} 0 ${hy})">` + `<path d="M-18.2,${hy - 9} Q-17,${hy - 27} 0,${hy - 27.5} Q17,${hy - 27} 18.2,${hy - 9} Z" fill="#ffc93c"/><rect x="-19.5" y="${hy - 14}" width="39" height="7" rx="3.5" fill="#f2a200"/><circle cx="0" cy="${hy - 29}" r="4.5" fill="#ffdf73"/><path d="M-11,${hy - 16} v-5 M-5.5,${hy - 16} v-7 M0,${hy - 16} v-8 M5.5,${hy - 16} v-7 M11,${hy - 16} v-5" stroke="#e8a800" stroke-width="1.1" opacity=".6"/>` + `</g>`;
   if (o.hair === 'bun') out += `<path d="M-18.5,${hy - 2} Q-19,${hy - 21} 0,${hy - 21} Q19,${hy - 21} 18.5,${hy - 2} Q12,${hy - 12} 0,${hy - 13} Q-12,${hy - 12} -18.5,${hy - 2}Z" fill="${o.hairC}"/><circle cx="0" cy="${hy - 24}" r="8" fill="${o.hairC}"/>`;
   if (o.hair === 'bob') out += `<path d="M-19,${hy - 2} Q-20,${hy - 22} 0,${hy - 22} Q20,${hy - 22} 19,${hy - 2} Q10,${hy - 9} 2,${hy - 8} Q-8,${hy - 7} -19,${hy - 2}Z" fill="${o.hairC}"/><path d="M-12,${hy - 17} Q-4,${hy - 21} 6,${hy - 18}" stroke="#fff" stroke-width="1.6" opacity=".45" fill="none" stroke-linecap="round"/>`;
   if (o.hair === 'neat') out += `<path d="M-18.5,${hy - 3} Q-19,${hy - 21} 0,${hy - 21} Q19,${hy - 21} 18.5,${hy - 3} Q14,${hy - 14} -2,${hy - 14} Q-14,${hy - 13} -18.5,${hy - 3}Z" fill="${o.hairC}"/>`;
@@ -103,6 +103,8 @@ function eyes(o, t, hy) {
     else if (m === 'hearts') { const sc = 1 + Math.sin(t * 12) * .08; s += `<path transform="translate(${ex},${ey}) scale(${sc})" d="M0,4 C-7,-1 -5,-7 0,-3.5 C5,-7 7,-1 0,4Z" fill="#ff6fa3" stroke="#fff" stroke-width=".8"/>`; }
     else if (m === 'squint') s += `<path d="M${ex - 4.2},${ey - 1} L${ex + 4.2},${ey - 1 - side * 1.5} Q${ex + 4},${ey + 3} ${ex},${ey + 3} Q${ex - 4},${ey + 3} ${ex - 4.2},${ey - 1}Z" fill="#fff"/>`;
     else if (m === 'worried') s += `<path d="M${ex - 4},${ey - 3 - side * 2.2} L${ex + 4},${ey - 3 + side * 2.2} Q${ex + 4.6},${ey + 5.5} ${ex},${ey + 6} Q${ex - 4.6},${ey + 5.5} ${ex - 4},${ey - 3 - side * 2.2}Z" fill="#fff"/>`;
+    else if (m === 'closed') s += `<path d="M${ex - 4.2},${ey + 1} Q${ex},${ey + 3.5} ${ex + 4.2},${ey + 1}" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+    else if (m === 'frown') s += `<path d="M${ex - 4},${ey - 3 + side * 2.4} L${ex + 4},${ey - 3 - side * 2.4} Q${ex + 4.4},${ey + 5} ${ex},${ey + 5.5} Q${ex - 4.4},${ey + 5} ${ex - 4},${ey - 3 + side * 2.4}Z" fill="#fff"/>`;
     else if (m === 'shock') s += `<ellipse cx="${ex + side * .6}" cy="${ey - 1}" rx="5" ry="${7.6 * blink}" fill="#fff"/>`;
     else s += `<ellipse cx="${ex}" cy="${ey}" rx="4.2" ry="${6.4 * blink}" fill="#fff"/>`;
   }
