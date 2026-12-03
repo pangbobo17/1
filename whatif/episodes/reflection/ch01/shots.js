@@ -2,43 +2,6 @@
 // Reflection = "opposite" copy: drawn UNFLIPPED (hands land on the wrong side); facial moves mapped to their opposites.
 // Hero at x=470 facing camera, mirror on the right (MIR), reflection at x=900.
 // RULE: anything that spans several shots is timed off a line (t - at(key)), never the shot-local `lt`.
-const HPX = 69 * PX_PER_IN, S29 = HPX / 100;           // hero height in px, body-unit scale
-const RX = 900;                                          // reflection x
-const HEADY = GROUND - 83 * S29;                         // head-centre world y for a standing hero
-const FING = n => { let s = ''; for (let i = 0; i < n; i++) s += `<path transform="rotate(${(i - (n - 1) / 2) * 24})" d="M0,0 v-16" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/>`; return s; };
-const DOWN = [[-19, -35], [19, -35]];
-const BEANIE_HAND = t => [20 + Math.sin(t * 18) * 1.2, -104];
-const mix = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
-const dark = (a = .55) => `<rect x="-400" y="-300" width="2100" height="1300" fill="#0d0b1e" opacity="${a}"/>`;
-const floorStrip = `<rect x="${MIR.x}" y="${GROUND - 4}" width="${MIR.w}" height="40" fill="#8fbccc"/>`;
-// close-up camera: puts the face (head centre at world x, hy) at screen height `sy`, clear of the subtitle band
-const CF = (x, z, sy = 290, hy = HEADY) => C(z, x, hy + (360 - sy) / z);
-
-function bath(t, h, r, o = {}) {
-  let w = bathroomSide(t) + (o.switchOn ? lightSwitch() : '') + mirrorBack() + mirrorFront(floorStrip + (r ? person(r, t) : '') + (o.inMirror || ''));
-  w += sinkEdge(560, 470, 360);
-  if (h) w += person(h, t);
-  if (o.dark) w += dark(o.dark);
-  return w + (o.extra || '');
-}
-function lightSwitch() { return `<rect x="370" y="388" width="46" height="70" rx="8" fill="#f4f1ea" stroke="#c9c2b4" stroke-width="3"/><rect x="386" y="406" width="14" height="22" rx="4" fill="#d8d2c4"/>`; }
-const HH = (t, x, o = {}) => hero(t, x, Object.assign({ look: 1 }, o));
-const R = (t, h, o = {}) => Object.assign({}, h, { x: RX, flip: false, talk: false, look: -1, lookY: 0 }, o);   // opposite copy, unflipped
-
-// ---------- sync bar (this episode's fixed prop) ----------
-function syncBar(cx, cy, s, v, a = 1) {
-  const PX = 110, x = clamp(v, -1.6, 1.6) * PX, ahead = v > .05, col = ahead ? '#ff7a3d' : '#4ecdc4';
-  let g = `<g transform="translate(${cx},${cy}) scale(${s})" opacity="${a}" filter="url(#ds)"><rect x="-230" y="-58" width="460" height="104" rx="26" fill="#1b1a2a"/>`;
-  g += label(-206, -26, 'SYNC', 22, 700, '#ffd23f', 'start') + label(206, -26, (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + ' s', 22, 700, ahead ? '#ff7a3d' : '#fff', 'end');
-  g += `<rect x="-180" y="-4" width="360" height="12" rx="6" fill="#3a3650"/>`;
-  for (const k of [-1, 0, 1]) g += `<rect x="${k * PX - 1.5}" y="-10" width="3" height="24" rx="1.5" fill="${k ? '#6d6880' : '#fff'}"/>`;
-  g += label(-180, 36, 'BEHIND', 15, 700, '#9b95b3', 'start') + label(180, 36, 'AHEAD', 15, 700, '#9b95b3', 'end');
-  g += `<g transform="translate(${x},2)"><path d="M-10,-22 L10,-22 L0,-8Z" fill="${col}"/><circle cx="0" cy="0" r="10" fill="${col}" stroke="#fff" stroke-width="3"/></g></g>`;
-  return g;
-}
-
-// dark pill caption (readable over any background)
-function tag(txt, x, y, col = '#ffd23f', fs = 34) { const w = txt.length * fs * .62 + 48; return `<g transform="translate(${x},${y})" filter="url(#ds)"><rect x="${-w / 2}" y="${-fs * .95}" width="${w}" height="${fs * 1.5}" rx="${fs * .75}" fill="#1b1a2a" opacity=".88"/>${label(0, fs * .12, txt, fs, 700, col)}</g>`; }
 // ---------- poses ----------
 // hero lifts LEFT hand (screen right, nearest the mirror) to straighten the crooked beanie; it straightens as the hand lands
 function fixPose(t, t0, o = {}) {
@@ -102,7 +65,6 @@ function sh_down(t, lt) {
   const h = HH(t, 470, { hands: [DOWN[0], mix(BEANIE_HAND(t), DOWN[1], k)], mood: 'worried' });
   return { world: bath(t, h, R(t, h, { mood: 'worried' })) };
 }
-const REST = (o = {}) => Object.assign({ hands: DOWN }, o);
 function sh_smile(t, lt) { const h = HH(t, 470, REST({ mood: t > at('l') + .3 ? 'happy' : 'normal' })); return { world: bath(t, h, R(t, h, { mood: 'normal' })) }; }
 function sh_frown(t, lt) { const h = HH(t, 470, REST({ mood: 'happy' })); const f = t > at('m') + .15; return { world: bath(t, h, R(t, h, { mood: f ? 'frown' : 'normal', dy: f && t < at('m') + .4 ? 3 : 0 })) }; }
 function sh_nod(t, lt) {
@@ -112,14 +74,21 @@ function sh_nod(t, lt) {
   const r = R(t, h, { mood: 'frown', look: shk * 1.1, rot: shk * 4, lookY: 0, dy: 0 });
   return { world: bath(t, h, r) + say(t, 'p', 560, 220, { tail: 'left' }) };
 }
-function sh_eyes(t, lt) {
-  const shut = t >= at('q') + .4 && t < at('r') + .25;
-  const h = HH(t, 470, REST({ mood: shut ? 'closed' : 'normal', dy: shut ? Math.sin(t * 40) * 1.2 : 0, rot: shut ? Math.sin(t * 3) * 2 : 0 }));
-  const r = R(t, h, { mood: shut ? 'normal' : (t >= at('r') + .25 ? 'closed' : 'normal'), look: -1, rot: 0, dy: 0 });
-  let ex = '';
-  [['1', 1.4], ['2', 2.0], ['3', 2.6]].forEach(([n, d], i) => { const t0 = at('q') + d; if (t >= t0 && t < t0 + .55 && t < at('r')) ex += bigText(t, t0, 470 + i * 40, 170, n, { fs: 110, fill: '#ffd23f', rot: (i - 1) * 10 }); });
-  return { world: bath(t, h, r) + ex };
+// eyes: shared state, timed off lines q/r. While you have your eyes shut, it keeps its eyes OPEN (watching you); the instant yours open, its snap shut.
+const SHUT = t => t >= at('q') + .4 && t < at('r') + .35;
+function eyesWorld(t) {
+  const shut = SHUT(t);
+  const h = HH(t, 470, REST({ mood: shut ? 'closed' : 'normal', dy: shut ? Math.sin(t * 40) * 1.2 : 0 }));
+  const r = R(t, h, { mood: shut ? 'normal' : (t >= at('r') + .35 ? 'closed' : 'normal'), look: -1, lookY: 0, rot: 0, dy: 0 });
+  return bath(t, h, r);
 }
+function counts(t) { // 1-2-3 in screen space so it reads in any shot
+  let ex = '';
+  [['1', 1.0], ['2', 1.6], ['3', 2.2]].forEach(([n, d], i) => { const t0 = at('q') + d; if (t >= t0 && t < t0 + .55 && t < at('r')) ex += bigText(t, t0, 560 + i * 80, 150, n, { fs: 110, fill: '#ffd23f', rot: (i - 1) * 10 }); });
+  return ex;
+}
+function sh_eyesYou(t, lt) { return { world: eyesWorld(t), screen: counts(t) }; }
+function sh_eyesIt(t, lt) { return { world: eyesWorld(t), screen: counts(t) }; }
 function sh_lean(t, lt) {
   const k = ioc(seg(t, at('s') + .2, at('s') + 1.1));
   const h = HH(t, lerp(470, 395, k), REST({ mood: 'shock' }));
@@ -146,13 +115,6 @@ function sh_thu(t, lt) {
   return { world: bath(t, h, r), screen: tag('THURSDAY', 200, 80) + flashFX(t) };
 }
 // FRIDAY: night crosswalk, glass bus shelter; its reflection lunges forward, a headlight streaks past
-function nightStreet(t) {
-  let s = street(t) + `<rect x="-700" y="-400" width="3300" height="1400" fill="#0b0d2a" opacity=".72"/>`;
-  for (let i = 0; i < 40; i++) { const x = (rnd(i) * 1600 + t * 300) % 1600 - 160, y = (rnd(i + 9) * 800 + t * 900) % 800 - 80; s += `<path d="M${x},${y} l-6,22" stroke="#9fc4ff" stroke-width="2" opacity=".45"/>`; }
-  for (let x = 120; x < 1200; x += 80) s += `<rect x="${x}" y="690" width="46" height="120" fill="#e8e8f0" opacity=".55"/>`;
-  return s;
-}
-const SHEL = { x: 690, y: 300, w: 300, h: 300 };
 function sh_fri(t, lt) {
   const lunge = ioc(seg(t, at('a') + .2, at('a') + .6));
   const h = HH(t, 520, REST({ mood: 'worried', look: 1 }));
@@ -212,7 +174,12 @@ S(sh_down, { cam: TWO }); L('k', .3);
 S(sh_smile, { cam: [CF(470, 2.4), CF(470, 2.55)] }); L('l', .15);
 S(sh_frown, { cam: [CF(RX, 2.4), CF(RX, 2.6)] }); X('whistlefall', .1, { gain: .6 }); L('m', .35);
 S(sh_nod, { cam: [C(1.3, 690, 330), C(1.45, 690, 320)] }); L('n', .2); L('o', .3); L('p', .4);
-S(sh_eyes, { cam: [C(1.2, 700, 340), C(1.8, 590, 300)] }); L('q', .2); X('tick', 1.4 - DUR.q - .2); X('tick', 2.0 - DUR.q - .2); X('tick', 2.6 - DUR.q - .2); X('pop', .3); L('r', .35);
+{ const t0 = TL.cur;
+  S(sh_eyesYou, { cam: [CF(470, 2.2), CF(470, 2.4)] }); L('q', .2);
+  TL.shots.push({ a: t0 + 1.35, f: sh_eyesIt, cam: [CF(RX, 2.3), CF(RX, 2.6)] });        // insert: it is watching you
+  TL.shots.push({ a: t0 + 2.15, f: sh_eyesYou, cam: [CF(470, 2.4), CF(470, 2.55)] });    // back to you for "3… you open them"
+  X('tick', 1.0 - (TL.cur - t0)); X('tick', 1.6 - (TL.cur - t0)); X('tick', 2.2 - (TL.cur - t0)); }
+S(sh_eyesIt, { cam: [CF(RX, 2.2), CF(RX, 2.45)] }); X('pop', .35); L('r', .35);
 S(sh_lean, { cam: [C(1.15, 660, 350), C(1.4, 650, 320)] }); X('whoosh', .2, { gain: .6 }); L('s', .35);
 MUS('busy', 'mischief');
 S(sh_rule, { cam: [C(1.4, 640, 330), C(1.25, 640, 350)] }); X('cardpop', DUR.t * .45); L('t', .4);

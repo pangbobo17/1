@@ -103,6 +103,7 @@ function eyes(o, t, hy) {
     else if (m === 'hearts') { const sc = 1 + Math.sin(t * 12) * .08; s += `<path transform="translate(${ex},${ey}) scale(${sc})" d="M0,4 C-7,-1 -5,-7 0,-3.5 C5,-7 7,-1 0,4Z" fill="#ff6fa3" stroke="#fff" stroke-width=".8"/>`; }
     else if (m === 'squint') s += `<path d="M${ex - 4.2},${ey - 1} L${ex + 4.2},${ey - 1 - side * 1.5} Q${ex + 4},${ey + 3} ${ex},${ey + 3} Q${ex - 4},${ey + 3} ${ex - 4.2},${ey - 1}Z" fill="#fff"/>`;
     else if (m === 'worried') s += `<path d="M${ex - 4},${ey - 3 - side * 2.2} L${ex + 4},${ey - 3 + side * 2.2} Q${ex + 4.6},${ey + 5.5} ${ex},${ey + 6} Q${ex - 4.6},${ey + 5.5} ${ex - 4},${ey - 3 - side * 2.2}Z" fill="#fff"/>`;
+    else if ((m === 'winkR' && side === 1) || (m === 'winkL' && side === -1)) s += `<path d="M${ex - 4.2},${ey + 1} Q${ex},${ey + 3.5} ${ex + 4.2},${ey + 1}" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
     else if (m === 'closed') s += `<path d="M${ex - 4.2},${ey + 1} Q${ex},${ey + 3.5} ${ex + 4.2},${ey + 1}" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
     else if (m === 'frown') s += `<path d="M${ex - 4},${ey - 3 + side * 2.4} L${ex + 4},${ey - 3 - side * 2.4} Q${ex + 4.4},${ey + 5} ${ex},${ey + 5.5} Q${ex - 4.4},${ey + 5} ${ex - 4},${ey - 3 + side * 2.4}Z" fill="#fff"/>`;
     else if (m === 'shock') s += `<ellipse cx="${ex + side * .6}" cy="${ey - 1}" rx="5" ry="${7.6 * blink}" fill="#fff"/>`;

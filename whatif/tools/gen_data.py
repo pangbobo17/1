@@ -8,4 +8,4 @@ if not os.path.exists(f'ch{n}/index.html'):
     open(f'ch{n}/index.html','w').write('''<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Fredoka;src:url(../lib/Fredoka.ttf);font-weight:300 700}
 html,body{margin:0;background:#000;overflow:hidden}svg{display:block;width:1920px;height:1080px}</style></head>
 <body><svg id="s" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
-<script src="data.js"></script><script src="../lib/base.js"></script><script src="../lib/engine.js"></script><script src="../lib/scenes.js"></script><script src="shots.js"></script></body></html>''')
+<script src="data.js"></script><script src="../lib/base.js"></script><script src="../lib/engine.js"></script><script src="../lib/scenes.js"></script><script src="../lib/ep2.js"></script><script src="shots.js"></script></body></html>''')

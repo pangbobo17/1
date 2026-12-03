@@ -100,5 +100,895 @@
 "VO",
 "While you stand perfectly still."
 ]
+],
+"ch02": [
+[
+"a",
+"VO",
+"You tell work you have a cold."
+],
+[
+"b",
+"VO",
+"Then you pull the big mirror off the closet door, lean it on the living room wall, and set up your phone to film the whole thing."
+],
+[
+"c",
+"VO",
+"If this thing has rules, you're going to find them."
+],
+[
+"d",
+"VO",
+"Test one. Arms."
+],
+[
+"e",
+"VO",
+"You hold both arms straight out, like a T. It does the same. Okay. The middle is the middle."
+],
+[
+"f",
+"VO",
+"You lift one arm up high. The arm across from it drops down."
+],
+[
+"g",
+"VO",
+"Now you drop both arms to your sides and lift one. Its arms can't go any lower. So it lifts the other one. Just like Monday."
+],
+[
+"h",
+"VO",
+"It's not just copying you backward. It looks for the most opposite move it can find."
+],
+[
+"i",
+"VO",
+"Test two. Thumbs."
+],
+[
+"j",
+"VO",
+"Thumbs up. Thumbs down. Up. Down. It never misses."
+],
+[
+"k",
+"VO",
+"Test three. Faces."
+],
+[
+"l",
+"VO",
+"You give it your biggest smile. It gives you the saddest eyes you've ever seen. All droopy and sad."
+],
+[
+"m",
+"VO",
+"You open your eyes super wide. It squeezes its eyes into two tiny lines."
+],
+[
+"n",
+"VO",
+"You wink your left eye. It winks the other one."
+],
+[
+"o",
+"VO",
+"Test four. Fingers."
+],
+[
+"p",
+"VO",
+"You hold up two fingers."
+],
+[
+"q",
+"VO",
+"It holds up three."
+],
+[
+"r",
+"VO",
+"You hold up one. It holds up four."
+],
+[
+"s",
+"VO",
+"You make a fist. It opens its whole hand. All five."
+],
+[
+"t",
+"VO",
+"Two and three. One and four. Zero and five. Every time, it adds up to one full hand."
+],
+[
+"u",
+"VO",
+"This isn't random. It's doing math."
+],
+[
+"v",
+"VO",
+"Scientists actually test animals like this."
+],
+[
+"w",
+"VO",
+"In 1970, chimps in a study figured out the mirror in just a few days."
+],
+[
+"x",
+"VO",
+"They learned the face in the glass was theirs."
+],
+[
+"y",
+"VO",
+"You've had your face your whole life. Right now, you don't know it at all."
+],
+[
+"z",
+"VO",
+"Last test. Speed."
+],
+[
+"za",
+"VO",
+"You go fast. Thumbs up, down, up, down, up, faster and faster, until your arm hurts."
+],
+[
+"zb",
+"VO",
+"It keeps up. Perfect."
+],
+[
+"zc",
+"VO",
+"That night, you watch the video back, frame by frame. Just to be sure."
+],
+[
+"zd",
+"VO",
+"Frame 210. Your thumb is up. Its thumb is down. Good."
+],
+[
+"ze",
+"VO",
+"Frame 211. Same."
+],
+[
+"zf",
+"VO",
+"Frame 212. Your thumb hasn't moved yet. Its thumb is already flipping."
+],
+[
+"zg",
+"VO",
+"It moved first."
+],
+[
+"zh",
+"VO",
+"Just once. Just a tiny bit."
+],
+[
+"zi",
+"VO",
+"You decide your phone is glitchy."
+],
+[
+"zj",
+"VO",
+"Your phone is not glitchy."
+]
+],
+"ch03": [
+[
+"a",
+"VO",
+"Wednesday. You can't call in sick forever."
+],
+[
+"b",
+"VO",
+"On the way out, you tell yourself it's probably just your mirrors. Old glass. Weird light. Something."
+],
+[
+"c",
+"VO",
+"It is not just your mirrors."
+],
+[
+"d",
+"VO",
+"On the bus, a sweet old lady sits across from you. She smiles. You smile back and give her a little nod."
+],
+[
+"e",
+"VO",
+"In the dark bus window right next to her, your reflection frowns at her and shakes its head."
+],
+[
+"f",
+"VO",
+"She's looking right at the window."
+],
+[
+"g",
+"LADY",
+"Well. Good morning to you too."
+],
+[
+"h",
+"VO",
+"She moves to a different seat."
+],
+[
+"i",
+"VO",
+"At the coffee shop, the girl at the counter slides your drink over."
+],
+[
+"j",
+"BARISTA",
+"Is the oat milk okay?"
+],
+[
+"k",
+"VO",
+"You give her a big thumbs up."
+],
+[
+"l",
+"VO",
+"Behind you, in the front window, a big thumbs down."
+],
+[
+"m",
+"BARISTA",
+"Oh. I can make it again."
+],
+[
+"n",
+"YOU",
+"No, no! It's great!"
+],
+[
+"o",
+"VO",
+"You nod hard. In the window, it shakes its head hard."
+],
+[
+"p",
+"VO",
+"She takes your coffee back."
+],
+[
+"q",
+"VO",
+"And here's the thing about the city. It's covered in glass."
+],
+[
+"r",
+"VO",
+"Windows, doors, car doors, phone screens."
+],
+[
+"s",
+"VO",
+"You can thank one guy for that."
+],
+[
+"t",
+"VO",
+"In 1835, a German chemist named Justus von Liebig found a way to coat glass with silver."
+],
+[
+"u",
+"VO",
+"Making mirrors got a whole lot easier."
+],
+[
+"v",
+"VO",
+"Thanks a lot, Justus."
+],
+[
+"w",
+"VO",
+"At work, you get in the elevator. Mirror wall. Of course."
+],
+[
+"x",
+"VO",
+"Your boss steps in right behind you."
+],
+[
+"y",
+"BOSS",
+"Hey. Great job on that report."
+],
+[
+"z",
+"VO",
+"You look down at your shoes, a little shy."
+],
+[
+"za",
+"VO",
+"In the mirror, it looks way, way up at the ceiling. Slow. A huge, slow eye roll."
+],
+[
+"zb",
+"VO",
+"Your boss sees the whole thing."
+],
+[
+"zc",
+"BOSS",
+"Okay then."
+],
+[
+"zd",
+"VO",
+"The doors slide open. He walks out very fast."
+],
+[
+"ze",
+"VO",
+"So you start hiding."
+],
+[
+"zf",
+"VO",
+"You take the stairs. Nine floors."
+],
+[
+"zg",
+"VO",
+"You walk past shop windows looking at your feet."
+],
+[
+"zh",
+"VO",
+"You flip your phone face down so the black screen can't see you."
+],
+[
+"zi",
+"VO",
+"You eat lunch facing a brick wall. Bricks don't reflect."
+],
+[
+"zj",
+"VO",
+"That night, you throw a towel over the bathroom mirror and go to bed without looking."
+],
+[
+"zk",
+"VO",
+"Out of sight, out of mind."
+],
+[
+"zl",
+"VO",
+"That works for one whole night."
+],
+[
+"zm",
+"VO",
+"Because on Thursday, it stops waiting for you."
+]
+],
+"ch04": [
+[
+"a",
+"VO",
+"Thursday morning, you pull the towel off the mirror."
+],
+[
+"b",
+"VO",
+"New plan. You're going to fix your beanie like a normal person, and you are going to ignore it."
+],
+[
+"c",
+"VO",
+"You reach up for your beanie."
+],
+[
+"d",
+"VO",
+"But before your hand even leaves your side, its hand is already pulling down, away from its head."
+],
+[
+"e",
+"VO",
+"You didn't move yet. It did."
+],
+[
+"f",
+"VO",
+"Remember frame 212? Your phone was fine."
+],
+[
+"g",
+"VO",
+"On Monday, it copied you backward. Now it still does the opposite. It just does it first."
+],
+[
+"h",
+"VO",
+"Okay. Fine. You can beat this."
+],
+[
+"i",
+"VO",
+"You decide to nod. Before you start, it's already shaking its head."
+],
+[
+"j",
+"VO",
+"So you get smart. You'll start a nod, and then, at the very last moment, switch to a shake."
+],
+[
+"k",
+"VO",
+"It starts shaking its head."
+],
+[
+"l",
+"VO",
+"Then it switches to a nod. Right before you switch."
+],
+[
+"m",
+"VO",
+"You try it again. And again. Ten times. It's always first."
+],
+[
+"n",
+"VO",
+"It's not reading your mind. You can think whatever you want. It doesn't care."
+],
+[
+"o",
+"VO",
+"It only knows what your body is about to do."
+],
+[
+"p",
+"VO",
+"And by lunch, it's one full second ahead."
+],
+[
+"q",
+"VO",
+"You eat outside, on a bench in front of a big glass office building. Bad idea. But it's sunny, and you're hungry."
+],
+[
+"r",
+"VO",
+"Sandwich in both hands. First bite."
+],
+[
+"s",
+"VO",
+"In the glass, it lets go of its sandwich and starts waving one hand at you. Come here. Come here. Like it's calling a puppy."
+],
+[
+"t",
+"VO",
+"You're not calling anything. Both your hands are on your sandwich."
+],
+[
+"u",
+"VO",
+"One second later, a pigeon lands right on top of your lunch."
+],
+[
+"v",
+"YOU",
+"Hey! Shoo! Go away!"
+],
+[
+"w",
+"VO",
+"And you're waving your hand at it. Go away. Go away."
+],
+[
+"x",
+"VO",
+"The exact opposite of come here."
+],
+[
+"y",
+"VO",
+"You sit there with half a sandwich, and it finally clicks."
+],
+[
+"z",
+"VO",
+"Whatever it's doing right now, flip it. That's you, one second from now."
+],
+[
+"za",
+"VO",
+"You test it the rest of the day."
+],
+[
+"zb",
+"VO",
+"In the elevator mirror, its face goes calm and happy. Flip that, and one second from now you're scared."
+],
+[
+"zc",
+"VO",
+"The doors open. It's your boss."
+],
+[
+"zd",
+"BOSS",
+"Oh. You."
+],
+[
+"ze",
+"VO",
+"You're scared."
+],
+[
+"zf",
+"VO",
+"It works every single time."
+],
+[
+"zg",
+"VO",
+"It's showing you your next second. Every second."
+],
+[
+"zh",
+"VO",
+"That's fine when your next second is a pigeon."
+],
+[
+"zi",
+"VO",
+"On Friday, your next second is not a pigeon."
+]
+],
+"ch05": [
+[
+"a",
+"VO",
+"Friday. It's already dark. It's raining a little. You're tired, and you just want to go home."
+],
+[
+"b",
+"VO",
+"You've stopped hiding from it, a little. All day, you checked it the way you'd check the weather."
+],
+[
+"c",
+"VO",
+"It frowns, you're about to smile. It sits, you're about to stand. Small stuff."
+],
+[
+"d",
+"VO",
+"You stop at the crosswalk, next to a bus stop with glass walls. There it is, standing in the glass."
+],
+[
+"e",
+"VO",
+"The light turns green. The little walking man."
+],
+[
+"f",
+"VO",
+"You start to step off the curb."
+],
+[
+"g",
+"VO",
+"In the glass, it throws itself forward. Hard. Arms out in front, like it's diving into a pool."
+],
+[
+"h",
+"VO",
+"That's not a step. Your step is a step. That is a dive."
+],
+[
+"i",
+"VO",
+"So flip it."
+],
+[
+"j",
+"VO",
+"Forward and hard, flipped, is backward and hard."
+],
+[
+"k",
+"VO",
+"One second from now, you're going to jump back like your life depends on it."
+],
+[
+"l",
+"VO",
+"Why?"
+],
+[
+"m",
+"VO",
+"You don't wait to find out."
+],
+[
+"n",
+"VO",
+"You jump back now."
+],
+[
+"o",
+"VO",
+"A delivery scooter comes flying through the red light. No headlight. Black jacket. It goes right through the spot where your foot was about to land."
+],
+[
+"p",
+"VO",
+"It's so close, the wind flips your hood up."
+],
+[
+"q",
+"VO",
+"And then it's gone. Just a little red light, getting smaller."
+],
+[
+"r",
+"VO",
+"You're standing on the sidewalk. Your heart is going like a drum."
+],
+[
+"s",
+"VO",
+"In the glass, it stands perfectly, totally still."
+],
+[
+"t",
+"VO",
+"Flip that. One second later, you start shaking. Hands, knees, all of you."
+],
+[
+"u",
+"VO",
+"You look at it for a long time."
+],
+[
+"v",
+"VO",
+"On Monday, you thought it was making fun of you. On Wednesday, you thought it was out to get you."
+],
+[
+"w",
+"VO",
+"But it has been one step ahead of you since Tuesday. You just didn't know how to read it."
+],
+[
+"x",
+"VO",
+"You walk home the long way. Past every shop window on the street."
+],
+[
+"y",
+"VO",
+"You don't look at your feet once."
+],
+[
+"z",
+"VO",
+"Tomorrow, you're going to stop hiding for good. You have one question for it."
+],
+[
+"za",
+"VO",
+"And it's going to answer before you ask."
+]
+],
+"ch06": [
+[
+"a",
+"VO",
+"Saturday morning, you put the big mirror back up."
+],
+[
+"b",
+"VO",
+"Not in the closet this time. Right next to the front door, where you'll see it every day."
+],
+[
+"c",
+"VO",
+"You sit down in front of it."
+],
+[
+"d",
+"YOU",
+"So. Yesterday. Are we friends now?"
+],
+[
+"e",
+"VO",
+"Before you finish the question, it's already shaking its head. Slow. No."
+],
+[
+"f",
+"VO",
+"Flip it."
+],
+[
+"g",
+"VO",
+"One second later, you nod. Yes."
+],
+[
+"h",
+"VO",
+"You answered your own question. It just said it first."
+],
+[
+"i",
+"VO",
+"So you make some rules."
+],
+[
+"j",
+"VO",
+"Rule one. Small moves are just you. Big moves mean something's coming."
+],
+[
+"k",
+"VO",
+"Rule two. Flip it, then trust it."
+],
+[
+"l",
+"VO",
+"Rule three. Never, ever put a towel on the mirror again."
+],
+[
+"m",
+"VO",
+"Lunch. You're making eggs. The shiny toaster sits right next to the stove."
+],
+[
+"n",
+"VO",
+"In the toaster, it suddenly grabs forward, fast, right at the pan handle."
+],
+[
+"o",
+"VO",
+"Flip that. One second from now, you yank your hand back. Fast."
+],
+[
+"p",
+"VO",
+"Who yanks their hand back from a pan? Somebody who just grabbed the hot part."
+],
+[
+"q",
+"VO",
+"You put on the oven mitt first."
+],
+[
+"r",
+"VO",
+"You eat your eggs with both hands still working."
+],
+[
+"s",
+"VO",
+"It's not perfect."
+],
+[
+"t",
+"VO",
+"You try it in rock, paper, scissors with your friend Maya. It shows you your next move. Not hers. You lose three times in a row."
+],
+[
+"u",
+"VO",
+"It can't help you there. It only knows you."
+],
+[
+"v",
+"VO",
+"But somewhere around dinner, you notice something."
+],
+[
+"w",
+"VO",
+"You're not scared of it anymore."
+],
+[
+"x",
+"VO",
+"It's not a monster. It's not a ghost. It's a smoke alarm that happens to have your face."
+],
+[
+"y",
+"VO",
+"That night, you fix your beanie one last time. Same sink as Monday."
+],
+[
+"z",
+"VO",
+"You smile at it. It frowns, one second early. Normal."
+],
+[
+"za",
+"VO",
+"You almost laugh. This is normal now."
+],
+[
+"zb",
+"VO",
+"You reach for the light switch."
+],
+[
+"zc",
+"VO",
+"In the mirror, it doesn't reach."
+],
+[
+"zd",
+"VO",
+"It's holding up one hand. Three fingers."
+],
+[
+"ze",
+"VO",
+"You're not holding anything up. Your hand is on the light switch."
+],
+[
+"zf",
+"VO",
+"So flip it. Three fingers means one second from now, you hold up two."
+],
+[
+"zg",
+"VO",
+"Why would you hold up two?"
+],
+[
+"zh",
+"VO",
+"It folds one finger down."
+],
+[
+"zi",
+"VO",
+"Two."
+],
+[
+"zj",
+"VO",
+"And you get it."
+],
+[
+"zk",
+"VO",
+"This isn't one second from now."
+],
+[
+"zl",
+"VO",
+"It's counting down."
+],
+[
+"zm",
+"VO",
+"And you're standing perfectly still."
+]
 ]
 }
