@@ -74,35 +74,28 @@ function sh_freeze(t, lt) {
   const h = handUp(t, { mood: 'shock', dy: Math.sin(t * 40) * .8 });
   return { world: bath(t, h, R(t, h, { mood: 'shock' })) };
 }
-function sh_howto(t, lt) { // inset diagram of a NORMAL mirror. Timed off line 'h' so a mid-line cut can't restart it.
-  const th = t - at('h');
+// ghost of a NORMAL reflection (flipped copy of you) laid over the real one: its arm goes up on the near side (green),
+// the real reflection's arm is up on the far side (red). Timed off line 'h' (and faded out on 'j'), never `lt`.
+function ghostLayer(t) {
+  const th = t - at('h'), fade = clamp(seg(th, 0, .5)) * (1 - seg(t, at('j') + .1, at('j') + .7));
+  if (fade <= 0) return '';
+  const up = ioc(seg(th, .5, 1.1));
+  const gh = Object.assign({}, HERO, { x: RX, y: GROUND, h: HPX, flip: true, look: 1, mood: 'normal', hands: [DOWN[0], mix(DOWN[1], [20, -104], up)] });
+  const hy = GROUND - 104 * S29, gx = RX - 20 * S29, ax = RX + 20 * S29;
+  let g = `<g opacity="${.42 * fade}">${person(gh, t)}</g>`;
+  const ck = pop(t, at('h') + 1.2, .35) * fade, x = pop(t, at('h') + 1.6, .35) * fade;
+  g += `<g transform="translate(${gx},${hy - 50}) scale(${ck})"><circle r="22" fill="#2ecc71" stroke="#fff" stroke-width="4"/><path d="M-9,0 l6,7 l12,-14" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  g += `<g transform="translate(${ax},${hy}) scale(${x})"><circle r="26" fill="none" stroke="#ff3b5c" stroke-width="6"/></g>`;
+  g += `<g transform="translate(${ax},${hy - 50}) scale(${x})"><circle r="22" fill="#ff3b5c" stroke="#fff" stroke-width="4"/><path d="M-8,-8 l16,16 M8,-8 l-16,16" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>`;
+  return g;
+}
+function sh_ghost(t, lt) {
+  const h = handUp(t, { mood: 'worried', look: .8 });
+  return { world: bath(t, h, R(t, h, { mood: 'normal' }), { inMirror: ghostLayer(t) }) };
+}
+function sh_until(t, lt) {
   const h = handUp(t, { mood: 'worried' });
-  const base = bath(t, h, R(t, h, { mood: 'worried' }));
-  const k = pop(t, at('h') - .1, .4), up1 = ioc(seg(th, 1.0, 1.5)), up2 = ioc(seg(th, 1.8, 2.3)), ln = seg(th, 2.5, 3.1), ok = pop(t, at('h') + 3.4, .35);
-  const bob = Math.sin(th * 1.7) * 16, rot = Math.sin(th * 1.1) * 2, wv = th > 4.0 ? Math.sin(th * 7) * 5 : 0;
-  const mh = Object.assign({}, HERO, { x: -150, y: 120, h: 150, look: 1, hands: [DOWN[0], mix(DOWN[1], [21 + wv, -101], up1)] });
-  const mr = Object.assign({}, mh, { x: 150, flip: true, look: 1, hands: [DOWN[0], mix(DOWN[1], [21 + wv, -101], up2)] });
-  let p = `<rect width="${W}" height="720" fill="#14121c" opacity="${.5 * clamp(k)}"/><g transform="translate(640,${345 + bob}) rotate(${rot}) scale(${k * (1 + .04 * Math.sin(th * 2.3))})" filter="url(#ds)"><rect x="-360" y="-230" width="720" height="440" rx="34" fill="#fff"/>`;
-  p += `<path d="M-360,-156 v-40 a34,34 0 0 1 34,-34 h652 a34,34 0 0 1 34,34 v40z" fill="#4ecdc4"/>` + label(0, -181, 'A NORMAL MIRROR', 30, 700, '#fff');
-  p += `<rect x="40" y="-130" width="230" height="270" rx="14" fill="#bfe3f0"/><path d="M60,-110 l50,0 l-50,50Z" fill="#fff" opacity=".5"/>`;
-  p += person(mh, t) + person(mr, t);
-  const hy = 120 - 101 * 1.5;
-  if (ln > 0) p += `<path d="M${-150 + 21 * 1.5 + 12},${hy} L${lerp(-150 + 21 * 1.5 + 12, 150 - 21 * 1.5 - 12, ln)},${hy}" stroke="#2ecc71" stroke-width="5" stroke-dasharray="10 8" stroke-linecap="round"/>`;
-  p += `<g transform="translate(0,${hy - 40}) scale(${ok})"><circle r="24" fill="#2ecc71"/><path d="M-10,0 l7,8 l13,-15" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
-  p += label(0, 186, 'Same side of the glass. Every time.', 26, 600, '#6d6880') + `</g>` + cardSparkles(t, at('h'));
-  return { world: base, screen: p };
-}
-function sh_fact(t, lt) {
-  const h = handUp(t, { mood: 'worried' });
-  return { world: bath(t, h, R(t, h)), blur: true, screen: factBig(t, at('i') - .15, { big: 'FRONT ↔ BACK', bigSize: 92, lines: ["Mirrors don't really swap left and right.", 'They flip you front to back.'], src: 'Richard Feynman, BBC "Fun to Imagine" (1983)' }) };
-}
-function sh_matches(t, lt) { // second half of line i: back to the two-shot, markers already fully drawn
-  const h = handUp(t, { mood: 'worried', look: .6 });
-  return { world: bath(t, h, R(t, h, { mood: 'normal' }), { extra: markers(t, at('f') + .1) }) };
-}
-function sh_matched(t, lt) {
-  const h = handUp(t, { mood: 'worried', look: .4 });
-  return { world: bath(t, h, R(t, h, { mood: 'worried' })) };
+  return { world: bath(t, h, R(t, h, { mood: 'normal', lookY: -.3 }), { inMirror: ghostLayer(t) }) };
 }
 function sh_down(t, lt) {
   const k = ioc(seg(t, at('k') + .3, at('k') + .8));
@@ -180,7 +173,6 @@ CH.overlay = t => {
 
 // ---------- timeline ----------
 // cut to a new shot partway through the line that is playing (foreground stays continuous: all timing is line-based)
-const CUT = (t, f, cam) => TL.shots.push({ a: t, f, cam });
 const TWO = [C(1.0, 690, 370), C(1.06, 680, 360)];
 MUS('groove', 'mischief');
 S(sh_fix, { cam: [C(1.35, 640, 340), CF(500, 1.9)] }); Wt(.15); L('c', .1);
@@ -189,9 +181,8 @@ MUS('break', 'mischief');
 S(sh_wrong, { cam: [C(1.25, 690, 330), C(1.45, 700, 320)] }); X('stinger', .1); L('f', .8);
 S(sh_freeze, { cam: [CF(470, 2.3), CF(470, 2.5)] }); X('pop', 0); L('g', .35);
 MUS('groove', 'mischief');
-S(sh_howto, { cam: [C(1.0, 690, 370), C(1.15, 640, 340)] }); X('cardpop', 0); { const t0 = TL.cur; L('h', .4); CUT(t0 + DUR.h * .5, sh_howto, [C(1.5, 900, 330), C(1.3, 760, 350)]); }
-S(sh_fact, { cam: TWO }); X('cardpop', -.1); { const t0 = TL.cur; L('i', .5); CUT(t0 + DUR.i * .6, sh_matches, [C(1.3, 700, 330), C(1.5, 700, 320)]); }
-S(sh_matched, { cam: [CF(470, 2.0), CF(470, 1.8)] }); L('j', .45);
+S(sh_ghost, { cam: [C(1.25, 760, 340), C(1.5, 820, 320)] }); X('ding', 1.2, { gain: .6 }); X('buzz', 1.6, { gain: .5 }); L('h', .35);
+S(sh_until, { cam: [CF(RX, 1.9, 330), CF(RX, 2.2, 320)] }); X('whoosh', .1, { gain: .4 }); L('j', .45);
 S(sh_down, { cam: TWO }); L('k', .3);
 S(sh_smile, { cam: [CF(470, 2.4), CF(470, 2.55)] }); L('l', .15);
 S(sh_frown, { cam: [CF(RX, 2.4), CF(RX, 2.6)] }); X('whistlefall', .1, { gain: .6 }); L('m', .35);

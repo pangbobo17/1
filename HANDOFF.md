@@ -54,7 +54,7 @@ docs/characters/  固定角色 you 的设定、绘制源码、头像
 ## 4. 流水线（每一章 chNN）
 
 1. **台词**：`lines_all.json` → `{"chNN": [[key, who, text], ...]}`；`lines_chNN.json` → `[[who, text], ...]`（同顺序）。who ∈ VO/YOU/MOM/DAWSON/MAYA/KYLE（新角色要在 `tts_el.py` 的 V 和 `engine.js` 的 WMAP/STY 里加）。
-2. **配音**：`python3 tts_el.py lines_chNN.json voNN` → `python3 tools/vo_prep.py NN`（去静音，生成 `voNN/dur.json`）。动画时间轴按**真实配音时长**排。
+2. **配音**：`python3 tts_el.py lines_chNN.json voNN` → `python3 tools/vo_prep.py NN`（去静音，生成 `voNN/dur.json`）→ **`python3 tools/vo_check.py NN --fix`（必做）**：每句配音转文字和剧本逐字比对、检查句首句尾有没有多余声音，不合格自动重生成（最多 3 轮），全部 OK 才能进动画。动画时间轴按**真实配音时长**排。
 3. **数据**：`tools/gen_data.py NN` 生成 `chNN/data.js` 和 `index.html`。**注意 `START` 字典（每章起始身高）是上一期硬编码的，新一期要改。**
 4. **分镜动画**：写 `chNN/shots.js`。场景函数 `(t, lt, sh) => {world, hero, screen, cam?, blur?}`；时间线用：
    - `S(fn, {cam:[C(z,x,y), C(z,x,y)]})` 新镜头（起止镜头位置，自动插值+推镜+漂移）
@@ -79,6 +79,8 @@ docs/characters/  固定角色 you 的设定、绘制源码、头像
 ## 6. 踩过的坑
 
 - EP2 第 1 章：为提高运动量在一句台词中间加了切镜，图解动画用的是镜头内时间 `lt`，切镜后从头重播，观众看到明显一跳（用户发现）。见第 2 节"画面连续性"。
+- EP2 第 1 章：ElevenLabs 在一句句尾多生成了约 1.5 秒含糊人声（用户听出来的）。之后每章配音都要跑 `tools/vo_check.py`。
+- 冷开场里别塞全屏解释卡：EP2 第 1 章两张卡连着放约 13 秒，用户觉得碍事。能在画面里演出来的就别用卡片讲。
 - 全片运动量不达标的常见位置：FACT 卡、手机屏幕特写、角色静站的镜头。解法：镜头推进（engine 里每个镜头默认 +10% 推镜）、卡片闪光粒子 `cardSparkles`、卡片位移/旋转摆动、加大 cam 起止差。
 - `while read` 循环里调用 ffmpeg/渲染会吃掉 stdin → 用 `while read -u 3 ...; done 3< file`。
 - 等待函数叫 `Wt()`，不要叫 `W`（和常量冲突）。
