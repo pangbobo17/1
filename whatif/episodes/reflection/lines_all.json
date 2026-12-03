@@ -230,7 +230,7 @@
 [
 "z",
 "VO",
-"Last test. Speed."
+"The last test is speed."
 ],
 [
 "za",
@@ -990,5 +990,6 @@
 "VO",
 "And you're standing perfectly still."
 ]
-]
+],
+"endcard": []
 }

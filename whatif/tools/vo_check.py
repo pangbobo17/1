@@ -1,5 +1,7 @@
 # python3 tools/vo_check.py NN [--fix] : verify every VO take against the script with speech-to-text (ElevenLabs Scribe)
-#  BAD if: words differ from the script, or there is >0.6 s of sound after the last word / >0.5 s before the first (junk audio)
+#  BAD if: words differ from the script, or there is >0.6 s of sound after the last word / >0.5 s before the first (junk audio),
+#          or the read is too slow (>0.8 s per word on lines over 1.5 s), or there is a long silence inside the line
+#          (>0.6 s on short lines of <=6 words, >1.2 s on longer ones) - catches stretched / stuttered takes the text check misses
 #  --fix : delete bad takes, regenerate with tts_el.py, re-prep, re-check (max 3 rounds). Exit 1 if anything still BAD.
 import json,subprocess,re,sys,os,soundfile as sf
 n=sys.argv[1]; fix='--fix' in sys.argv; key=os.environ.get('ELEVEN_API_KEY') or open(os.path.expanduser('~/.secrets/elevenlabs_key')).read().strip()
@@ -15,7 +17,17 @@ def wdist(a,b):
         p,d[0]=d[0],i
         for j,y in enumerate(b,1): p,d[j]=d[j],min(d[j]+1,d[j-1]+1,p+(x!=y))
     return d[-1]
+def pace(i,t):
+    f=f'vo{n}/{i:02d}.wav'; dur=len(sf.read(f)[0])/48000; nw=len(re.findall(r"[A-Za-z0-9']+",t))
+    o=subprocess.run(['ffmpeg','-hide_banner','-i',f,'-af','silencedetect=n=-40dB:d=0.45','-f','null','-'],capture_output=True,text=True).stderr
+    gap=max([float(x) for x in re.findall(r'silence_duration: ([0-9.]+)',o)]+[0])
+    why=[]
+    if dur>1.5 and dur/nw>0.8: why.append(f'too slow {dur/nw:.2f}s/word')
+    if gap>(0.6 if nw<=6 else 1.2): why.append(f'pause {gap:.2f}s inside')
+    return why
 def check(i,t):
+    why=pace(i,t)
+    if why: return False,'  '.join(why)
     r=subprocess.run(['curl','-s','-X','POST','https://api.elevenlabs.io/v1/speech-to-text','-H',f'xi-api-key: {key}','-F','model_id=scribe_v1','-F','language_code=en','-F',f'file=@vo{n}/{i:02d}.wav'],capture_output=True,text=True).stdout
     d=json.loads(r); w=[x for x in d.get('words',[]) if x.get('type')=='word']
     dur=len(sf.read(f'vo{n}/{i:02d}.wav')[0])/48000

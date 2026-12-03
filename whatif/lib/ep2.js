@@ -144,3 +144,10 @@ function endScreen(t, t0) {
   const sub = `<g transform="translate(1110,${170 + Math.sin(lt * 2) * 6}) scale(${subk})" filter="url(#ds)"><circle r="96" fill="#1b1a2a" opacity=".88"/><circle r="86" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="12 9"/>${label(0, 10, 'SUBSCRIBE', 26, 700, '#fff')}</g>`;
   return { world: bath(t, h, r), screen: `<rect width="${W}" height="720" fill="#14121c" opacity=".35"/>` + slot(215, 215, 0) + slot(215, 485, 1) + sub };
 }
+// sticky note that grows to fit its text (scenes.js stickyNote is fixed 140 px wide); pass the same w to keep a set uniform
+function noteW(lines, size = 22) { return Math.max(140, Math.ceil(Math.max(...lines.map(l => l.length)) * size * .56 + 30)); }
+function stickyFit(x, y, lines, k = 1, rot = -4, w = noteW(lines), size = 22) {
+  if (k <= 0) return '';
+  const h = 120, top = -h / 2 + 18, y0 = top + (h - 18) / 2 - (lines.length - 1) * 15 + size * .36;
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${k})" filter="url(#ds)"><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" fill="#fff27a"/><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="18" fill="#f2e05a"/>${lines.map((l, i) => label(0, y0 + i * 30, l, size, 700, '#1b1a2a')).join('')}</g>`;
+}

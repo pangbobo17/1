@@ -1,4 +1,4 @@
-# HANDOFF — "What If" 动画系列制作交接（= 项目文档 claude/制作规则.md）
+# What If 系列 · 制作规则（每次开工前先读）
 
 > 源码与流水线：GitHub `pangbobo17/1`，分支 `claude/brave-planck-ha7rad`（不合并到主分支）。新会话先拉这个分支。
 > 本文件与仓库里的 `HANDOFF.md` 内容一致；规则有改动时两边一起更新。（2026-12-03 片尾会话对仓库只读，它的改动已由 EP2 会话同步进 `HANDOFF.md`。）
@@ -60,7 +60,7 @@ docs/characters/  固定角色 you 的设定、绘制源码、头像
 ## 4. 流水线（每一章 chNN）
 
 1. **台词**：`lines_all.json` → `{"chNN": [[key, who, text], ...]}`；`lines_chNN.json` → `[[who, text], ...]`（同顺序）。who ∈ VO/YOU/MOM/DAWSON/MAYA/KYLE（EP2 加了 LADY/BARISTA/BOSS，分别复用 MOM/MAYA/DAWSON 的声音；新角色要在 `tts_el.py` 的 V 和 `engine.js` 的 WMAP/STY 里加）。
-2. **配音**：`python3 tts_el.py lines_chNN.json voNN` → `python3 tools/vo_prep.py NN`（去静音，生成 `voNN/dur.json`）→ **`python3 tools/vo_check.py NN --fix`（必做）**：每句配音转文字和剧本逐字比对、检查句首句尾有没有多余声音，不合格自动重生成（最多 3 轮），全部 OK 才能进动画。标 `[WARN 1 word differs]` 的多半是转写听错（"for/four"、"laugh/laughed"），但"slide slide"这种重复要重生成。动画时间轴按**真实配音时长**排。
+2. **配音**：`python3 tts_el.py lines_chNN.json voNN` → `python3 tools/vo_prep.py NN`（去静音，生成 `voNN/dur.json`）→ **`python3 tools/vo_check.py NN --fix`（必做）**：每句配音转文字和剧本逐字比对、检查句首句尾有没有多余声音、**语速和句中停顿**（每词超过 0.8 秒、或句中空白超过 0.6 秒〔6 词以内的短句〕/1.2 秒〔长句〕都算不合格），不合格自动重生成（最多 3 轮），全部 OK 才能进动画。标 `[WARN 1 word differs]` 的多半是转写听错（"for/four"、"laugh/laughed"），但"slide slide"这种重复要重生成。动画时间轴按**真实配音时长**排。
 3. **数据**：`tools/gen_data.py NN` 生成 `chNN/data.js` 和 `index.html`（会自动带上 `lib/ep2.js`）。
 4. **分镜动画**：写 `chNN/shots.js`。场景函数 `(t, lt, sh) => {world, hero, screen, cam?, blur?}`；时间线用：
    - `S(fn, {cam:[C(z,x,y), C(z,x,y)]})` 新镜头（起止镜头位置，自动插值+推镜+漂移）
@@ -95,11 +95,13 @@ docs/characters/  固定角色 you 的设定、绘制源码、头像
 - 旋转的放射光芒：18 条光芒每 20° 一个周期，转速若接近每秒 20° 的整数倍，1fps 采样时图案几乎重合，运动量会测得很低。片尾用每秒 30°（每秒正好错开半个周期）。
 - `while read` 循环里调用 ffmpeg/渲染会吃掉 stdin → 用 `while read -u 3 ...; done 3< file`。
 - 等待函数叫 `Wt()`，不要叫 `W`（和常量冲突）。也不要定义叫 `H`、`shake`、`mix` 的全局（和 base/engine 冲突；片尾页面自己有 `mix`，它不加载 ep2.js）。
-- Pacer 胶囊宽度要随星期名长度变（WEDNESDAY/THURSDAY）。
+- Pacer 胶囊宽度要随星期名长度变（WEDNESDAY/THURSDAY）。 便利贴同理：用 `ep2.js` 的 `stickyFit()`（宽度按最长一行算，一组用同一个宽度），不要用 scenes.js 里固定 140 宽的 `stickyNote()`。
+- 只改了一章重拼全片后，**全片运动量要重测**：章节变长变短会改变 1fps 的采样点，原来侥幸过关的静止镜头可能掉到 5 以下。
 - 字幕不要挡住特写画面里的关键内容（眼睛、道具）——调 cam。
 - 同一角色在不同场景必须一致（服装道具变化要按剧情延续，例如周四开场主角穿袜子毛衣）。
 - 品牌名：不要出现真实商标/logo（ROOMBA 只写字，不画 iRobot 标）。片尾的订阅图标用通用"人像 + 加号"，不用 YouTube 标。
 - ElevenLabs 不加 `language_code:'en'` 时个别句子口音跑偏。
+- EP2 第 2 章："Test four. Fingers.""Last test. Speed."这种两个短句拼成的 3 词台词，Eric 会读得拖沓、中间留大段空白甚至多吐字，而转文字核对查不出来（用户听出来的）。之后 `vo_check.py` 加了语速/停顿检查；连重配都过不了时，把台词改成一句完整的话（"The last test is speed."一次就过）。
 - 远程连接用户电脑（Remote Control）目前在用户的 Windows 机上不可用（文件夹显示 not_available，可能是桌面版需要更新）。默认在云端渲染。2026-12-03 申请访问 `D:\What If动画制作` 也被拒，需要用户在桌面版用"Add folder"加进来（后来用户加了，EP2 会话可以写入）。
 - **4K 渲染内存**：2 核 / 7.8 GB 的容器上 `prender.sh` 开 4 路 4K，Chromium 会崩（Target crashed），崩完残留的 4 个 ffmpeg 编码进程还占着约 5.6 GB → 先 `pkill ffmpeg; pkill -f chrome`，再用 2 路（`prender.sh <dir> 60 2 <dur> <out> 2`）。`final4k.sh` 内部调 prender 默认 4 路，小容器上要改成 2。
 - 时间重映射（顿帧）里比较 `t >= hit` 时有浮点误差（4.3999 < 4.4），会让"顶到那一刻"晚亮 0.07 秒 → 时间取整到微秒。

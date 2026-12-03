@@ -34,9 +34,10 @@ function sh_flipIt(t, lt) {
 // ---------- i–l: three rules as sticky notes on the mirror frame ----------
 function sh_rules(t, lt) {
   const h = HH(t, 470, REST({ mood: 'squint', hands: [[-12, -60], [14, -62]], hold: `<rect x="-2" y="-12" width="4" height="16" rx="2" fill="#ff7a3d"/>` }));
-  const n1 = stickyNote(MIR.x + 260, MIR.y + 60, ['SMALL = YOU', 'BIG = COMING'], pop(t, at('j') + .2, .3), 5);
-  const n2 = stickyNote(MIR.x + 260, MIR.y + 210, ['FLIP IT.', 'TRUST IT.'], pop(t, at('k') + .2, .3), -4);
-  const n3 = stickyNote(MIR.x + 260, MIR.y + 360, ['NO TOWELS!'], pop(t, at('l') + .3, .3), 6);
+  const NW = noteW(['SMALL = YOU', 'BIG = COMING']);      // one width for all three, sized to the longest line
+  const n1 = stickyFit(MIR.x + 290, MIR.y + 50, ['SMALL = YOU', 'BIG = COMING'], pop(t, at('j') + .2, .3), 5, NW);
+  const n2 = stickyFit(MIR.x + 290, MIR.y + 190, ['FLIP IT.', 'TRUST IT.'], pop(t, at('k') + .2, .3), -4, NW);
+  const n3 = stickyFit(MIR.x + 290, MIR.y + 330, ['NO TOWELS!'], pop(t, at('l') + .3, .3), 6, NW);
   return { world: doorRoom(t, h, R(t, h, { hands: [[-14, -62], [12, -60]], hold: '', holdL: `<rect x="-2" y="-12" width="4" height="16" rx="2" fill="#ff7a3d"/>` }), { extra: n1 + n2 + n3 }) };
 }
 // ---------- m–r: eggs; the toaster warns you ----------
