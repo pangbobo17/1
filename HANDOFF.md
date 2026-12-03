@@ -18,6 +18,9 @@
 - 别的频道的参考图只是参考风格，不要照搬其角色。
 - ElevenLabs 密钥：用户已放在本项目文档 **`Eric Api`** 里。开工时用 `project_read` 读出，写到容器 `~/.secrets/elevenlabs_key`（chmod 600），`tts_el.py` 从环境变量 `ELEVEN_API_KEY` 读取。**密钥绝不写进仓库、代码、提交信息或聊天回复。** 项目里读不到时再用 `request_credential`（host `api.elevenlabs.io`，header `xi-api-key`，代码里写 `proxy-injected`）。
 - 提交信息/代码里不要写模型名。
+- **用户发选题/大纲时先评估**（逻辑、能不能拍、和规则冲不冲突、时长成本），有问题直接提、可以反驳，不要一律说"可以做"。
+- **审片意见先记、不先改**：用户提的和 Claude 自己发现的问题，都先记进项目文档 `claude/EPn_待改清单.md`，**用户说"改"之后再动手**。
+- 预览和成片除了在会话里发，还要存一份到用户电脑 `D:\What If动画制作` 对应的那期文件夹（EP2 是"影子 相反"）。
 
 ## 2. 制作规矩（上一期的 production prompt v2，下一期默认沿用，除非用户给新 prompt）
 
