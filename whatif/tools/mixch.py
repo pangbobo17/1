@@ -8,6 +8,16 @@ vo=np.zeros(N)
 for v in C['vo']:
     x,_=sf.read(f'vo{n}/{idx[v["k"]]:02d}.wav'); place(vo,x*(v.get('gain',1)),v['t'])
 pk=np.max(np.abs(vo)); vo*=0.89/pk if pk>0 else 1
+LVL={'intro':.6,'soft':.55,'groove':.85,'busy':1.,'break':.4,'stop':0.}
+def track(spec,T,segs):
+    name,_,off=spec.partition('@'); off=float(off or 0)
+    x,sr0=sf.read(f'music/{name}.wav'); x=x.mean(1) if x.ndim>1 else x
+    assert sr0==SR, 'resample music to 48k'
+    g=np.zeros(N)
+    for a,b,l in segs: g[int(a*SR):int(min(b,T)*SR)]=LVL.get(l,.8)
+    k=int(.6*SR); g=np.convolve(g,np.ones(k)/k,'same')
+    t0=min(a for a,b,l in segs if l!='stop'); out=np.zeros(N); place(out,x[int(off*SR):],t0)
+    return out*g
 # music sections: list [t, level, cue] -> per-cue sections
 mus=np.zeros(N); M=C['music']
 if M:
@@ -15,6 +25,8 @@ if M:
     for cue in set(s[3] for s in segs):
         sec=[(a,b,l) for a,b,l,c in segs if c==cue and l!='stop']
         if not sec: continue
+        if cue.startswith('track:'):   # real library track: MUS(level,'track:name[@offset_s]') plays music/name.wav continuously from the cue's first start
+            tr=track(cue[6:],T,[(a,b,l if c==cue else 'stop') for a,b,l,c in segs]); mus[:len(tr)]+=tr[:N]; continue
         tr=CUES[cue](T,sec) if cue!='mischief' else mischief(T,sections=[(a,b,l) for a,b,l,c in segs if c==cue]+[(a,b,'stop') for a,b,l,c in segs if c!=cue])
         mus[:len(tr)]+=tr[:N]
     for name,t,*o in C['sfx']:

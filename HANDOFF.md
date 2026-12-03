@@ -5,6 +5,7 @@
 
 
 > 给新会话的 Claude：先通读本文件，再开始做下一期。用户（Pang）用中文沟通，**一律用中文回复**；视频本身是**英文、面向美国市场**。
+> EP3（不用睡觉，暂定标题《What If You Never Had to Sleep, But Everyone Else Still Did?》，发布时再定）：剧本 v2 在项目文档 `claude/EP3_never_sleep_script_v2.md`，源码在 `whatif/episodes/never-sleep/`，共用素材 `whatif/lib/ep3.js`（夜空、城市天际线和梦泡泡、鲸鱼公交、卧室、浴室镜子等）。12-04 冷开场样片 v2 已过审并提交进仓库（用户同意）；之后每过一个阶段就提交一次。
 > 上一期（HARD-TRUTH，《What If You Grew an Inch Every Time You Told a Hard Truth?》）已完整交付，全部源码在 `whatif/`。EP2（REFLECTION，《What If Your Reflection Did the Opposite?》）源码在 `whatif/episodes/reflection/`，共用素材在 `whatif/lib/ep2.js`。
 
 ---
@@ -12,11 +13,11 @@
 ## 1. 用户偏好（必须遵守）
 
 - 回复用中文，简洁（**过程中的说明也用中文**，不要夹英文）。进度问"还要多久"时给**实测**估算，不要说"快好了"后又拖。
-- 交付文件放在会话里（SendUserFile）。文档交付用 **.md 文件**，不要用 Claude Docs。
+- **预览视频不发到对话框**（2026-12-04 用户说：审片台已经有了），只放审片台；4K 成片等最终交付物另说。文档交付用 **.md 文件**，不要用 Claude Docs。
 - **不要把成片上传到 Google Drive**（连接器 10 MB 上限，且制作规矩禁止）。单文件发送上限约 400 MB：大文件用 `split -b 350M` 分卷发，附 Windows 合并命令 `copy /b a.vol1+a.vol2+... out.mp4`。
 - 预览：**1080p，烧录中英双语字幕**（英文 Fredoka 在上，中文文泉驿正黑在下）。
 - 成片：**4K60（3840×2160, 60fps），30 Mbps，不烧录任何字幕**，另交一份英文 `.srt`（按成片实际章节时长对齐）。
-- **4K 只在用户明确说"过"之后渲染。** 改片流程：改完先发 1080p 预览 + 前后对比短片（v1/v2 标注对比），通过后再出 4K。
+- **4K 只在用户明确说"过"之后渲染。** 改片流程：改完把新版 1080p 预览放进审片台，通过后再出 4K。**不再做前后对比短片，也不放进审片台**（2026-12-04 用户说）。
 - 不要在片中加订阅条（用户试过后明确不要）。
 - **片中不放片名卡**（黑底大字标题那种）。YouTube 标题已经有了，冷开场结束直接接正片。
 - **固定主角 you**：见 `docs/characters/YOU.md`（黑色圆头、两只白色椭圆眼、无嘴、黄色毛线帽、橙色卫衣）。每期都用它，不要重新设计。**you 没有嘴**：剧本里不能写刷牙、吐舌头、抿嘴这类要用嘴的动作。
@@ -25,7 +26,8 @@
 - 提交信息/代码里不要写模型名。
 - **用户发选题/大纲时先评估**（逻辑、能不能拍、和规则冲不冲突、时长成本），有问题直接提、可以反驳，不要一律说"可以做"。
 - **审片意见先记、不先改**：用户提的和 Claude 自己发现的问题，都先记进项目文档 `claude/EPn_待改清单.md`，**用户说"改"之后再动手**。
-- 预览和成片除了在会话里发，还要存一份到用户电脑 `D:\What If动画制作` 对应的那期文件夹（EP2 是"影子 相反"）。
+- **预览片和代码都不放用户电脑**（2026-12-04 用户明确说；以前存 `D:\What If动画制作` 的做法作废）。
+- **预览放进"审片台"**（用户自己的 artifact：https://claude.ai/artifact/Qvnsx8KcwGqFKtUVxozHxw ，slug `c1c4e1f1-9b52-4afc-ae61-49227dd3e994`）：mp4 用 `upload_asset` 传成素材（单个 ≤32 MiB，超了就分段），再在数据库 `projects/<id>` 写一条记录：`title, episode, version, created, duration, fps, pauses, chapters[{name,start,end}], segments[{start,dur,url}], shots[{id,start,end,en,zh,checks[{ok,text}]}]`。用户的意见在 `reviews` 集合（`pid`、`sid`、`status`、`note`、`marks[{t,x,y,note}]`），整体意见在 `overall/<pid>`。**不在会话里另发视频。**2026-12-04 用户让把审片台里以前的旧片子全删了，现在只放 What If 的。
 
 ## 2. 制作规矩（上一期的 production prompt v2，下一期默认沿用，除非用户给新 prompt）
 
@@ -35,7 +37,7 @@
 - **日期 pacer**：MONDAY…SATURDAY + 时间，一节一个。
 - **运动量标准（硬指标，必须实测）**：全片 1fps 帧差均值 ≥ 20，**低于 5 的秒数最多 1 秒**。每章单测通过不代表全片通过——**一定要对拼好的全片再测一次**。工具：`tools/motion.py`。
 - **配音**：ElevenLabs，**Eric**（VO），模型 `eleven_flash_v2_5`（便宜档，不用高级模型），**`language_code: 'en'` 必须强制**（否则个别句子会跑成别的口音）。VO speed .88；角色 speed .95。
-- **音乐**：BGM 和 SFX 在旁白时压低（ducking）。注意：制作 prompt 原文要求"使用真实的免版权音乐，不要自己生成"，上一期用的是 `music.py` 程序化生成的配乐——**下一期开工前跟用户确认用哪种**。（片尾已定：**无配乐，只有音效**。）
+- **音乐**：**EP3 起用真实免版权曲库**（用户 12-04 定）：Kevin MacLeod / incompetech.com，CC BY 4.0，发布时简介里必须署名（"Music: 曲名 by Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0"）。容器能直接下 incompetech 的 mp3（Pixabay、chosic 会被拦），转成 48 kHz wav 放 `music/`。`mixch.py` 加了 `MUS(level, 'track:名字[@起始秒]')`（音量档：intro .6 / soft .55 / groove .85 / busy 1 / break .4 / stop 0）。BGM 和 SFX 在旁白时压低（ducking）。注意：制作 prompt 原文要求"使用真实的免版权音乐，不要自己生成"，上一期用的是 `music.py` 程序化生成的配乐——**下一期开工前跟用户确认用哪种**。（片尾已定：**无配乐，只有音效**。）
 - 每 3–4 秒切镜头，不允许 10 秒以上的静止画面。
 - **镜头跟着旁白说的人走**：旁白说"你"就拍你，说"它/别人"就拍那个人；一句话里两个人都有动作时，在动作发生的那一刻切过去。
 - **画面连续性（硬规矩，不许出现跳变）**：跨越多个镜头的卡片、图解、道具动画，计时一律跟着**台词或全局时间**（`t - at(key)`），**不准用镜头内时间 `lt`**——否则一切镜动画就从头重播。在一句台词中间加切镜时，只换背景/机位，前景的卡片和图解必须连续。每章 build 后必须做切点自查：把每个切点前后各一帧并排出图逐个看，确认没有"动画倒退、元素消失又出现、卡片位置跳一下"；同时查特写构图：脸/关键道具要在画面中上部、居中，不能被字幕挡住（特写机位按角色头部位置算，不要手填坐标）；再逐帧扫一遍帧差，所有突变都必须落在计划好的切点上。自查不过不准发预览。
@@ -45,13 +47,14 @@
 
 ```
 whatif/
-  lib/          base.js（人物/背景/道具绘制）, engine.js（时间线调度+计数器+卡片+镜头）, scenes.js（场景库）, ep2.js（EP2 共用：镜子/倒影/同步条/各场景）, Fredoka.ttf
+  lib/          base.js（人物/背景/道具绘制）, engine.js（时间线调度+计数器+卡片+镜头）, scenes.js（场景库）, ep2.js（EP2 共用：镜子/倒影/同步条/各场景）, ep3.js（EP3 共用）, Fredoka.ttf
   tools/        流水线脚本（见第 4 节）
   music.py      程序化配乐（cue: mischief/tender/tense/party；level: intro/groove/busy/break/soft/stop）
   sfx.py        程序化音效库（boink, rboink, whoosh, cardpop, ding, cheer, confetti … 50+ 个）
   tts_el.py     ElevenLabs 配音（voice map V，参数 SET）
   episodes/hard-truth/   EP1 全部分章源码
   episodes/reflection/   EP2 全部分章源码（ch01–ch06、endcard、lines_all.json）
+  episodes/never-sleep/  EP3 源码（eplibs.txt、lines_*.json、chNN/{shots.js,zh.json,en_split.json}）；配乐 wav 不进仓库，按 music/README.md 重新下载
 docs/characters/  固定角色 you 的设定、绘制源码、头像
 ```
 
@@ -61,7 +64,7 @@ docs/characters/  固定角色 you 的设定、绘制源码、头像
 
 1. **台词**：`lines_all.json` → `{"chNN": [[key, who, text], ...]}`；`lines_chNN.json` → `[[who, text], ...]`（同顺序）。who ∈ VO/YOU/MOM/DAWSON/MAYA/KYLE（EP2 加了 LADY/BARISTA/BOSS，分别复用 MOM/MAYA/DAWSON 的声音；新角色要在 `tts_el.py` 的 V 和 `engine.js` 的 WMAP/STY 里加）。
 2. **配音**：`python3 tts_el.py lines_chNN.json voNN` → `python3 tools/vo_prep.py NN`（去静音，生成 `voNN/dur.json`）→ **`python3 tools/vo_check.py NN --fix`（必做）**：每句配音转文字和剧本逐字比对、检查句首句尾有没有多余声音、**语速和句中停顿**（每词超过 0.8 秒、或句中空白超过 0.6 秒〔6 词以内的短句〕/1.2 秒〔长句〕都算不合格），不合格自动重生成（最多 3 轮），全部 OK 才能进动画。标 `[WARN 1 word differs]` 的多半是转写听错（"for/four"、"laugh/laughed"），但"slide slide"这种重复要重生成。动画时间轴按**真实配音时长**排。
-3. **数据**：`tools/gen_data.py NN` 生成 `chNN/data.js` 和 `index.html`（会自动带上 `lib/ep2.js`）。
+3. **数据**：`tools/gen_data.py NN` 生成 `chNN/data.js` 和 `index.html`（会自动带上 `lib/ep2.js`；工作目录里有 `eplibs.txt` 时，再加载里面列的库，EP3 是 `ep3.js`）。
 4. **分镜动画**：写 `chNN/shots.js`。场景函数 `(t, lt, sh) => {world, hero, screen, cam?, blur?}`；时间线用：
    - `S(fn, {cam:[C(z,x,y), C(z,x,y)]})` 新镜头（起止镜头位置，自动插值+推镜+漂移）
    - 句中切镜：`TL.shots.push({ a: 时间, f: 场景函数, cam: [...] })`（场景里的动画必须按台词计时）
@@ -75,8 +78,8 @@ docs/characters/  固定角色 you 的设定、绘制源码、头像
 5. **中文字幕**：`chNN/zh.json`（key → 中文）。长句可在 `chNN/en_split.json` 写 `{key:"前半|后半"}`，zh 里同样用 `|` 分段，字幕会拆成两条。
 6. **构建**：`WORKERS=4 tools/build.sh NN` → cues → 混音 → 1080p30 渲染 → 烧双语字幕 → `motion.txt` → `contact.png` → **`cutcheck.png`（切点自查，自动列出可疑跳变）**。只改了字幕/音效时用 `tools/resub.sh NN`，不用重渲画面。
 7. **全片预览**：EP2 用 `tools/assemble_ep2.sh`（拼 6 章 + 通用片尾 + 拼接 srt）。然后 `python3 tools/motion.py <全片>`。
-8. **改版对比**：`tools/compare.py`（v1/v2 同一句台词处各截一段，顶部标注改了什么）。drawtext 标签里**不要出现 `%`**。
-9. **4K 成片（首选：用户电脑显卡渲染，2026-12-03 起）**：用户 PC 是 RTX 4060 Ti / i5-12400F / 16 GB，装好了 Node、ffmpeg（带 NVENC）、Chrome。云端没有 PC 的命令行，做法见仓库 `whatif/tools/render4k_win/README.md`：在云端做好音频（各章 loudnorm 后按 4K 帧数补齐）和英文 srt，把渲染包用 `device_commit_files` 放到 `D:\What If动画制作\<这期>\render4k\`，在文件资源管理器里双击 `run_4k.bat`（终端窗口只能点、不能打字），进度看 `progress.log`。**截图必须用 CDP `Page.captureScreenshot`（JPEG 95，clip scale 2）**，Playwright 的 `page.screenshot` 在 Windows Chrome 上 4K 每帧要 0.94 秒，CDP 方式只要 0.12 秒；3 路并行全片 9 分钟约 20 分钟。用户要求 3 路、码率 20–40 Mbps（用 NVENC VBR 30M）。要停止渲染就双击 `stop_render.bat`。
+8. **改版对比**：`tools/compare.py`（v1/v2 同一句台词处各截一段，顶部标注改了什么）。**12-04 起默认不做**，用户要时才做。drawtext 标签里**不要出现 `%`**。
+9. **4K 成片（用户电脑显卡渲染，2026-12-03 起；⚠️ 12-04 用户说别把代码放他电脑，这条要先问过用户再用，默认走第 10 条云端）**：用户 PC 是 RTX 4060 Ti / i5-12400F / 16 GB，装好了 Node、ffmpeg（带 NVENC）、Chrome。云端没有 PC 的命令行，做法见仓库 `whatif/tools/render4k_win/README.md`：在云端做好音频（各章 loudnorm 后按 4K 帧数补齐）和英文 srt，把渲染包用 `device_commit_files` 放到 `D:\What If动画制作\<这期>\render4k\`，在文件资源管理器里双击 `run_4k.bat`（终端窗口只能点、不能打字），进度看 `progress.log`。**截图必须用 CDP `Page.captureScreenshot`（JPEG 95，clip scale 2）**，Playwright 的 `page.screenshot` 在 Windows Chrome 上 4K 每帧要 0.94 秒，CDP 方式只要 0.12 秒；3 路并行全片 9 分钟约 20 分钟。用户要求 3 路、码率 20–40 Mbps（用 NVENC VBR 30M）。要停止渲染就双击 `stop_render.bat`。
 10. **4K 成片（云端备用）**：`tools/final4k.sh`（每章 `prender.sh chNN 60 2`，`VB=30M` 直接按 30 Mbps 编码，音频逐章 loudnorm −14 LUFS 后对齐视频时长拼接）。可断点续跑（已完成的 `final/vNN.mp4` 会跳过）。然后按 `final/vdur.txt` 重新对齐英文 srt。最后接上系列通用片尾 `WhatIf_endcard_4k60.mp4`（同为 4K60 / 30 Mbps / 48 kHz，可直接拼接）。
 
 ## 5. 实测数据（用于估时）
@@ -118,6 +121,6 @@ docs/characters/  固定角色 you 的设定、绘制源码、头像
 2. 确认：配乐来源（程序化 vs 免版权曲库）、时长目标、角色表（you 固定）。
 3. 从项目文档 `Eric Api` 读取 ElevenLabs 密钥（见第 1 节）。
 4. 冷开场先做 30 秒样片给用户确认风格 → 通过后做全片。
-5. 每章 build → 看 contact.png 和 cutcheck.png 自查 → 全片拼接 → 全片运动量 → 发 1080p 双语预览。
-6. 用户审片意见 → 记进待改清单 → 用户说"改" → 改 → 前后对比短片 + 新预览 → 用户说"过" → 4K60 + 英文 srt → 接通用片尾 → 分卷交付。
+5. 每章 build → 看 contact.png 和 cutcheck.png 自查 → 全片拼接 → 全片运动量 → 1080p 双语预览放进审片台。
+6. 用户审片意见 → 记进待改清单 → 用户说"改" → 改（大改先给静态帧）→ 新预览放进审片台 → 用户说"过" → 4K60 + 英文 srt → 接通用片尾 → 分卷交付。
 7. 交付后可提供：标题/简介/章节时间戳/标签、封面提示词（GPT 用，风格参考用户提供的图，人物按 you 的设定写）。
