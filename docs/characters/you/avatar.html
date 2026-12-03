@@ -1,0 +1,13 @@
+<html><head><style>@font-face{font-family:Fredoka;src:url(Fredoka.ttf)}body{margin:0}</style></head><body>
+<script src="base.js"></script>
+<script>
+function make(v){
+  const bg = `<defs><radialGradient id="abg" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="${v.c1}"/><stop offset="1" stop-color="${v.c2}"/></radialGradient></defs>
+  <rect x="-60" y="-135" width="120" height="120" fill="url(#abg)"/>`;
+  let rays=''; for(let i=0;i<16;i++){const a=i/16*Math.PI*2; rays+=`<path d="M0,-80 L${Math.cos(a)*90},${-80+Math.sin(a)*90} L${Math.cos(a+.12)*90},${-80+Math.sin(a+.12)*90}Z" fill="#fff" opacity=".07"/>`;}
+  const p = person(Object.assign({x:0,y:0,h:100,mood:v.mood,arms:v.arms},HERO),1.0);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="-50 -127 100 100">${DEFS}${bg}${rays}${p}</svg>`;
+}
+const V=[{mood:'normal',arms:'thumb',c1:'#ffd86b',c2:'#ff8a3d'},{mood:'happy',arms:'thumb',c1:'#8fe3ff',c2:'#5a6cff'},{mood:'normal',arms:null,c1:'#b6ff9e',c2:'#2fb36b'}];
+document.body.innerHTML = make(V[+location.hash.slice(1)||0]);
+</script></body></html>
