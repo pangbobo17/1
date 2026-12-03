@@ -14,6 +14,7 @@
 - 成片：**4K60（3840×2160, 60fps），30 Mbps，不烧录任何字幕**，另交一份英文 `.srt`（按成片实际章节时长对齐）。
 - **4K 只在用户明确说"过"之后渲染。** 改片流程：改完先发 1080p 预览 + 前后对比短片（v1/v2 标注对比），通过后再出 4K。
 - 不要在片中加订阅条（用户试过后明确不要）。
+- **片中不放片名卡**（黑底大字标题那种）。YouTube 标题已经有了，冷开场结束直接接正片。
 - **固定主角 you**：见 `docs/characters/YOU.md`（黑色圆头、两只白色椭圆眼、无嘴、黄色毛线帽、橙色卫衣）。每期都用它，不要重新设计。
 - 别的频道的参考图只是参考风格，不要照搬其角色。
 - ElevenLabs 密钥：用户已放在本项目文档 **`Eric Api`** 里。开工时用 `project_read` 读出，写到容器 `~/.secrets/elevenlabs_key`（chmod 600），`tts_el.py` 从环境变量 `ELEVEN_API_KEY` 读取。**密钥绝不写进仓库、代码、提交信息或聊天回复。** 项目里读不到时再用 `request_credential`（host `api.elevenlabs.io`，header `xi-api-key`，代码里写 `proxy-injected`）。
