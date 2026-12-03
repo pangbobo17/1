@@ -1,0 +1,120 @@
+import numpy as np
+from music import SR,place,butter,sosfilt
+def boink(amp=.55):
+    n=int(.38*SR); t=np.arange(n)/SR; f=650*np.exp(-t*6)+140+30*np.sin(2*np.pi*18*t)
+    return np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-t*7)*amp
+def rboink(amp=.55): return boink(amp)[::-1]*np.linspace(.3,1,int(.38*SR))
+def pop(f=900,amp=.35):
+    n=int(.09*SR); t=np.arange(n)/SR; return np.sin(2*np.pi*(f+3000*t)*t)*np.exp(-t*45)*amp
+def whoosh(dur=.45,amp=.5,seed=3):
+    n=int(dur*SR); x=np.random.RandomState(seed).uniform(-1,1,n)
+    x=sosfilt(butter(2,[300,3000],'band',fs=SR,output='sos'),x)*2
+    return x*np.sin(np.pi*np.arange(n)/n)**2*amp
+def tick(amp=.25):
+    n=int(.03*SR); t=np.arange(n)/SR; return np.sin(2*np.pi*2400*t)*np.exp(-t*200)*amp
+def cardpop(amp=.4):
+    n=int(.25*SR); t=np.arange(n)/SR; return (np.sin(2*np.pi*(500+900*t)*t)*np.exp(-t*14))*amp
+R_=np.random.RandomState
+def _t(d): n=int(d*SR); return n,np.arange(n)/SR
+def _bp(x,a,b): return sosfilt(butter(2,[a,b],'band',fs=SR,output='sos'),x)
+def _lp(x,f): return sosfilt(butter(2,f,'low',fs=SR,output='sos'),x)
+def ding(amp=.35,f=1320):
+    n,t=_t(1.0); return (np.sin(2*np.pi*f*t)+.5*np.sin(2*np.pi*f*2.01*t)*np.exp(-t*4))*np.exp(-t*4)*amp
+def ding2(amp=.3): x=ding(amp,1046); y=ding(amp,1568); o=np.zeros(len(x)+int(.12*SR)); o[:len(x)]+=x; o[int(.12*SR):]+=y; return o
+def ring(amp=.25):
+    o=np.zeros(int(1.2*SR))
+    for k in range(6):
+        n,t=_t(.09); place(o,np.sign(np.sin(2*np.pi*(1300 if k%2 else 1040)*t))*np.exp(-t*8)*amp*.5,k*.1)
+    return _lp(o,4000)
+def buzz(amp=.25): n,t=_t(.7); return np.sign(np.sin(2*np.pi*150*t))*(np.sin(2*np.pi*12*t)>0)*amp*.4*_lp(np.ones(n),1)
+def tap(amp=.2,seed=0): n,t=_t(.04); return _bp(R_(seed).uniform(-1,1,n),1500,6000)*np.exp(-t*120)*amp*2
+def taps(n=6,amp=.2):
+    o=np.zeros(int(n*.09*SR+.1*SR))
+    for k in range(n): place(o,tap(amp,k),k*.09+R_(k).uniform(0,.02))
+    return o
+def thud(amp=.5): n,t=_t(.3); return np.sin(2*np.pi*(60+80*np.exp(-t*30))*t)*np.exp(-t*12)*amp
+def stamp(amp=.5): return thud(amp)+np.pad(tap(.4),(0,int(.3*SR)-int(.04*SR)))
+def clink(amp=.3): n,t=_t(.5); return (np.sin(2*np.pi*2400*t)+.6*np.sin(2*np.pi*3710*t))*np.exp(-t*12)*amp
+def chime(amp=.3):
+    o=np.zeros(int(1.6*SR))
+    for i,f in enumerate([784,988,1175,1568]): place(o,ding(amp*.7,f),i*.09)
+    return o
+def coin(amp=.3): o=np.zeros(int(.6*SR)); place(o,ding(amp,1976)[:int(.08*SR)],0); place(o,ding(amp,2637),.08); return o
+def shutter(amp=.35): return np.concatenate([tap(amp,3),np.zeros(int(.05*SR)),tap(amp,4)])
+def noiseburst(d,a,b,amp,seed=1,att=.02):
+    n,t=_t(d); x=_bp(R_(seed).uniform(-1,1,n),a,b)
+    e=np.minimum(1,t/att)*np.minimum(1,(d-t)/max(.05,d*.3)); return x*e*amp
+def snore(amp=.12): n,t=_t(1.6); return noiseburst(1.6,150,900,amp,5,.5)*(.5+.5*np.sin(np.pi*t/1.6))
+def alarm(amp=.22):
+    o=np.zeros(int(1.4*SR))
+    for k in range(4): n,t=_t(.18); place(o,np.sign(np.sin(2*np.pi*2000*t))*amp*.35*np.exp(-t*3),k*.32)
+    return o
+def scrape(amp=.25): return noiseburst(.6,300,2500,amp,8,.1)
+def growl(amp=.3): n,t=_t(.9); return _lp(R_(2).uniform(-1,1,n)*(1+np.sin(2*np.pi*28*t)),500)*np.minimum(1,t/.1)*np.exp(-t*1.5)*amp*2
+def scurry(amp=.2):
+    o=np.zeros(int(1.2*SR))
+    for k in range(14): place(o,tap(amp,k+20),k*.08)
+    return o
+def chatter(amp=.18):
+    o=np.zeros(int(1.0*SR))
+    for k in range(12): place(o,tap(amp,k+40),k*.07)
+    return o
+def squeak(amp=.2): n,t=_t(.35); return np.sin(2*np.pi*np.cumsum(900+500*np.sin(2*np.pi*3*t))/SR)*np.sin(np.pi*t/.35)*amp
+def cheer(amp=.35,d=2.2):
+    x=noiseburst(d,400,3500,amp,11,.15); n,t=_t(d)
+    for k in range(8): x+=np.sin(2*np.pi*(600+R_(k).uniform(0,500))*t+np.sin(2*np.pi*5*t)*3)*.03*amp*np.minimum(1,(d-t)/.5)
+    return x
+def surprise(amp=.45): return cheer(amp,1.4)
+def vacuum(amp=.25,d=3.0):
+    n,t=_t(d); x=_bp(R_(6).uniform(-1,1,n),200,1800)+.3*np.sin(2*np.pi*(110+40*np.minimum(1,t/.8))*t)
+    return x*np.minimum(1,t/.5)*np.minimum(1,(d-t)/.6)*amp
+def drip(amp=.35): n,t=_t(.25); return np.sin(2*np.pi*np.cumsum(500+1400*np.exp(-t*25))/SR)*np.exp(-t*18)*amp
+def splash(amp=.3): return noiseburst(.5,500,4000,amp,9,.01)
+def squelch(amp=.25): n,t=_t(.4); return _lp(R_(7).uniform(-1,1,n),900)*np.exp(-t*6)*amp*2
+def drumfill(amp=.35):
+    from music import snare,kick
+    o=np.zeros(int(1.1*SR))
+    for k in range(6): place(o,snare(amp*.8),k*.11)
+    place(o,kick(amp),.66); place(o,noiseburst(.5,3000,9000,amp*.6,3),.66); return o
+def cymbal(amp=.25): n,t=_t(1.8); return _bp(R_(4).uniform(-1,1,n),3000,10000)*np.exp(-t*2.2)*amp
+def trombone(amp=.25):
+    o=np.zeros(int(2.2*SR))
+    for i,f in enumerate([233,220,208,196]):
+        d=.45 if i<3 else 1.0; n,t=_t(d); f0=f*(1+(.03*np.sin(2*np.pi*5*t) if i==3 else 0))
+        x=sum(np.sin(2*np.pi*np.cumsum(f0*h*np.ones(n))/SR)/h for h in range(1,6))*np.minimum(1,t/.04)*np.minimum(1,(d-t)/.08)
+        place(o,_lp(x,1800)*amp*.5,i*.45)
+    return o
+def doorbell(amp=.3): o=np.zeros(int(1.4*SR)); place(o,ding(amp,659),0); place(o,ding(amp,523),.35); return o
+def lightswitch(amp=.4): return np.concatenate([tap(amp,9),tap(amp*.6,10)])
+def feedback(amp=.12): n,t=_t(.6); return np.sin(2*np.pi*2900*t)*np.sin(np.pi*t/.6)*amp
+def whistlefall(amp=.25): n,t=_t(1.0); return np.sin(2*np.pi*np.cumsum(1800-1100*t)/SR)*np.minimum(1,t/.05)*amp
+def pat(amp=.3): return thud(amp*.6)[:int(.15*SR)]
+def drone(amp=.15,d=4.0): n,t=_t(d); return (np.sin(2*np.pi*55*t)+.5*np.sin(2*np.pi*82.4*t))*np.minimum(1,t/1)*np.minimum(1,(d-t)/1)*amp
+def blips(n=5,amp=.25):
+    o=np.zeros(int((n*.12+.3)*SR))
+    for k in range(n): place(o,ding(amp,1400-k*110)[:int(.1*SR)],k*.12)
+    return o
+def notif(n=10,amp=.2):
+    o=np.zeros(int((n*.09+.4)*SR))
+    for k in range(n): place(o,ding(amp,[1320,1568,1760][k%3])[:int(.12*SR)],k*.09)
+    return o
+def whisper(amp=.15): n,t=_t(1.6); return noiseburst(1.6,2000,7000,amp,12,.2)*(.6+.4*np.sin(2*np.pi*7*t))
+def wind(amp=.2): return noiseburst(2.0,200,1200,amp,13,.4)
+def chewing(amp=.15):
+    o=np.zeros(int(1.4*SR))
+    for k in range(5): place(o,noiseburst(.12,200,1500,amp,k+60),k*.25)
+    return o
+def needles(amp=.18):
+    o=np.zeros(int(1.6*SR))
+    for k in range(10): place(o,clink(amp*.5)[:int(.05*SR)],k*.15)
+    return o
+def clockticks(n=6,amp=.2):
+    o=np.zeros(int((n*.5+.1)*SR))
+    for k in range(n): place(o,tick(amp),k*.5)
+    return o
+def spotlight(amp=.45): return thud(amp)+np.pad(clink(.15),(0,int(.3*SR)-int(.5*SR))) if False else thud(amp)
+def underwater(amp=.12): return _lp(noiseburst(2.0,100,800,amp*2,14,.3),600)
+def typing(amp=.2): return taps(8,amp)
+def bubblepop(amp=.3): return pop(1200,amp)
+def confetti(amp=.3):
+    o=cheer(amp*.6,1.5); place(o,pop(700,amp),0); place(o,pop(1100,amp),.05); return o
