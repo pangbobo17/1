@@ -5,7 +5,7 @@
 const HPX = 69 * PX_PER_IN, S29 = HPX / 100;           // hero height in px, body-unit scale
 const RX = 900;                                          // reflection x
 const HEADY = GROUND - 83 * S29;                         // head-centre world y for a standing hero
-const FING = n => { let s = ''; for (let i = 0; i < n; i++) s += `<path transform="rotate(${(i - (n - 1) / 2) * 16})" d="M0,0 v-13" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>`; return s; };
+const FING = n => { let s = ''; for (let i = 0; i < n; i++) s += `<path transform="rotate(${(i - (n - 1) / 2) * 24})" d="M0,0 v-16" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/>`; return s; };
 const DOWN = [[-19, -35], [19, -35]];
 const BEANIE_HAND = t => [20 + Math.sin(t * 18) * 1.2, -104];
 const mix = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
@@ -135,40 +135,65 @@ function sh_rule(t, lt) {
   p += bigText(t, at('t') + DUR.t * .62, 640, 405, 'IT DOES THE OPPOSITE.', { fs: 74, fill: '#ff7a3d', rot: Math.sin((t - t0) * 2) * 1.5 });
   return { world: bath(t, h, r), screen: p };
 }
-function sh_tease(t, lt) {
-  const [h, r] = AFTER_LEAN(t);
-  return { world: bath(t, h, r), blur: true, screen: `<rect width="${W}" height="720" fill="#14121c" opacity=".45"/>` + cardSparkles(t, at('u')) + tag('BY FRIDAY', 640, 480 + Math.sin(t * 2) * 6, '#ffd23f', 36) };
+// ---------- flash-forward teasers (each ~2 s, white-flash cut in) ----------
+const FLASH = [];                                        // times of flash cuts (filled by the timeline)
+const flashFX = t => { let o = 0; for (const f of FLASH) if (t >= f && t < f + .25) o = Math.max(o, 1 - (t - f) / .25); return o > 0 ? `<rect width="${W}" height="720" fill="#fff" opacity="${.85 * o}"/>` : ''; };
+// THURSDAY: you stand still; it raises its hand first
+function sh_thu(t, lt) {
+  const h = HH(t, 470, REST({ mood: 'worried', look: 1 }));
+  const up = ioc(seg(t, at('u') + .3, at('u') + .8));
+  const r = R(t, h, { hands: [DOWN[0], mix(DOWN[1], [20, -104], up)], mood: 'normal' });
+  return { world: bath(t, h, r), screen: tag('THURSDAY', 200, 80) + flashFX(t) };
 }
-function sh_save(t, lt) { // "By Saturday, your reflection is going to save your life." — it raises a flat palm toward you
-  const h = HH(t, 470, REST({ mood: 'worried' }));
-  const up = ioc(seg(t, at('a') + .2, at('a') + .8));
-  const r = R(t, h, { hands: [DOWN[0], mix(DOWN[1], [24, -78], up)], mood: 'normal', look: 0, lookY: 0 });
-  const palm = up > .5 ? `<circle cx="${RX + 24 * S29}" cy="${GROUND - 78 * S29}" r="${16 + 3 * Math.sin(t * 6)}" fill="#fff" opacity=".25"/>` : '';
-  return { world: bath(t, h, r, { inMirror: palm }), screen: tag('BY SATURDAY', 250, 80 + Math.sin(t * 2) * 4) };
+// FRIDAY: night crosswalk, glass bus shelter; its reflection lunges forward, a headlight streaks past
+function nightStreet(t) {
+  let s = street(t) + `<rect x="-700" y="-400" width="3300" height="1400" fill="#0b0d2a" opacity=".72"/>`;
+  for (let i = 0; i < 40; i++) { const x = (rnd(i) * 1600 + t * 300) % 1600 - 160, y = (rnd(i + 9) * 800 + t * 900) % 800 - 80; s += `<path d="M${x},${y} l-6,22" stroke="#9fc4ff" stroke-width="2" opacity=".45"/>`; }
+  for (let x = 120; x < 1200; x += 80) s += `<rect x="${x}" y="690" width="46" height="120" fill="#e8e8f0" opacity=".55"/>`;
+  return s;
 }
-function sh_night(t, lt) {
-  const up = ioc(seg(t, at('v') + .8, at('v') + 1.4));
+const SHEL = { x: 690, y: 300, w: 300, h: 300 };
+function sh_fri(t, lt) {
+  const lunge = ioc(seg(t, at('a') + .2, at('a') + .6));
+  const h = HH(t, 520, REST({ mood: 'worried', look: 1 }));
+  const r = Object.assign({}, h, { x: 840 - 30 * lunge, flip: false, look: -1, rot: -28 * lunge, dy: -10 * lunge, hands: [mix(DOWN[0], [-26, -78], lunge), mix(DOWN[1], [26, -78], lunge)], mood: lunge > .5 ? 'shock' : 'normal' });
+  let w = nightStreet(t);
+  w += `<clipPath id="shel"><rect x="${SHEL.x}" y="${SHEL.y}" width="${SHEL.w}" height="${SHEL.h}"/></clipPath>`;
+  w += `<rect x="${SHEL.x}" y="${SHEL.y}" width="${SHEL.w}" height="${SHEL.h}" fill="#6fa8ff" opacity=".22"/>`;
+  w += `<g clip-path="url(#shel)" opacity=".6">${person(r, t)}</g>`;
+  w += `<rect x="${SHEL.x - 8}" y="${SHEL.y - 14}" width="${SHEL.w + 16}" height="16" rx="4" fill="#2b2f45"/><rect x="${SHEL.x - 8}" y="${SHEL.y}" width="8" height="${SHEL.h}" fill="#2b2f45"/><rect x="${SHEL.x + SHEL.w}" y="${SHEL.y}" width="8" height="${SHEL.h}" fill="#2b2f45"/>`;
+  w += `<path d="M${SHEL.x + 30},${SHEL.y + 20} l60,0 l-60,60Z" fill="#fff" opacity=".18"/>`;
+  w += person(h, t);
+  const hx = lerp(-500, 1900, seg(t, at('a') + .7, at('a') + 1.3));   // headlight streak across the road
+  w += `<g opacity="${seg(t, at('a') + .7, at('a') + .8) * (1 - seg(t, at('a') + 1.2, at('a') + 1.4))}"><ellipse cx="${hx}" cy="700" rx="360" ry="34" fill="#fff6c8" opacity=".55" filter="url(#blur6)"/><ellipse cx="${hx + 180}" cy="700" rx="60" ry="16" fill="#fff"/></g>`;
+  return { world: w, screen: tag('FRIDAY', 180, 80) + flashFX(t) };
+}
+// SATURDAY NIGHT: lights low, it holds up three fingers
+function sh_sat(t, lt) {
+  const up = ioc(seg(t, at('v') + .5, at('v') + 1.0));
   const h = HH(t, 470, { hands: [[-27, -62], DOWN[1]], mood: 'worried', look: 1 });
   const r = R(t, h, { hands: [DOWN[0], mix(DOWN[1], [22, -80], up)], hold: up > .6 ? FING(3) : '', mood: 'normal', look: -1, lookY: -.2 });
-  return { world: bath(t, h, r, { dark: .5, switchOn: true }), screen: tag('SATURDAY NIGHT', 270, 80, '#9fd3ff') };
+  return { world: bath(t, h, r, { dark: .5, switchOn: true }), screen: tag('SATURDAY NIGHT', 270, 80, '#9fd3ff') + flashFX(t) };
 }
-function sh_fingers(t, lt) {
-  const h = HH(t, 470, { hands: [[-27, -62], DOWN[1]], mood: 'worried' });
-  const r = R(t, h, { hands: [DOWN[0], [22, -80]], hold: FING(3), mood: 'normal', look: -.6 });
-  return { world: bath(t, h, r, { dark: .5, switchOn: true }) };
+// …while you stand perfectly still: you frozen, its three fingers fold to two
+function sh_still(t, lt) {
+  const h = HH(t, 470, { hands: [[-27, -62], DOWN[1]], mood: 'shock', look: 1, dy: 0 });
+  const n = t >= at('w') + DUR.w * .7 ? 2 : 3;
+  const r = R(t, h, { hands: [DOWN[0], [22, -80]], hold: FING(n), mood: 'normal', look: -.6 });
+  return { world: bath(t, h, r, { dark: .55, switchOn: true }) };
 }
 
 // ---------- sync bar overlay ----------
 CH.overlay = t => {
-  const tu = TL.marks.sync, tv = TL.marks.night;
+  const tu = TL.marks.sync;
   if (tu == null || t < tu) return '';
   const uEnd = TL.marks.syncEnd;
-  if (t < uEnd) { // big, centred intro: pointer slides to +1.0 then returns, then shrinks into the corner
-    const lt = t - tu, v = ioc(seg(lt, .7, 2.1)) * (1 - ioc(seg(t, uEnd - 1.1, uEnd - .35)));
-    const k = pop(t, tu, .4), sh = ioc(seg(t, uEnd - .35, uEnd));
-    return syncBar(lerp(640, W - 170, sh), lerp(330, 66, sh), k * lerp(1.35, .62, sh), v);
+  if (t < uEnd) { // THURSDAY: big bar at the top, pointer slides to +1.0, then shrinks into the corner
+    const v = ioc(seg(t, tu + .5, tu + 1.6)), k = pop(t, tu, .4), sh = ioc(seg(t, uEnd - .35, uEnd));
+    return syncBar(lerp(640, W - 170, sh), lerp(150, 66, sh), k * lerp(1.15, .62, sh), v);
   }
-  return syncBar(W - 170, 66, .62, t >= tv ? 1 : 0);
+  const ts = TL.marks.still, v = t < ts ? 1 : lerp(1, 3, ioc(seg(t, ts + .4, ts + 1.6)));
+  return syncBar(W - 170, 66, .62, v);
 };
 
 // ---------- timeline ----------
@@ -192,9 +217,10 @@ S(sh_lean, { cam: [C(1.15, 660, 350), C(1.4, 650, 320)] }); X('whoosh', .2, { ga
 MUS('busy', 'mischief');
 S(sh_rule, { cam: [C(1.4, 640, 330), C(1.25, 640, 350)] }); X('cardpop', DUR.t * .45); L('t', .4);
 MUS('soft', 'tense');
-M('sync'); S(sh_tease, { cam: [C(1.0, 560, 380), C(1.5, 760, 320)] }); X('whoosh', .6, { gain: .5 }); L('u', 1.0); M('syncEnd');
-S(sh_save, { cam: [CF(RX, 1.9, 300), CF(RX + 20, 2.3, 300)] }); L('a', .4);
-M('night'); S(sh_night, { cam: [C(1.2, 690, 330), C(1.5, 860, 300)] }); X('lightswitch', -.05); L('v', .3);
-S(sh_fingers, { cam: [CF(930, 2.4, 280), CF(950, 2.9, 280)] }); X('drone', 0, { gain: .7 }); L('w', .9);
+M('sync'); FLASH.push(TL.cur); S(sh_thu, { cam: [C(1.15, 690, 350), C(1.35, 760, 330)] }); X('whoosh', 0, { gain: .5 }); L('u', .35); M('syncEnd');
+FLASH.push(TL.cur); S(sh_fri, { cam: [C(1.2, 700, 400), C(1.45, 740, 390)] }); X('whoosh', 0, { gain: .5 }); X('whoosh', .75, { gain: .9 }); L('a', .5);
+FLASH.push(TL.cur); S(sh_sat, { cam: [C(1.2, 690, 330), C(1.5, 860, 300)] }); X('lightswitch', 0); L('v', .25);
+M('still'); S(sh_still, { cam: [C(1.25, 690, 330), C(2.3, 930, 340)] }); X('drone', 0, { gain: .7 }); X('tick', DUR.w * .7); L('w', 1.0);
 MUS('stop', 'tense'); MUS('stop', 'mischief');
+CH.fadeOut = .5;
 END(.3);
