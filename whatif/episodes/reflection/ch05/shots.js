@@ -56,6 +56,7 @@ function sh_flip(t, lt) {
   const p = `<rect width="${W}" height="720" fill="#14121c" opacity=".5"/>` + cardSparkles(t, t0) + `<g transform="translate(640,${300 + Math.sin(t * 2.2) * 14}) scale(${pop(t, t0, .35) * (1 + .05 * Math.sin(t * 3))}) rotate(${r + Math.sin(t * 1.4) * 4})"><path d="M-160,0 H120 M120,0 l-46,-40 M120,0 l-46,40" stroke="#ff7a3d" stroke-width="26" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>` + label(640, 470, t > at('j') + 1.1 ? 'BACKWARD + HARD' : 'FORWARD + HARD', 46, 700, t > at('j') + 1.1 ? '#2ecc71' : '#fff');
   return { world: shelterWorld(t), blur: true, screen: p };
 }
+function sh_backHard(t, lt) { return { world: shelterWorld(t), screen: tag('BACKWARD + HARD', 640, 96, '#2ecc71', 40) }; }
 function sh_lifeDepends(t, lt) { return { world: shelterWorld(t) }; }
 function sh_jump(t, lt) { return { world: shelterWorld(t) }; }
 // ---------- o–q: the scooter ----------
@@ -120,7 +121,7 @@ S(sh_light, { cam: [C(1.0, 640, 360), C(1.15, 640, 350)] }); X('ding', .3, { gai
 S(sh_cross, { cam: [CF(HX, 1.5), CF(HX + 40, 2.1)] }); L('f', .1);
 S(sh_dive, { cam: [C(1.4, 820, 360), C(1.7, 830, 350)] }); X('whoosh', .3, { gain: .7 }); X('stinger', .35); L('g', .2);
 S(sh_think, { cam: [C(1.05, 680, 380), C(1.2, 680, 370)] }); L('h', .1);
-S(sh_flip, { cam: [C(1.0, 640, 360), C(1.05, 640, 360)] }); X('whoosh', DUR.i + .3, { gain: .5 }); L('i', .05); L('j', .2);
+{ const t0 = TL.cur; S(sh_flip, { cam: [C(1.0, 600, 380), C(1.2, 680, 350)] }); X('whoosh', DUR.i + .3, { gain: .5 }); L('i', .05); L('j', .2); TL.shots.push({ a: at('j') + 1.25, f: sh_backHard, cam: [CF(HX, 1.6), CF(HX, 2.0)] }); }
 S(sh_lifeDepends, { cam: [CF(HX, 1.6), CF(HX, 2.4)] }); X('drone', 0, { gain: .5 }); L('k', .1);
 MUS('stop', 'tense');
 S(sh_lifeDepends, { cam: [CF(HX, 2.5), CF(HX, 2.6)] }); L('l', .2);

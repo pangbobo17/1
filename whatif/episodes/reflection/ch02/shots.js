@@ -143,7 +143,7 @@ S(sh_carry, { cam: [C(1.1, 300, 360), C(1.2, 360, 350)] }); X('whoosh', .3, { ga
 S(sh_rules, { cam: [CF(470, 2.0), CF(560, 1.6)] }); X('pop', .35); L('c', .3);
 S(sh_arms, { cam: TWO }); X('cardpop', -.1, { gain: .5 }); L('d', .15); L('e', .2);
 S(sh_arms, { cam: [C(1.2, 690, 330), C(1.35, 700, 320)] }); X('whoosh', .25, { gain: .4 }); L('f', .25);
-S(sh_arms, { cam: [C(1.1, 690, 350), C(1.3, 760, 330)] }); L('g', .25);
+{ const t0 = TL.cur; S(sh_arms, { cam: [C(1.1, 690, 350), C(1.3, 760, 330)] }); L('g', .25); TL.shots.push({ a: t0 + DUR.g * .45, f: sh_armsIt, cam: [CF(RX, 1.7), CF(RX, 2.1)] }); }
 S(sh_armsIt, { cam: [CF(RX, 1.9), CF(RX, 2.2)] }); L('h', .3);
 S(sh_thumbs, { cam: [C(1.25, 690, 330), C(1.45, 690, 320)] }); X('cardpop', -.1, { gain: .5 }); L('i', .1); X('tap', .0); X('tap', DUR.j / 4); X('tap', DUR.j / 2); X('tap', DUR.j * .75); L('j', .3);
 S(sh_faceYou, { cam: [CF(470, 2.1), CF(470, 2.3)] }); X('cardpop', -.1, { gain: .5 }); L('k', .1); { const t0 = TL.cur; L('l', .25); TL.shots.push({ a: t0 + DUR.l * .38, f: sh_faceIt, cam: [CF(RX, 2.2), CF(RX, 2.45)] }); }
