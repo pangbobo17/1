@@ -98,7 +98,7 @@ function sh_clicks(t, lt) {
 }
 function sh_rule(t, lt) {
   const t0 = at('z') - .1;
-  const p = `<rect width="${W}" height="720" fill="#14121c" opacity="${.5 * clamp(seg(t, t0, t0 + .3))}"/>` + bigText(t, t0, 640, 290, "ITS MOVE NOW, FLIPPED", { fs: 62 }) + bigText(t, t0 + DUR.z * .45, 640, 390, '= YOUR MOVE IN 1 SECOND', { fs: 62, fill: '#ff7a3d', rot: Math.sin(t * 2) * 1.5 });
+  const p = `<rect width="${W}" height="720" fill="#14121c" opacity="${.5 * clamp(seg(t, t0, t0 + .3))}"/>` + cardSparkles(t, t0) + bigText(t, t0, 640, 290, "ITS MOVE NOW, FLIPPED", { fs: 62 }) + bigText(t, t0 + DUR.z * .45, 640, 390, '= YOUR MOVE IN 1 SECOND', { fs: 62, fill: '#ff7a3d', rot: Math.sin(t * 2) * 1.5 });
   return { world: glassFacade(t, '') + bench(520) + person(HH(t, 520, { dy: 34, look: 0, mood: 'shock' }), t), screen: p };
 }
 // ---------- za–zf: testing it in the elevator ----------
@@ -153,7 +153,7 @@ S(sh_shoo, { cam: [C(1.4, 560, 330), C(1.6, 560, 320)] }); L('v', .15);
 S(sh_lunchIt, { cam: [C(1.05, 700, 360), C(1.2, 700, 350)] }); L('w', .15);
 S(sh_opposite, { cam: [C(1.05, 700, 360), C(1.12, 700, 360)] }); X('cardpop', 0, { gain: .5 }); L('x', .25);
 S(sh_clicks, { cam: [CF(520, 1.8, 300, HEADY + 34), CF(520, 2.2, 300, HEADY + 34)] }); X('ding', DUR.y * .7); L('y', .25);
-S(sh_rule, { cam: [C(1.0, 640, 360), C(1.08, 640, 360)] }); X('cardpop', -.05); L('z', .4);
+S(sh_rule, { cam: [C(1.0, 560, 370), C(1.22, 720, 345)] }); X('cardpop', -.05); L('z', .4);
 S(sh_restOfDay, { cam: [C(1.1, 500, 380), C(1.25, 700, 370)] }); L('za', .15);
 { const t0 = TL.cur; S(sh_elev, { cam: [C(1.2, 760, 330), C(1.5, 860, 310)] }); L('zb', .1); TL.shots.push({ a: t0 + DUR.zb * .5, f: sh_elev, cam: [CF(420, 1.8), CF(420, 2.2)] }); }
 S(sh_elev, { cam: [C(1.2, 380, 340), C(1.45, 330, 320)] }); X('ding', .1); L('zc', .1); L('zd', .1);

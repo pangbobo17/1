@@ -117,7 +117,16 @@ function sh_frames(t, lt) {
   const rThumb = `<g transform="rotate(${180 * (1 - k)})">${THUMB(true)}</g>`;   // it: thumb already turning from down to up
   const ph = `<g transform="rotate(${Math.sin(t * 1.3) * 2.5} 640 380)">` + phoneShot(t, 640, 380, 1.25, lab, { hands: [DOWN[0], [26, -66]], hold: THUMB(up), mood: 'squint' }, { hands: [DOWN[0], [26, -66]], hold: rThumb, mood: 'normal' }) + '</g>';
   const ring = t >= at('zf') + DUR.zf * .5 ? `<circle cx="${640 + 150 * .42 * 1.25 + 26 * 3 * .42 * 1.25}" cy="${380 + (40 + (120 - 66 * 3) * .42) * 1.25}" r="${34 + 4 * Math.sin(t * 8)}" fill="none" stroke="#ff3b5c" stroke-width="6"/>` : '';
-  return { world: `<rect x="-400" y="-300" width="2100" height="1300" fill="#1d1c33"/>` + ph + ring, noGrade: false };
+  return { world: `<rect x="-400" y="-300" width="2100" height="1300" fill="#1d1c33"/>` + filmStrip(t, 300, 1) + filmStrip(t, 1000, -1) + ph + ring, noGrade: false };
+}
+// vertical film strip scrolling beside the phone (frame-by-frame mood); dir 1 = up, -1 = down
+function filmStrip(t, x, dir) {
+  const fh = 130, off = ((t * 150 * dir) % fh + fh) % fh;
+  let s = `<rect x="${x - 75}" y="-300" width="150" height="1300" fill="#2b2a47"/>`;
+  for (let i = -3; i < 12; i++) { const y = i * fh - off - 100;
+    s += `<rect x="${x - 52}" y="${y + 12}" width="104" height="${fh - 24}" rx="8" fill="${((i + Math.floor(t * 150 * dir / fh)) % 3 + 3) % 3 ? '#3d3c63' : '#55548a'}"/>`;
+    for (let j = 0; j < 3; j++) s += `<rect x="${x - 70}" y="${y + 14 + j * 40}" width="10" height="16" rx="3" fill="#1d1c33"/><rect x="${x + 60}" y="${y + 14 + j * 40}" width="10" height="16" rx="3" fill="#1d1c33"/>`; }
+  return s;
 }
 function sh_movedFirst(t, lt) {
   const ph = phoneShot(t, 640, 380, 1.25, 'FRAME 212', { hands: [DOWN[0], [26, -66]], hold: THUMB(true), mood: 'squint' }, { hands: [DOWN[0], [26, -66]], hold: `<g transform="rotate(90)">${THUMB(true)}</g>`, mood: 'normal' });

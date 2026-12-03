@@ -2,6 +2,8 @@
 const HPX = 69 * PX_PER_IN, S29 = HPX / 100;           // hero height in px, body-unit scale
 const RX = 900;                                          // reflection x
 const HEADY = GROUND - 83 * S29;                         // head-centre world y for a standing hero
+// FINGR: fan tilted to the right, for a hand raised beside the head (centred fan hides the left finger behind the head: 3 looked like 2)
+const FINGR = n => { let s = ''; for (let i = 0; i < n; i++) s += `<path transform="rotate(${(i - (n - 1) / 2) * 22 + 24})" d="M0,0 v-16" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/>`; return s; };
 const FING = n => { let s = ''; for (let i = 0; i < n; i++) s += `<path transform="rotate(${(i - (n - 1) / 2) * 24})" d="M0,0 v-16" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/>`; return s; };
 const DOWN = [[-19, -35], [19, -35]];
 const BEANIE_HAND = t => [20 + Math.sin(t * 18) * 1.2, -104];

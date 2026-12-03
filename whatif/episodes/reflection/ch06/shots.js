@@ -101,15 +101,15 @@ function nightPose(t) {
   if (t >= at('zj')) h.hands = [[-27, -62], DOWN[1]];
   const up = ioc(seg(t, at('zd') - .4, at('zd') + .2));
   const n = t >= at('zh') + DUR.zh * .6 ? 2 : 3;
-  const r = R(t, h, { hands: [t < at('zc') ? (t < at('z') ? DOWN[0] : DOWN[0]) : DOWN[0], t < at('z') ? BEANIE_HAND(t) : mix(DOWN[1], [22, -80], up)], hold: up > .6 ? FING(n) : '', mood: t >= at('z') && t < at('zc') ? 'frown' : 'normal', look: -1, beanieTilt: h.beanieTilt });
+  const r = R(t, h, { hands: [t < at('zc') ? (t < at('z') ? DOWN[0] : DOWN[0]) : DOWN[0], t < at('z') ? BEANIE_HAND(t) : mix(DOWN[1], [22, -80], up)], hold: up > .6 ? FINGR(n) : '', mood: t >= at('z') && t < at('zc') ? 'frown' : 'normal', look: -1, beanieTilt: h.beanieTilt });
   return [h, r];
 }
 function sh_lastNight(t, lt) { const [h, r] = nightPose(t); return { world: bath(t, h, r, { dark: .42, switchOn: true }), screen: pacer(t, at('y') - .2, 'SATURDAY', 23, 4, 23, 5, 3) }; }
 function sh_night(t, lt) { const [h, r] = nightPose(t); return { world: bath(t, h, r, { dark: .42 + .1 * Math.sin(t * 6.3) * Math.sin(t * 2.1), switchOn: true }) }; }
 function sh_flip32(t, lt) {
   const [h, r] = nightPose(t);
-  const p = `<rect width="${W}" height="720" fill="#14121c" opacity=".45"/>` + cardSparkles(t, at('zf')) + `<g transform="translate(470,${300 + Math.sin(t * 2) * 12}) scale(${pop(t, at('zf') + .3, .3)})">${tag('IT: 3', 0, 0, '#ff7a3d', 50)}</g>` + label(640, 316, '→', 60, 700, '#fff') + `<g transform="translate(810,300) scale(${pop(t, at('zf') + DUR.zf * .6, .3)})">${tag('YOU: 2 ?', 0, 0, '#9fd3ff', 50)}</g>`;
-  return { world: bath(t, h, r, { dark: .45, switchOn: true }), blur: true, screen: p };
+  const p = `<rect width="${W}" height="720" fill="#14121c" opacity=".3"/>` + cardSparkles(t, at('zf')) + [0, .35].map(o => { const q = ((t - at('zf')) / .7 + o) % 1; return `<circle cx="950" cy="330" r="${60 + q * 420}" fill="#ff7a3d" fill-opacity="${.22 * (1 - q)}" stroke="#ff7a3d" stroke-width="${18 * (1 - q)}" stroke-opacity="${.8 * (1 - q)}"/>`; }).join('') + `<g transform="translate(830,${250 + Math.sin(t * 3) * 22}) rotate(${Math.sin(t * 2.2) * 5}) scale(${pop(t, at('zf') + .3, .3)})">${tag('IT: 3', 0, 0, '#ff7a3d', 50)}</g>` + label(650 + Math.sin(t * 4) * 18, 266, '←', 60, 700, '#fff') + `<g transform="translate(460,${250 + Math.sin(t * 3 + 2) * 22}) rotate(${Math.sin(t * 2.2 + 1) * 5}) scale(${pop(t, at('zf') + DUR.zf * .6, .3)})">${tag('YOU: 2 ?', 0, 0, '#9fd3ff', 50)}</g>`;
+  return { world: bath(t, h, r, { dark: .45, switchOn: true }), screen: p };
 }
 function sh_fade(t, lt) { const [h, r] = nightPose(t); const f = seg(t, at('zm') + DUR.zm * .4, at('zm') + DUR.zm + .9); return { world: bath(t, h, r, { dark: .5, switchOn: true }), screen: `<rect width="${W}" height="720" fill="#000" opacity="${f}"/>` }; }
 function sh_end(t, lt) { const r = endScreen(t, TL.marks.end); r.screen = (r.screen || '') + `<rect width="${W}" height="720" fill="#000" opacity="${1 - seg(t, TL.marks.end, TL.marks.end + .6)}"/>`; return r; }

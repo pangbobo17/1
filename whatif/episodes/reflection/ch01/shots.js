@@ -134,14 +134,14 @@ function sh_fri(t, lt) {
 function sh_sat(t, lt) {
   const up = ioc(seg(t, at('v') + .5, at('v') + 1.0));
   const h = HH(t, 470, { hands: [[-27, -62], DOWN[1]], mood: 'worried', look: 1 });
-  const r = R(t, h, { hands: [DOWN[0], mix(DOWN[1], [22, -80], up)], hold: up > .6 ? FING(3) : '', mood: 'normal', look: -1, lookY: -.2 });
+  const r = R(t, h, { hands: [DOWN[0], mix(DOWN[1], [22, -80], up)], hold: up > .6 ? FINGR(3) : '', mood: 'normal', look: -1, lookY: -.2 });
   return { world: bath(t, h, r, { dark: .5, switchOn: true }), screen: tag('SATURDAY NIGHT', 270, 80, '#9fd3ff') + flashFX(t) };
 }
 // …while you stand perfectly still: you frozen, its three fingers fold to two
 function sh_still(t, lt) {
   const h = HH(t, 470, { hands: [[-27, -62], DOWN[1]], mood: 'shock', look: 1, dy: 0 });
   const n = t >= at('w') + DUR.w * .7 ? 2 : 3;
-  const r = R(t, h, { hands: [DOWN[0], [22, -80]], hold: FING(n), mood: 'normal', look: -.6 });
+  const r = R(t, h, { hands: [DOWN[0], [22, -80]], hold: FINGR(n), mood: 'normal', look: -.6 });
   return { world: bath(t, h, r, { dark: .55, switchOn: true }) };
 }
 
