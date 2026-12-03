@@ -7,7 +7,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const LOG = path.join(ROOT, '..', 'progress.log');
 const log = s => { const l = `${new Date().toLocaleTimeString('en-GB')} ${s}`; console.log(l); fs.appendFileSync(LOG, l + '\r\n'); };
 const ENC = ['-c:v', 'h264_nvenc', '-preset', 'p6', '-tune', 'hq', '-rc', 'vbr', '-b:v', '30M', '-maxrate', '36M', '-bufsize', '60M',
-  '-profile:v', 'high', '-level', '5.2', '-g', '120', '-bf', '3', '-spatial-aq', '1', '-pix_fmt', 'yuv420p'];
+  '-profile:v', 'high', '-level', '5.2', '-g', '120', '-bf', '3', '-spatial-aq', '1', '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709'];
 async function launch() {
   const args = ['--enable-gpu', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--use-angle=d3d11', '--disable-background-timer-throttling'];
   try { return await pw.chromium.launch({ channel: 'chrome', args }); } catch (e) { log('chrome channel failed, using bundled chromium: ' + e.message.split('\n')[0]); return await pw.chromium.launch({ args }); }
@@ -17,11 +17,14 @@ async function part(ch, f0, f1, out, wi) {
   const p = await b.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('file:///' + path.join(ROOT, ch, 'index.html').replace(/\\/g, '/')); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
-  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '' + FPS, '-c:v', 'png', '-i', '-', ...ENC, '-r', '' + FPS, out], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const cdp = await p.context().newCDPSession(p);
+  // CDP capture is ~4x faster than page.screenshot on Windows Chrome; JPEG q95 (invisible after the 30 Mbps H.264 encode) halves it again
+  const SHOT = { format: 'jpeg', quality: 95, optimizeForSpeed: true, clip: { x: 0, y: 0, width: 1920, height: 1080, scale: 2 } };
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '' + FPS, '-c:v', 'mjpeg', '-i', '-', ...ENC, '-r', '' + FPS, out], { stdio: ['pipe', 'inherit', 'inherit'] });
   const t0 = Date.now();
   for (let i = f0; i < f1; i++) {
     await p.evaluate(t => draw(t), i / FPS);
-    const buf = await p.screenshot({ type: 'png' });
+    const buf = Buffer.from((await cdp.send('Page.captureScreenshot', SHOT)).data, 'base64');
     if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
     if ((i - f0) % 600 === 599) log(`${ch} worker${wi} ${i - f0 + 1}/${f1 - f0} frames, ${((Date.now() - t0) / (i - f0 + 1)).toFixed(0)} ms/frame`);
   }

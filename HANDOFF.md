@@ -76,7 +76,8 @@ docs/characters/  固定角色 you 的设定、绘制源码、头像
 6. **构建**：`WORKERS=4 tools/build.sh NN` → cues → 混音 → 1080p30 渲染 → 烧双语字幕 → `motion.txt` → `contact.png` → **`cutcheck.png`（切点自查，自动列出可疑跳变）**。只改了字幕/音效时用 `tools/resub.sh NN`，不用重渲画面。
 7. **全片预览**：EP2 用 `tools/assemble_ep2.sh`（拼 6 章 + 通用片尾 + 拼接 srt）。然后 `python3 tools/motion.py <全片>`。
 8. **改版对比**：`tools/compare.py`（v1/v2 同一句台词处各截一段，顶部标注改了什么）。drawtext 标签里**不要出现 `%`**。
-9. **4K 成片**：`tools/final4k.sh`（每章 `prender.sh chNN 60 2`，`VB=30M` 直接按 30 Mbps 编码，音频逐章 loudnorm −14 LUFS 后对齐视频时长拼接）。可断点续跑（已完成的 `final/vNN.mp4` 会跳过）。然后按 `final/vdur.txt` 重新对齐英文 srt。最后接上系列通用片尾 `WhatIf_endcard_4k60.mp4`（同为 4K60 / 30 Mbps / 48 kHz，可直接拼接）。
+9. **4K 成片（首选：用户电脑显卡渲染，2026-12-03 起）**：用户 PC 是 RTX 4060 Ti / i5-12400F / 16 GB，装好了 Node、ffmpeg（带 NVENC）、Chrome。云端没有 PC 的命令行，做法见仓库 `whatif/tools/render4k_win/README.md`：在云端做好音频（各章 loudnorm 后按 4K 帧数补齐）和英文 srt，把渲染包用 `device_commit_files` 放到 `D:\What If动画制作\<这期>\render4k\`，在文件资源管理器里双击 `run_4k.bat`（终端窗口只能点、不能打字），进度看 `progress.log`。**截图必须用 CDP `Page.captureScreenshot`（JPEG 95，clip scale 2）**，Playwright 的 `page.screenshot` 在 Windows Chrome 上 4K 每帧要 0.94 秒，CDP 方式只要 0.12 秒；3 路并行全片 9 分钟约 20 分钟。用户要求 3 路、码率 20–40 Mbps（用 NVENC VBR 30M）。要停止渲染就双击 `stop_render.bat`。
+10. **4K 成片（云端备用）**：`tools/final4k.sh`（每章 `prender.sh chNN 60 2`，`VB=30M` 直接按 30 Mbps 编码，音频逐章 loudnorm −14 LUFS 后对齐视频时长拼接）。可断点续跑（已完成的 `final/vNN.mp4` 会跳过）。然后按 `final/vdur.txt` 重新对齐英文 srt。最后接上系列通用片尾 `WhatIf_endcard_4k60.mp4`（同为 4K60 / 30 Mbps / 48 kHz，可直接拼接）。
 
 ## 5. 实测数据（用于估时）
 
@@ -102,6 +103,7 @@ docs/characters/  固定角色 you 的设定、绘制源码、头像
 - 品牌名：不要出现真实商标/logo（ROOMBA 只写字，不画 iRobot 标）。片尾的订阅图标用通用"人像 + 加号"，不用 YouTube 标。
 - ElevenLabs 不加 `language_code:'en'` 时个别句子口音跑偏。
 - EP2 第 2 章："Test four. Fingers.""Last test. Speed."这种两个短句拼成的 3 词台词，Eric 会读得拖沓、中间留大段空白甚至多吐字，而转文字核对查不出来（用户听出来的）。之后 `vo_check.py` 加了语速/停顿检查；连重配都过不了时，把台词改成一句完整的话（"The last test is speed."一次就过）。
+- 用户说"之前半小时就搞定"：4K 渲染慢先查截图方式，别先怪机器。
 - 远程连接用户电脑（Remote Control）目前在用户的 Windows 机上不可用（文件夹显示 not_available，可能是桌面版需要更新）。默认在云端渲染。2026-12-03 申请访问 `D:\What If动画制作` 也被拒，需要用户在桌面版用"Add folder"加进来（后来用户加了，EP2 会话可以写入）。
 - **4K 渲染内存**：2 核 / 7.8 GB 的容器上 `prender.sh` 开 4 路 4K，Chromium 会崩（Target crashed），崩完残留的 4 个 ffmpeg 编码进程还占着约 5.6 GB → 先 `pkill ffmpeg; pkill -f chrome`，再用 2 路（`prender.sh <dir> 60 2 <dur> <out> 2`）。`final4k.sh` 内部调 prender 默认 4 路，小容器上要改成 2。
 - 时间重映射（顿帧）里比较 `t >= hit` 时有浮点误差（4.3999 < 4.4），会让"顶到那一刻"晚亮 0.07 秒 → 时间取整到微秒。
