@@ -151,6 +151,5 @@ S(sh_night, { cam: [C(1.2, 690, 330), C(1.35, 760, 320)] }); L('zk', .2);
 S(sh_night, { cam: [CF(940, 2.6, 280), CF(950, 2.9, 280)] }); X('tick', .2); L('zl', .3);
 S(sh_fade, { cam: [C(1.25, 690, 330), C(1.6, 600, 320)] }); L('zm', 1.0);
 MUS('stop', 'tense');
-M('end'); S(sh_end, { cam: [C(0.8, 690, 330), C(0.86, 690, 325)] }); MUS('groove', 'tender'); X('pop', .3); X('pop', .55); X('pop', 1.0); Wt(7.0);
-MUS('stop', 'tender');
+// the series end card (claude/片尾源码.md, WhatIf_endcard) is appended after this chapter when assembling — no end screen here
 END(0);
