@@ -31,12 +31,22 @@ function sh_scroll(t) {
   return { world: w };
 }
 // cut-aways while the list is read: the box since spring, the guitar and the books
+function flatBox(x, y, s, t) {      // upright flat-pack box, front face: bookshelf picture, BOOKSHELF, SOME ASSEMBLY REQUIRED; dust + cobweb
+  let g = `<g transform="translate(${x},${y}) scale(${s})"><path d="M-150,-210 L-120,-240 L170,-240 L140,-210Z" fill="#d9b07a"/><path d="M140,-210 L170,-240 L170,10 L140,40Z" fill="#b88d58"/>`;
+  g += `<rect x="-150" y="-210" width="290" height="250" fill="#c9a06a" stroke="#a8814d" stroke-width="4"/>`;
+  g += `<g transform="translate(-60,-80)"><rect x="-40" y="-90" width="10" height="150" fill="#fff"/><rect x="30" y="-90" width="10" height="150" fill="#fff"/>${[0, 1, 2, 3].map(k => `<rect x="-40" y="${-90 + k * 48}" width="80" height="8" fill="#fff"/>`).join('')}<rect x="-26" y="-74" width="10" height="30" fill="#ff7a3d"/><rect x="-12" y="-70" width="10" height="26" fill="#4ecdc4"/><rect x="-24" y="-24" width="12" height="28" fill="#ffd23f"/></g>`;
+  g += label(55, -150, 'BOOKSHELF', 28, 700, '#6b4a36') + label(55, -118, 'SOME ASSEMBLY', 15, 700, '#8a6440') + label(55, -100, 'REQUIRED', 15, 700, '#8a6440');
+  g += '' ;
+  for (let i = 0; i < 26; i++) g += `<circle cx="${-140 + rnd(i + 40) * 300}" cy="${-236 + rnd(i + 60) * 22}" r="${1.5 + rnd(i) * 2}" fill="#f3e6cf" opacity=".8"/>`;   // dust on the top
+  g += `<path d="M140,-210 L110,-210 M140,-210 L140,-180 M140,-210 L118,-188 M114,-210 Q122,-198 140,-196 M140,-186 Q128,-190 124,-208" stroke="#f4f1ea" stroke-width="1.6" fill="none" opacity=".9"/>`;   // cobweb in the corner
+  return g + '</g>';
+}
 function sh_box(t) {
-  let w = aptNight(t, { box: true });
-  for (let i = 0; i < 3; i++) w += `<path d="M${600 + i * 70},${545 - i * 4} q20,-26 40,0" stroke="#cfc6d8" stroke-width="1.5" fill="none" opacity=".7"/>`;   // cobwebs
-  const lf = (t * 40) % 200; w += `<g transform="translate(${760 - lf * .3},${360 + lf}) rotate(${t * 80})"><path d="M0,-8 Q8,0 0,8 Q-8,0 0,-8Z" fill="#7fd385"/></g>`;
-  w += stickyFit(700, 520, ['SINCE', 'SPRING'], pop(t, atw('c', 'since spring'), .3) * .75, -8);
-  return { world: w + dark(.38) + `<path d="M380,-100 L620,-100 L900,620 L560,620Z" fill="#fff6c8" opacity=".38"/>` + motes(t, 80, 380, 0, 520, 600, '#fffbe8') };
+  let w = aptNight(t) + `<rect x="-400" y="-300" width="2100" height="1300" fill="#120f35" opacity=".15"/>` + flatBox(560, 560, 1.15, t);
+  w += stickyFit(720, 400, ['SINCE', 'SPRING'], pop(t, atw('c', 'since spring'), .3) * .75, -8);
+  w += person(hero(t, 880, { look: -1, lookY: .2, mood: 'normal', hands: [[-19, -35], [-30, -60]] }), t);
+  const lf = (t * 40) % 260; w += `<g transform="translate(${720 - lf * .3},${180 + lf}) rotate(${t * 80})"><path d="M0,-8 Q8,0 0,8 Q-8,0 0,-8Z" fill="#7fd385"/></g>`;
+  return { world: w + motes(t, 50, 380, 150, 600, 450) };
 }
 function sh_guitarBooks(t) {
   let w = aptNight(t);
@@ -253,7 +263,7 @@ S(sh_ready, { cam: [C(1.3, 900, 360), C(1.45, 940, 350)] }); Wt(.5); L('a', .3);
 S(sh_list, { cam: [C(1.9, 1080, 320), C(2.1, 1110, 310)] }); L('b', .3);
 TL.shots.push({ a: atw('b', 'You make') - .2, f: sh_scroll, cam: [C(1.4, 1000, 400), C(1.55, 1010, 410)] });
 S(sh_list, { cam: [C(1.9, 980, 370), C(2.7, 1230, 300)] }); L('c', .4);
-TL.shots.push({ a: atw('c', 'Build') - .1, f: sh_box, cam: [C(2.2, 600, 500), C(2.8, 780, 470)] });
+TL.shots.push({ a: atw('c', 'Build') - .1, f: sh_box, cam: [C(1.05, 640, 400), C(1.2, 690, 390)] });
 TL.shots.push({ a: atw('c', 'Learn') - .1, f: sh_guitarBooks, cam: [C(1.4, 600, 430), C(1.85, 800, 390)] });
 TL.shots.push({ a: atw('c', 'Cook') - .1, f: sh_listAll, cam: [C(1.35, 1040, 370), C(1.5, 1060, 360)] });
 S(sh_month, { cam: [C(1.05, 760, 360), C(1.15, 780, 360)] }); L('d', .45);

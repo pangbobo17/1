@@ -177,12 +177,12 @@ function sh_fwdTue(t) {      // whole apartment glowing at night, every line tic
 }
 function sh_fwdThu(t) {      // a long column of messages, each one only "Delivered"
   const r0 = at('r');
-  let inner = `<rect x="-118" y="-246" width="236" height="492" rx="28" fill="#f2f0f7"/>`;
+  let inner = `<rect x="-118" y="-246" width="236" height="492" rx="28" fill="#f2f0f7"/><clipPath id="thuClip"><rect x="-118" y="-194" width="236" height="440" rx="10"/></clipPath><g clip-path="url(#thuClip)">`;
   const scroll = (t - r0) * 70;
   for (let i = 0; i < 12; i++) { const y = 200 - i * 74 + scroll, w = 120 + rnd(i + 2) * 70; if (y < -250 || y > 260) continue; inner += `<rect x="${100 - w}" y="${y - 40}" width="${w}" height="40" rx="18" fill="#4a90e2"/>` + `<rect x="${110 - w}" y="${y - 28}" width="${w * .6}" height="7" rx="3" fill="#fff" opacity=".8"/><rect x="${110 - w}" y="${y - 16}" width="${w * .4}" height="7" rx="3" fill="#fff" opacity=".8"/>` + label(100, y + 12, 'Delivered', 13, 600, '#8a86a0', 'end'); }
-  inner += `<rect x="-118" y="-246" width="236" height="52" fill="#fff"/>` + label(0, -212, 'Group chat', 18, 700, '#1b1a2a');
+  inner += `</g><rect x="-118" y="-246" width="236" height="52" fill="#fff"/>` + label(0, -212, 'Group chat', 18, 700, '#1b1a2a');
   const w = nightSky(t) + `<rect x="-400" y="-300" width="2100" height="1300" fill="#0b0d2a" opacity=".4"/>`;
-  return { world: w, screen: phone(640, 410 + Math.sin(t * 1.4) * 8, 1.0, inner, { bg: '#f2f0f7', rot: Math.sin(t) * 3 }) + flashFrame(t, r0 - .2, 'THURSDAY', '#9fd3ff') };
+  return { world: w, screen: phone(640, 365 + Math.sin(t * 1.4) * 8, .84, inner, { bg: '#f2f0f7', rot: Math.sin(t) * 3 }) + flashFrame(t, r0 - .2, 'THURSDAY', '#9fd3ff') };
 }
 function sh_fwdSat(t) {      // you lying down, eyes closing; a dream that isn't yours lights up above; a huge shadow swims through it
   const s0 = at('s'), lid = seg(t, s0 + DUR.s * .3, s0 + DUR.s * .9);
