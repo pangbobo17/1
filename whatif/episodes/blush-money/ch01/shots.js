@@ -2,7 +2,7 @@
 // Boss praises you at the Monday meeting -> you blush -> phone: +$10 (title promise ~4 s). Kyle in the break room -> +$10 ($20).
 // Bathroom mirror: you can't do it on purpose. Montage: who you are (never sing / ask / get embarrassed). Three flash-forwards.
 // RULE: anything spanning several shots is timed off a line (at(k) / DUR) — never the shot-local `lt`.
-CH.drift = 6;
+CH.drift = 0;                                         // no idle camera wobble (user 12-04): every move has a purpose
 const AT8 = (k, d) => at(k) + d;
 CH.overlay = t => pacer(t, .25, 'MONDAY', 9, 30, 9, 31, 3.2);
 const HM = 1.5;                                       // grown-up scale in metres
@@ -87,7 +87,7 @@ function meetYou(t, sh, o = {}) {
     const p = seat8(t, X, Z, HM, Object.assign({}, st, { look: lk, mood: 'happy', hands: ch(ph) }), {}, { chair: '#3a4366', id: 'c' + X });
     mid += p.svg;
   }
-  const ui = (o.noPill ? '' : pillOn(t, yo.o)) + kcOn(t, yo.o);
+  const ui = (o.noPill ? '' : pillOn(t, yo.o)) + (o.noKC ? '' : kcOn(t, yo.o));
   const fg = backHead8(fgX(120), 600, 175, { hairC: '#3b2a20', shirt: '#ffb3c7' }) + backHead8(fgX(1180), 620, 160, { cap: '#e63946', shirt: '#3fb68b', collar: '#2f9572' });
   return depthLayers({ bg, mid, fg }, o.f || DOF.midFocus) + ui;
 }
@@ -96,7 +96,7 @@ const sh_you = (t, lt, sh) => ({ world: meetYou(t, sh) });
 function sh_phoneOTS(t, sh) {
   const k = cam8(sh, t, .12, -.02, 820, 880, -.25);
   let bg = roomDoorEnd(t) + box8(-1.4, 1.4, .85, .95, .6, 3.2, TBL) + sweep8(t, 0, 1280, 300, 720, 420, '#ffffff', .3);
-  const px = 760 + Math.sin(t * 1.6) * 10, py = 470 + Math.sin(t * 1.3) * 6;
+  const px = 760, py = 470;
   const mid = heldPhone8(px, py, .62, bankScreen(t, KC1() - .1), -4);
   const fg = backHead(fgX(300), 250, 210, 'you');
   return { world: depthLayers({ bg, mid, fg }, { bF: 9, bM: 0, bB: 6 }) };
@@ -106,7 +106,7 @@ function sh_phone(t, lt, sh) {
   if (v) return sh_phoneOTS(t, sh);
   cam8(sh, t, v ? -.22 : .2, v ? .1 : -.18, v ? 840 : 760, v ? 900 : 800, SEATY);
   const bg = roomDoorEnd(t) + sweep8(t, 0, 1280, 0, 620, 520, '#ffffff', .35);
-  const mid = heldPhone8((v ? 560 : 680) + Math.sin(t * 2.1) * 22, (v ? 380 : 420) + Math.sin(t * 1.7) * 14 - ioc(seg(t, sh.a, sh.a + .5)) * 40, v ? 1.15 : .95, bankScreen(t, KC1() - .1), v ? 7 : -4);
+  const mid = heldPhone8(680, 440 - ioc(seg(t, sh.a, sh.a + .6)) * 50, .95, bankScreen(t, KC1() - .1), -4);   // the phone rises into view once, then holds
   const fg = `<rect x="-100" y="610" width="1500" height="200" fill="#a97f52"/><rect x="-100" y="600" width="1500" height="22" fill="#c99d6b"/>`;
   return { world: depthLayers({ bg, mid, fg }, { bF: 8, bM: 0, bB: 9 }) };
 }
@@ -116,12 +116,13 @@ function sh_grin(t, lt, sh) {
   const bg = roomDoorEnd(t);
   const tZ1 = 2.4, edge = P8(0, .85, tZ1)[1];
   let mid = box8(-.95, .95, .85, .95, .9, tZ1, TBL);
-  const k = seg(t, at('c') + .4, at('c') + 1.4);
-  const yo = seat8(t, 0, tZ1 + .4, HM, ME(t, { lookY: k < .5 ? .7 : -.1, look: 0, mood: k < .5 ? 'shock' : 'happy', mouth: k < .5 ? undefined : 'grin' }), {}, { cutY: edge, chair: '#3a4366' });
-  mid = yo.svg + mid;
-  const fg = heldPhone8(fgX(1030), 640, .9, bankScreen(t, -9), 12);
-  const f = rackFocus(t, at('c') + .4, .7, { bF: 0, bM: 6, bB: 8 }, { bF: 11, bM: 0, bB: 3 });
-  return { world: depthLayers({ bg, mid, fg }, f) + pillOn(t, yo.o) };
+  const k = seg(t, at('c') + .6, at('c') + 1.4), up = ioc(k);
+  const phoneHold = `<rect x="-10" y="-20" width="18" height="28" rx="3" fill="#2b2b38"/><rect x="-8" y="-18" width="14" height="24" rx="2" fill="#3a3a4a"/>`;
+  const yo = seat8(t, 0, tZ1 + .2, HM, ME(t, { lookY: lerp(.75, -.1, up), look: 0, mood: up < .5 ? 'shock' : 'happy', mouth: up < .5 ? undefined : 'grin', hands: [[-7, -46], [7, -46]], hold: phoneHold }), {}, { cutY: P8(0, .85, tZ1 + .2)[1] + 60, chair: '#3a4366' });
+  const glow = `<ellipse cx="${yo.o.x}" cy="${yo.o.y - yo.o.h * .8}" rx="${yo.o.h * .22}" ry="${yo.o.h * .2}" fill="#bfe6ff" opacity="${.18 * (1 - up)}"/>`;
+  mid = yo.svg + glow + mid;
+  const fg = mug8(fgX(250), 640, 4.2, '#ffd23f') + steam8(fgX(250), 520, t, 3, .35);
+  return { world: depthLayers({ bg, mid, fg }, DOF.midFocus) + pillOn(t, yo.o) };
 }
 // ---- shot 5: the app — every blush, ten dollars ----
 function appScreen(t, t0, bal) {
@@ -137,11 +138,34 @@ function appScreen(t, t0, bal) {
 function sh_app(t, lt, sh) {
   cam8(sh, t, -.05, .05, 760, 800, SEATY);
   const bg = roomDoorEnd(t) + `<rect width="1280" height="720" fill="#2a2550" opacity=".25"/>`;
-  const sw = Math.sin(t * 1.1) * 5;
-  const mid = heldPhone8(640 + sw, 380, 1.12, appScreen(t, sh.a, 10), -2);
+  const mid = heldPhone8(640, 380, 1.12, appScreen(t, sh.a, 10), -2);
   let fg = '';
   for (let i = 0; i < 7; i++) { const ph = ((t - at('c')) * .45 + i / 7) % 1; fg += coin8(fgX(160 + i * 170 + Math.sin(i * 3) * 40), -60 + ph * 860, 46); }
   return { world: depthLayers({ bg, mid, fg }, { bF: 7, bM: 0, bB: 7 }) };
+}
+
+// ---- flashbacks for line h: both times, people were looking right at you ----
+function memFrame(t, t0) {                           // warm memory look: soft white edges + gentle tint, fades in
+  const k = ioc(seg(t, t0, t0 + .3));
+  return `<rect x="-100" y="-100" width="1500" height="1000" fill="#fff1d6" opacity="${.14 * k}"/><rect width="1280" height="720" fill="none" stroke="#fffaf0" stroke-width="60" opacity="${.55 * k}" rx="40"/>`;
+}
+function sightLines(t, t0, from, to) {               // dashed lines that draw from each onlooker's eyes to your face
+  let s = '';
+  from.forEach(([x, y], i) => { const k = ioc(seg(t, t0 + i * .12, t0 + i * .12 + .45)); if (k <= 0) return;
+    const ex = lerp(x, to[0], k), ey = lerp(y, to[1], k);
+    s += `<path d="M${x},${y} L${ex},${ey}" stroke="#ffd23f" stroke-width="5" stroke-dasharray="12 10" stroke-linecap="round" opacity=".9"/><circle cx="${x}" cy="${y}" r="9" fill="#ffd23f"/>`; });
+  return s;
+}
+function sh_flash1(t, lt, sh) {
+  const tm = KC1() + .9 + (t - sh.a) * .5;                       // replay the meeting, slowed down, after the ka-ching
+  const w = meetYou(tm, { a: tm - 1, b: tm + 1 }, { noKC: 1, x0: 0, x1: 0, f0: 880, f1: 880 });
+  const face = [636, 330];
+  return { world: w + sightLines(t, sh.a + .25, [[95, 320], [140, 585], [1160, 590]], face) + memFrame(t, sh.a) };
+}
+function sh_flash2(t, lt, sh) {
+  const tm = KC2() + .9 + (t - sh.a) * .5;
+  const r = sh_kyle(tm, 0, { a: tm - 1, b: tm + 1 });
+  return { world: r.world + sightLines(t, sh.a + .2, [[1050, 400]], [690, 380]) + memFrame(t, sh.a) };
 }
 
 // ---------- break room ----------
@@ -207,13 +231,13 @@ function sh_mirror(t, lt, sh) {
   const tr = t - at('f'), scr = tr > .3 && tr < DUR.f + .2 ? Math.abs(Math.sin(tr * 4)) : 0;
   // A: straight push-in over your shoulder (no pan)
   const L = bathOTS(t, sh, { me: { mood: scr > .5 ? 'closed' : 'squint', mouth: scr > .5 ? 'bigO' : 'flat', look: Math.sin(t * 2.3) * .6, dy: -scr * 3 }, x0: .02, x1: .06, f0: 720, f1: 1000 });
-  return { world: depthLayers(L, DOF.midFocus) + thinkOn(t, L.R.o, 1) + pillOn(t, L.R.o) };
+  return { world: depthLayers(L, DOF.midFocus)  + pillOn(t, L.R.o) };
 }
 function sh_mirrorRack(t, lt, sh) {                  // "here's the problem": focus slides from the mirror to the back of your head
-  const k = seg(t, at('h') + .2, at('h') + 1.6);
+  const k = seg(t, at('s') - .1, at('s') + 1.0);
   // E: focus slides to the back of your head while the camera pulls back
   const L = bathOTS(t, sh, { me: { mood: 'worried', lookY: lerp(0, .7, k), look: 0 }, headDrop: ioc(k) * 26, x0: .05, x1: -.02, f0: 1000, f1: 740 });
-  const f = rackFocus(t, at('h') + .3, .8, DOF.midFocus, DOF.fgFocus);
+  const f = rackFocus(t, at('s') - .1, .8, DOF.midFocus, DOF.fgFocus);
   return { world: depthLayers(L, f) };
 }
 // thought bubble with the embarrassing memories (timed off line g)
@@ -229,17 +253,18 @@ function thinkOn(t, o, sc) {
 // B: the face in the mirror, close, no back of the head; the camera tilts up the glass
 function sh_reflCU(t, lt, sh) {
   const k = ioc(seg(t, sh.a, sh.b));
-  DPC.x = .42; DPC.y = 0; DPC.f = 1380; DPC.cy = lerp(90, 210, k);
+  DPC.x = .42; DPC.y = 0; DPC.f = 1380; DPC.cy = lerp(130, 230, k);
   let bg = room8(BTH) + tiles8(-1.6, 1.6, -1.3, 1.6, BTH.ZB - .005) + sweep8(t, 0, 1280, 0, 720, 520, '#ffffff', .4);
   const mp = [P8(-.7, -.9, BTH.ZB - .01), P8(.7, .45, BTH.ZB - .01)];
-  const R = mirrorRefl(t, { mood: 'squint', look: Math.sin(t * 1.7) * .5, lookY: -.5 });
+  const tr = t - at('g'), scr = tr > 0 && tr < 2.2 ? Math.abs(Math.sin(tr * 4)) : 0;
+  const R = mirrorRefl(t, { mood: scr > .5 ? 'closed' : 'squint', mouth: scr > .5 ? 'bigO' : 'flat', look: 0, lookY: -.3, dy: -scr * 3 });
   let mid = `<clipPath id="mirC2"><rect x="${mp[0][0]}" y="${mp[0][1]}" width="${mp[1][0] - mp[0][0]}" height="${mp[1][1] - mp[0][1]}" rx="18"/></clipPath><g clip-path="url(#mirC2)">${R.svg}`;
   const gx = ((t * 520) % 1900) - 300;
   mid += `<path d="M${gx},-50 l120,0 l-260,820 l-120,0z" fill="#fff" opacity=".28"/></g>`;
   mid += `<rect x="${mp[0][0]}" y="${mp[0][1]}" width="${mp[1][0] - mp[0][0]}" height="${mp[1][1] - mp[0][1]}" rx="18" fill="none" stroke="#e8e2d6" stroke-width="22"/>`;
   const fg = `<rect x="${fgX(1120)}" y="430" width="120" height="330" rx="40" fill="#ff9ec0"/><rect x="${fgX(1150)}" y="380" width="60" height="70" rx="14" fill="#e6e1d6"/>`;
   DPC.cy = 300;
-  return { world: depthLayers({ bg, mid, fg }, DOF.midFocus) + thinkOn(t, R.o, .9) + pillOn(t, R.o) };
+  return { world: depthLayers({ bg, mid, fg }, DOF.midFocus)  + pillOn(t, R.o) };
 }
 // D: low angle from the sink, looking up at you; the camera rises slowly
 function sh_lowSink(t, lt, sh) {
@@ -248,8 +273,8 @@ function sh_lowSink(t, lt, sh) {
   let bg = room8(Object.assign({}, BTH, { ZB: 4.2 })) + tiles8(-1.6, 1.6, -1.3, 1.6, 4.195);
   for (let i = 0; i < 3; i++) bg += back8(-1.4 + i * .95, -.6 + i * .95, -.7, 1.6, 4.19, '#9cc4c8') + back8(-1.4 + i * .95, -1.36 + i * .95, -.7, 1.6, 4.185, '#7fb0b5');
   bg += sweep8(t, 0, 1280, 0, 720, 480, '#ffffff', .35);
-  const kk = seg(t, at('h') + .4, at('h') + 1.4);
-  const yo = stand8(t, .1, 1.7, HM, ME(t, { mood: 'worried', look: 0, lookY: lerp(-.2, .6, kk), hands: [[-19, -35], [19, -35]] }));
+  const kk = seg(t, at('h') + .2, at('h') + 1.0);
+  const yo = stand8(t, .1, 1.7, HM, ME(t, { mood: kk > .3 ? 'shock' : 'squint', look: 0, lookY: lerp(.3, -.4, kk), hands: [[-19, -35], [19, -35]] }));   // you notice something
   const fg = `<path d="M${fgX(480)},760 L${fgX(480)},610 q0,-70 70,-70 h140" stroke="#c0c6d0" stroke-width="54" fill="none" stroke-linecap="round"/><rect x="-100" y="650" width="1500" height="120" fill="#f4f1ea"/>`;
   const out = depthLayers({ bg, mid: yo.svg, fg }, DOF.midFocus) + pillOn(t, yo.o);
   DPC.cy = 300;
@@ -263,7 +288,7 @@ function sh_sink(t, lt, sh) {                         // C: side angle at the si
   const yo = stand8(t, -.15, 1.9, HM, ME(t, { mood: 'squint', look: .3, lookY: -.4, hands: [[-19, -35], [19, -35]] }));
   const mid = yo.svg;
   const fg = box8(-1.3, .7, .75, 1.6, .5, .95, { top: '#f4f1ea', front: '#e6e1d6', side: '#d9d3c6' }) + `<path d="M${fgX(300)},560 q0,-90 70,-90 h60" stroke="#c0c6d0" stroke-width="34" fill="none" stroke-linecap="round"/>`;
-  return { world: depthLayers({ bg, mid, fg }, DOF.midFocus) + thinkOn(t, yo.o, 1) + pillOn(t, yo.o) };
+  return { world: depthLayers({ bg, mid, fg }, DOF.midFocus)  + pillOn(t, yo.o) };
 }
 
 // ---------- montage ----------
@@ -293,16 +318,15 @@ function sh_bday(t, lt, sh) {
   let notes = ''; for (let i = 0; i < 6; i++) { const ph = ((t - at('i')) * .5 + i / 6) % 1, x = 220 + i * 150; notes += `<text x="${x + Math.sin(ph * 6 + i) * 20}" y="${430 - ph * 300}" ${F} font-weight="700" font-size="34" fill="${['#ff4f8b', '#7d9bff', '#ffd23f'][i % 3]}" opacity="${Math.sin(ph * Math.PI)}" stroke="#fff" stroke-width="4" style="paint-order:stroke">${i % 2 ? '♪' : '♫'}</text>`; }
   return { world: depthLayers({ bg, mid, fg }, DOF.midFocus) + notes + pillOn(t, yo.o) };
 }
-function sh_nod(t, lt, sh) {
-  const v = sh.v || 0;
-  cam8(sh, t, v ? -.3 : .25, v ? .05 : -.15, v ? 900 : 800, v ? 960 : 870, SEATY);
-  const bg = roomDoorEnd(t, { board: 1 }) + sweep8(t, 0, 1280, 0, 620, 480, '#ffffff', .35);
+function sh_nod(t, lt, sh) {                       // "You never raise your hand.": hands go up around you, yours stay down
+  cam8(sh, t, 0, 0, 780, 880, SEATY);
+  const bg = roomDoorEnd(t, { board: 1 }) + sweep8(t, 0, 1280, 0, 620, 480, '#ffffff', .3);
   const tZ1 = 2.7, edge = P8(0, .85, tZ1)[1];
   let mid = box8(-.95, .95, .85, .95, .9, tZ1, TBL);
-  const nod = Math.max(0, Math.sin((t - at('j')) * 9));
-  const yo = seat8(t, 0, tZ1 + .4, HM, ME(t, { mood: 'normal', lookY: nod * .8, dy: nod * 2.5, look: 0 }), {}, { cutY: edge, chair: '#3a4366' });
-  mid = yo.svg + mid;
-  const q = P8(0, 0, 3); mid += `<text x="${yo.o.x - 120}" y="${yo.o.top + 20}" ${F} font-weight="700" font-size="46" fill="#7d9bff" stroke="#fff" stroke-width="6" style="paint-order:stroke" opacity="${.6 + .4 * Math.sin(t * 5)}">?</text>`;
+  const yo = seat8(t, 0, tZ1 + .4, HM, ME(t, { mood: 'worried', lookY: .6, look: 0 }), {}, { cutY: edge, chair: '#3a4366' });
+  const up = (d) => { const k = ioc(seg(t, at('j') + d, at('j') + d + .35)); return [[-19, -35], [lerp(19, 15, k), lerp(-35, -112, k)]]; };
+  const side = [[-1.4, 2.1, STYLE8.dana, .6, 0], [1.4, 2.3, STYLE8.ben, -.6, .25]].map(([X, Z, st, lk, d]) => seat8(t, X, Z, HM, Object.assign({}, st, { look: lk, lookY: -.5, mood: 'happy', hands: up(d) }), {}, { chair: '#3a4366', id: 'n' + X }).svg).join('');
+  mid = yo.svg + mid + side;
   const fg = `<path d="M${fgX(980)},740 L${fgX(1060)},420 L${fgX(1420)},420 L${fgX(1420)},740Z" fill="#3a3a4a"/><path d="M${fgX(1000)},740 L${fgX(1072)},450 L${fgX(1420)},450 L${fgX(1420)},740Z" fill="#7d9bff" opacity=".55"/>`;
   return { world: depthLayers({ bg, mid, fg }, DOF.midFocus) + pillOn(t, yo.o) };
 }
@@ -351,8 +375,12 @@ function sh_karaokeBox(t, lt, sh) {
   const singers = [stand8(t, -1.0, 3.9, HM, Object.assign({}, STYLE8.raj, { mouth: ['laugh', 'vA', 'bigO'][Math.floor(t * 4) % 3], mood: 'happy', arms: 'phone', dy: -Math.abs(Math.sin(t * 6)) * 8 })), stand8(t, .9, 4.2, HM, Object.assign({}, STYLE8.lou, { mouth: ['vA', 'laugh', 'vE'][Math.floor(t * 4 + 1) % 3], mood: 'happy', arms: 'up', dy: -Math.abs(Math.sin(t * 6 + 1)) * 8 }))];
   bg += singers.map(p => p.svg + heldMic8(p.o)).join('');
   let mid = box8(-1.3, 1.3, .9, 1.6, 2.4, 3.0, { top: '#b33a6b', front: '#8f2d55', side: '#a3335f' });
-  const yo = seat8(t, .1, 2.75, HM, ME(t, { mood: 'normal', look: -.3, lookY: .3, hold: `<rect x="-3" y="-10" width="7" height="16" rx="2" fill="#2b2b38"/><circle cx=".5" cy="-6" r="1.5" fill="#ff4f8b"/>`, hands: [[-19, -35], [10, -50]] }), {}, { cutY: P8(0, .9, 2.4)[1] });
-  mid = yo.svg + mid;
+  const off = ioc(seg(t, at('m') - .1, at('m') + .35)), shake = t > at('m') + .3 && t < at('m') + DUR.m + .4;
+  const yo = seat8(t, -.1, 2.75, HM, ME(t, { mood: 'worried', look: shake ? Math.sin((t - at('m')) * 16) * .9 : .5, rot: -6 * off, hands: [[-22, -50], [-10, -52]] }), {}, { cutY: P8(0, .9, 2.4)[1] });
+  const fr = stand8(t, 1.05, 2.5, HM, Object.assign({}, STYLE8.lou, { mood: 'happy', look: -.8, hands: [[lerp(-19, -40, off), lerp(-35, -64, off)], [19, -35]] }));
+  const hs = fr.o.h / 100, hx = fr.o.x + lerp(-19, -40, off) * hs, hy = fr.o.y + lerp(-35, -64, off) * hs;
+  const mic = `<g transform="translate(${hx},${hy}) scale(${hs}) rotate(-70)"><rect x="-2.5" y="0" width="5" height="16" rx="2" fill="#2b2b38"/><circle cx="0" cy="-2" r="5" fill="#8b8ba3"/></g>`;
+  mid = yo.svg + mid + fr.svg + mic;
   const fg = micStand8(fgX(170), 300, 1.6);
   return { world: depthLayers({ bg, mid, fg }, { bF: 10, bM: 0, bB: 3.4 }, { haze: .06, hazeC: '#3a2a5c' }) + pillOn(t, yo.o) };
 }
@@ -361,14 +389,13 @@ function sh_desk(t, lt, sh) {
   const bg = office8(t, { id: 'd' });
   const tZ1 = 2.5, edge = P8(0, .85, tZ1)[1];
   let mid = box8(-1.1, 1.1, .85, .93, 1.9, tZ1, { top: '#f4f1ea', front: '#d9d3c6', side: '#e6e1d6' });
-  const beat = Math.floor((t - at('n')) / (DUR.n / 4));
-  const yo = seat8(t, 0, tZ1 + .35, HM, ME(t, { arms: 'phone', mood: ['normal', 'worried', 'worried', 'normal'][clamp(beat, 0, 3)], lookY: .3, look: .2 }), {}, { cutY: edge, chair: '#3a4366' });
+  const lit = t > at('n') + .4;
+  const yo = seat8(t, 0, tZ1 + .35, HM, ME(t, { arms: 'phone', mood: lit ? 'happy' : 'normal', lookY: .3, look: .2 }), {}, { cutY: edge, chair: '#3a4366' });
   mid = yo.svg + mid;
   const fg = `<rect x="${fgX(1000)}" y="330" width="420" height="300" rx="18" fill="#2b2b38"/><rect x="${fgX(1180)}" y="620" width="60" height="140" fill="#3a3a4a"/>`;
-  // the four "you don't ..." beats as small crossed-out icons popping over the desk
-  const ic = ['♪', '?', '!', ''];
   let ui = '';
-  for (let i = 0; i < 3; i++) { const t0 = at('n') + i * DUR.n / 4; if (t >= t0) { const k = pop(t, t0, .3); ui += `<g transform="translate(${yo.o.x + [-300, 300, -300][i]},${yo.o.top + [70, 70, 190][i]}) scale(${k})"><circle r="38" fill="#fff" stroke="#1b1a2a" stroke-width="5"/><text y="16" ${F} font-weight="700" font-size="46" text-anchor="middle" fill="#7d9bff">${ic[i]}</text><path d="M-27,-27 L27,27" stroke="#ff3b5c" stroke-width="8" stroke-linecap="round"/></g>`; } }
+  const sc = yo.o.h / 100, px = yo.o.x + 26 * sc, py = yo.o.y - 62 * sc;
+  for (let i = 0; i < 6; i++) { const t0 = at('n') + .3 + i * .28, k = seg(t, t0, t0 + 1.4); if (k > 0 && k < 1) ui += coin8(px + (10 + i * 9) * k * sc, py - k * 160, 18 * (1 - k * .3)); }
   return { world: depthLayers({ bg, mid, fg }, DOF.midFocus) + pillOn(t, yo.o) + ui };
 }
 function sh_problem(t, lt, sh) {                     // rack from the $20 on your phone to your face as it sinks
@@ -376,11 +403,11 @@ function sh_problem(t, lt, sh) {                     // rack from the $20 on you
   const bg = office8(t, { id: 'p' });
   const tZ1 = 2.2, edge = P8(0, .85, tZ1)[1];
   let mid = box8(-1.1, 1.1, .85, .93, 1.4, tZ1, { top: '#f4f1ea', front: '#d9d3c6', side: '#e6e1d6' });
-  const k = seg(t, at('o') + .8, at('o') + 1.8);
-  const yo = seat8(t, .1, tZ1 + .35, HM, ME(t, { mood: k > .5 ? 'worried' : 'normal', lookY: .5, look: .4 }), {}, { cutY: edge, chair: '#3a4366' });
+  const k = seg(t, at('o') + 1.4, at('o') + 2.2);
+  const yo = seat8(t, .1, tZ1 + .35, HM, ME(t, { mood: k > .5 ? 'squint' : 'worried', mouth: k > .5 ? 'smileW' : undefined, lookY: lerp(.5, -.1, ioc(k)), look: lerp(.4, 0, ioc(k)) }), {}, { cutY: edge, chair: '#3a4366' });
   mid = yo.svg + mid;
   const fg = heldPhone8(fgX(1020), 600, .85, appScreen(t, -9, 20), 10);
-  const f = rackFocus(t, at('o') + .6, .7, { bF: 0, bM: 6, bB: 8 }, { bF: 11, bM: 0, bB: 3 });
+  const f = rackFocus(t, at('o') + .9, .7, { bF: 0, bM: 6, bB: 8 }, { bF: 11, bM: 0, bB: 3 });
   return { world: depthLayers({ bg, mid, fg }, f) };
 }
 
@@ -453,20 +480,19 @@ Wt(.5);
 S(sh_kyleYou, { name: 'kyle rev' }); Wt(.2); L('e', .5);
 MUS('soft', 'track:mall');
 S(sh_mirror, { name: 'mirror' }); L('f', .3);
-L('g', .3);
-TL.shots.push({ a: AT8('g', 1.6), f: sh_reflCU, name: 'mirror face' });
-TL.shots.push({ a: AT8('g', 3.7), f: sh_sink, name: 'sink' });
-S(sh_lowSink, { name: 'low sink' }); L('h', .5);
-TL.shots.push({ a: AT8('h', 1.6), f: sh_mirrorRack, name: 'mirror rack' });
+S(sh_reflCU, { name: 'mirror face' }); L('g', .35);
+TL.shots.push({ a: AT8('g', 2.3), f: sh_sink, name: 'sink' });
+S(sh_lowSink, { name: 'low sink' }); L('h', .35);
+TL.shots.push({ a: AT8('h', 1.45), f: sh_flash1, name: 'flash meeting' });
+TL.shots.push({ a: AT8('h', 3.0), f: sh_flash2, name: 'flash kyle' });
+X('chime', -DUR.h - .35 + 1.45, { gain: .35 });
+S(sh_mirrorRack, { name: 'mirror rack' }); L('s', .45);
 MUS('groove', 'track:mall');
-S(sh_bday, { name: 'bday' }); X('cheer', .1, { gain: .5 }); L('i', .3);
-S(sh_nod, { name: 'nod' }); L('j', .3);
-TL.shots.push({ a: AT8('j', 1.2), f: sh_nod, v: 1, name: 'nod 2' });
-S(sh_mayaTalks, { name: 'maya' }); L('k', .15);
-S(sh_imFine, { name: 'fine' }); L('l', .35);
-S(sh_karaokeBox, { name: 'karaoke box' }); L('m', .3);
-S(sh_desk, { name: 'desk' }); L('n', .3);
-S(sh_problem, { name: 'problem' }); L('o', .5);
+S(sh_bday, { name: 'bday' }); X('cheer', .1, { gain: .5 }); L('i', .5);
+S(sh_nod, { name: 'nod' }); L('j', .5);
+S(sh_karaokeBox, { name: 'karaoke box' }); L('m', .5);
+S(sh_desk, { name: 'desk' }); X('coin', .4, { gain: .5 }); L('n', .3);
+S(sh_problem, { name: 'decision' }); L('o', .5);
 MUS('busy', 'track:balance@18');
 S(sh_ffStage, { name: 'ff wed' }); X('whoosh'); Wt(.25); L('p', .35);
 S(sh_ffCoffee, { name: 'ff thu' }); X('whoosh'); X('splash', .35, { gain: .6 }); Wt(.1); L('q', .35);
