@@ -7,19 +7,19 @@ import json,subprocess,re,sys,os,soundfile as sf
 n=sys.argv[1]; fix='--fix' in sys.argv; key=os.environ.get('ELEVEN_API_KEY') or open(os.path.expanduser('~/.secrets/elevenlabs_key')).read().strip()
 L=json.load(open('lines_all.json'))['ch'+n]
 NUM={'0':'zero','1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten','212':'twotwelve','210':'twoten','211':'twoeleven','1835':'eighteenthirtyfive','1970':'nineteenseventy'}
-CONTR={"nobody's":"nobody is","it's":"it is","that's":"that is","there's":"there is","what's":"what is","he's":"he is","she's":"she is","who's":"who is"}
-NUM.update({'70':'seventy','6000':'sixthousand','40000':'fortythousand','50000':'fiftythousand','25000':'twentyfivethousand','20000':'twentythousand','1787':'seventeeneightyseven','1883':'eighteeneightythree'})
-def pre(s):   # transcripts write "70" / "6,000" / "Nobody's" where the script says "seventy" / "six thousand" / "Nobody is"
-    s=re.sub(r'(\d),(\d{3})',r'\1\2',s.lower().replace('’',"'"))
-    for a,b in CONTR.items(): s=s.replace(a,b)
-    s=re.sub(r'\b(seventy|six|forty|fifty|twenty|twenty-five) thousand\b',lambda m:m.group(1).replace('-','')+'thousand',s)
-    return s
-def norm(s):
-    w=re.findall(r"[a-z0-9]+",pre(s).replace("'",''))
-    return ''.join(NUM.get(x,x) for x in w)          # joined: "pan handle" == "panhandle", "10" == "ten"
-def norm_words(s): return ' '.join(NUM.get(x,x) for x in re.findall(r'[a-z0-9]+',pre(s).replace("'",'')))
+from num2words import num2words as _n2w
+def _num(m):
+    x=m.group(0)
+    if ':' in x: h,mi=x.split(':'); return _n2w(int(h))+' '+(_n2w(int(mi)) if int(mi) else '')
+    x=x.replace(',','')
+    if x.endswith(('th','st','nd','rd')): return _n2w(int(x[:-2]),to='ordinal')
+    v=int(x); return _n2w(v,to='year') if 1100<=v<=2099 else _n2w(v)
+def words(s):   # spoken form: digits/times -> words, drop "and", hyphens joined
+    s=re.sub(r"\d+:\d\d|\d[\d,]*(?:st|nd|rd|th)?",_num,s.lower()).replace("'",'').replace('-',' ')
+    return [x for x in re.findall(r"[a-z]+",s) if x!='and']
+def norm(s): return ''.join(words(s))          # joined: "pan handle" == "panhandle"
 def wdist(a,b):
-    a=re.findall(r"[a-z0-9]+",norm_words(a)); b=re.findall(r"[a-z0-9]+",norm_words(b))
+    a=words(a); b=words(b)
     d=list(range(len(b)+1))
     for i,x in enumerate(a,1):
         p,d[0]=d[0],i

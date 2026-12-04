@@ -109,7 +109,7 @@ function skyline(t, o = {}) {
     const r = bubR(w), ph = rnd(w.seed + 78), a = dreamA * clamp(o.dreamAt ? seg(t, o.dreamAt + ph * 1.2, o.dreamAt + ph * 1.2 + .5) : 1);
     const [bx, by] = bubPos(w);
     if (Math.hypot(bx - MY_WIN.x - 13, by - MY_WIN.y - 17) < 62 || Math.hypot(bx - MY_WIN.x - 13, by - MY_WIN.y + 46) < 58) continue;   // keep your window and its empty spot clear
-    s += dreamBubble(bx, by, r, w.kind, t, a, { tx: w.x + 13, ty: w.y });
+    s += dreamBubble(bx, by, r, (o.kinds && o.kinds[w.seed]) || w.kind, t, a, { tx: w.x + 13, ty: w.y });
   }
   return s;
 }
@@ -224,4 +224,266 @@ function mirrorWall(t, h, r) {
   w += `<rect x="${MIR.x + MIR.w + 70}" y="210" width="12" height="150" rx="6" fill="#b8c4cc"/><rect x="${MIR.x + MIR.w + 40}" y="224" width="72" height="120" rx="10" fill="#ffd23f"/><rect x="${MIR.x + MIR.w + 40}" y="314" width="72" height="8" fill="#fff" opacity=".6"/>`;   // second towel
   w += `<ellipse cx="520" cy="612" rx="130" ry="16" fill="#4ecdc4" opacity=".85"/>`;                                                     // bath mat
   return w + (h ? person(h, t) : '');
+}
+
+// ===================== EP3 full episode: shared props =====================
+// ---- BANKED HOURS (this episode's fixed prop): jar of sand + number, top-right, screen space ----
+// chapters set BANK = [[t, hours], ...] (linear between keys) and optionally BANK_GREY = t => 0..1, BANK_STOP = t (frozen, shown with a decimal)
+let BANK = [[0, 0]], BANK_GREY = t => 0, BANK_STOP = null, BANK_DEC = false;
+function bankVal(t) {
+  if (BANK_STOP != null && t > BANK_STOP) t = BANK_STOP;
+  let v = BANK[0][1];
+  for (let i = 0; i < BANK.length; i++) { const [a, va] = BANK[i]; if (t >= a) { v = va; const nx = BANK[i + 1]; if (nx && t < nx[0]) v = lerp(va, nx[1], (t - a) / (nx[0] - a)); } }
+  return v;
+}
+const bankRising = t => (BANK_STOP == null || t < BANK_STOP) && bankVal(t + .05) > bankVal(t - .05) + 1e-4;
+const sandCol = g => g <= 0 ? '#f4c430' : g >= 1 ? '#a9a6b8' : `rgb(${Math.round(lerp(244, 169, g))},${Math.round(lerp(196, 166, g))},${Math.round(lerp(48, 184, g))})`;
+// the jar itself (body units: about 70 x 96), fill 0..1, falling stream when rising
+function bankJar(x, y, s, fill, t, o = {}) {
+  const sc = sandCol(o.grey || 0), id = cid(), h = 74 * clamp(fill);
+  let g = `<g transform="translate(${x},${y}) scale(${s})">`;
+  g += `<path d="M-30,-34 Q-34,-34 -34,-28 L-34,36 Q-34,46 -24,46 L24,46 Q34,46 34,36 L34,-28 Q34,-34 30,-34Z" fill="#cfe7ff" opacity=".28"/>`;
+  g += `<clipPath id="${id}"><path d="M-30,-34 Q-34,-34 -34,-28 L-34,36 Q-34,46 -24,46 L24,46 Q34,46 34,36 L34,-28 Q34,-34 30,-34Z"/></clipPath>`;
+  const wob = o.rising ? Math.sin(t * 9) * 2 : 0;
+  g += `<g clip-path="url(#${id})"><path d="M-40,${46 - h + wob} Q0,${46 - h - 6 - wob} 40,${46 - h + wob} L40,60 L-40,60Z" fill="${sc}"/>`;
+  for (let i = 0; i < 9; i++) g += `<circle cx="${-26 + rnd(i + 3) * 52}" cy="${46 - rnd(i + 7) * Math.max(0, h - 4)}" r="1.6" fill="#fff" opacity=".35"/>`;
+  if (o.rising) for (let i = 0; i < 6; i++) { const yy = -40 + ((t * 120 + i * 14) % (Math.max(8, 86 - h))); g += `<circle cx="${Math.sin(i * 2.1 + t * 5) * 1.5}" cy="${yy}" r="2.2" fill="${sc}"/>`; }
+  g += `</g><path d="M-30,-34 Q-34,-34 -34,-28 L-34,36 Q-34,46 -24,46 L24,46 Q34,46 34,36 L34,-28 Q34,-34 30,-34Z" fill="none" stroke="#e9f4ff" stroke-width="4"/>`;
+  g += `<path d="M-24,-26 L-24,30" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".35"/>`;
+  g += `<rect x="-38" y="-48" width="76" height="16" rx="6" fill="#ff7a3d"/><rect x="-6" y="-56" width="12" height="10" rx="3" fill="#e05a22"/>`;   // lid with a slot
+  return g + '</g>';
+}
+const bankTxt = (v, dec) => (dec ? (Math.floor(v * 10 + 1e-6) / 10).toFixed(1) : String(Math.floor(v + 1e-6))) + ' h';
+// corner widget: pill with jar + "BANKED HOURS" + value. o.big: centre-screen version (first appearance), o.k: 0..1 move from big to corner
+function bankCorner(t, o = {}) {
+  const v = bankVal(t), rise = bankRising(t), stop = BANK_STOP != null && t > BANK_STOP;
+  const fl = Math.floor(v + 1e-6), prev = Math.floor(bankVal(t - .3) + 1e-6), tick = fl > prev ? 1 - clamp((t % .3) / .3) : 0;
+  const k = o.k != null ? o.k : 1, a = o.a != null ? o.a : 1; if (a <= 0) return '';
+  const x = lerp(o.bx || 640, 1105, k), y = lerp(o.by || 330, 70, k), s = lerp(1.9, 1, k) * (1 + .08 * (rise ? Math.max(0, Math.sin(t * 10)) : 0) + .12 * tick);
+  const glow = rise ? `<rect x="-150" y="-46" width="300" height="92" rx="46" fill="#ffd23f" opacity="${.25 + .15 * Math.sin(t * 8)}" filter="url(#blur6)"/>` : '';
+  let g = `<g transform="translate(${x},${y}) scale(${s})" opacity="${a}">${glow}<g filter="url(#ds)"><rect x="-140" y="-40" width="280" height="80" rx="40" fill="#1b1a2a" opacity=".93"/>`;
+  g += bankJar(-96, 4, .62, Math.min(1, v / 50), t, { rising: rise, grey: BANK_GREY(t) });
+  g += label(-50, -10, 'BANKED HOURS', 15, 700, '#ffd23f', 'start') + label(-50, 26, bankTxt(v, typeof BANK_DEC === 'function' ? BANK_DEC(t) : BANK_DEC), 34, 700, rise ? '#7dffb0' : (stop ? '#9fd3ff' : '#fff'), 'start');
+  if (stop) g += `<g transform="translate(110,-2)"><rect x="-9" y="-11" width="7" height="22" rx="2" fill="#9fd3ff"/><rect x="2" y="-11" width="7" height="22" rx="2" fill="#9fd3ff"/></g>`;   // paused sign
+  return g + '</g></g>';
+}
+
+// ---- eyes: o.lid 0..1 = eyelids coming down (sleepy). Everything else falls through to base eyes() ----
+{ const _eyes = eyes; eyes = function (o, t, hy) {
+  if (!o.lid) return _eyes(o, t, hy);
+  const lk = (o.look || 0) * 3, l = clamp(o.lid); let s = '';
+  for (const side of [-1, 1]) {
+    const ex = side * 6.8 + lk, ey = hy + 1 + (o.lookY || 0) * 3;
+    if (l > .92) { s += `<path d="M${ex - 4.2},${ey + 1} Q${ex},${ey + 3.5} ${ex + 4.2},${ey + 1}" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>`; continue; }
+    const ry = 6.4 * (1 - l * .8);
+    s += `<ellipse cx="${ex}" cy="${ey + l * 3.2}" rx="4.2" ry="${ry}" fill="#fff"/><path d="M${ex - 5.2},${ey + l * 3.2 - ry + .4} Q${ex},${ey + l * 3.2 - ry - 1.6} ${ex + 5.2},${ey + l * 3.2 - ry + .4}" stroke="#2c2a3a" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  }
+  return s; }; }
+
+// ---- people of this episode ----
+STY.clerk = { shirt: '#3aa776', shirt2: '#2d8a60', hair: 'bun', hairC: '#1f1a2e', shoe: '#e9e3d6' };
+const NURSE = { shirt: '#5aa9e6', shirt2: '#3f8fd0', hair: 'bob', hairC: '#3b2a20', shoe: '#fff' };
+const DRIVER = { shirt: '#4a5a8a', shirt2: '#394873', collar: true, hair: 'cap', hairC: '#2b2f45', hairC2: '#1b1a2a', shoe: '#2b2b2b' };
+const KID = { shirt: '#ff4d6d', shirt2: '#d93a58', hoodie: true, hair: 'cap', hairC: '#4ecdc4', hairC2: '#2f9e96', shoe: '#fff' };
+const WORKER = { shirt: '#b9a3e3', shirt2: '#9b84cc', collar: true, hair: 'neat', hairC: '#3b2a20', shoe: '#2b2b2b' };
+const sleeper = (st, x, y, s, t, o = {}) => person(Object.assign({ x, y, h: 100 * s, rot: -90, mood: 'closed' }, st, o), t);
+const BED = (x, y, w, col = '#7986cb') => `<rect x="${x - w / 2}" y="${y - 10}" width="${w}" height="30" rx="8" fill="#8a5a3c"/><rect x="${x - w / 2 + 4}" y="${y - 26}" width="${w * .28}" height="18" rx="8" fill="#fff"/>`;
+const COVER = (x, y, w, col = '#7986cb') => `<path d="M${x - w * .18},${y - 14} Q${x + w * .1},${y - 26} ${x + w / 2},${y - 14} L${x + w / 2},${y + 6} L${x - w * .18},${y + 6}Z" fill="${col}"/>`;
+
+// ---- apartment building cut-away: rooms with sleepers; lights go out on a schedule; your room stays lit ----
+// room grid 4 x 4, each room 170 x 120, building left at BX
+const BX = 300, BY = 90, RW = 170, RH = 120, MY_ROOM = [2, 1];
+const ROOM_COLS = ['#f6c28b', '#9fd8b8', '#b9a3e3', '#8ec5e8', '#ef8f7a', '#f3dd8a'];
+const ROOMERS = [MOM, FRIEND, KYLE, BOSS, NEIGHBOR, STY.lady, WORKER, NURSE, DRIVER, KID, STY.clerk, STY.barista, MOM, FRIEND, KYLE, BOSS];
+function roomXY(c, r) { return [BX + c * RW, BY + r * RH]; }
+function building(t, o = {}) {          // o.offAt(i) -> time the light in room i goes off (Infinity = stays on); o.you = hero opts
+  let s = nightSky(t, { moonX: 1130, moonY: 90 });
+  s += `<rect x="${BX - 30}" y="${BY - 40}" width="${RW * 4 + 60}" height="${RH * 4 + 140}" fill="#3d3a74"/><rect x="${BX - 40}" y="${BY - 52}" width="${RW * 4 + 80}" height="18" rx="4" fill="#4d4a8a"/>`;
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+    const i = r * 4 + c, [x, y] = roomXY(c, r), mine = c === MY_ROOM[0] && r === MY_ROOM[1];
+    const off = mine ? 0 : clamp(seg(t, (o.offAt ? o.offAt(i) : 1e9), (o.offAt ? o.offAt(i) : 1e9) + .15));
+    const col = ROOM_COLS[i % ROOM_COLS.length];
+    s += `<rect x="${x + 8}" y="${y + 8}" width="${RW - 16}" height="${RH - 16}" fill="${col}"/>`;
+    if (mine) {
+      s += `<rect x="${x + 8}" y="${y + 8}" width="${RW - 16}" height="${RH - 16}" fill="#ffe7a8"/><circle cx="${x + RW / 2}" cy="${y + 40}" r="60" fill="url(#lamp)"/>`;
+      s += BED(x + 50, y + RH - 26, 70) + person(Object.assign(hero(t, x + 118, Object.assign({ y: y + RH - 10, ppi: 1.05, look: Math.sin(t * 1.7) * .8, lookY: -.2 }, o.you || {}))), t);
+    } else {
+      const st = ROOMERS[i], bx = x + RW / 2 - 6, by = y + RH - 28;
+      s += BED(bx, by + 6, 110) + sleeper(st, bx + 20, by - 4, .5, t) + COVER(bx, by + 4, 110, ['#7986cb', '#ff8fab', '#4ecdc4', '#ffd23f'][i % 4]);
+      if (off > 0) for (let z = 0; z < 2; z++) { const lt = (t * .8 + i * .37 + z * .5) % 1; s += label(bx - 20 + lt * 18 + z * 10, by - 30 - lt * 26, 'z', 12 + z * 4, 700, '#cfe4ff').replace('<text', `<text opacity="${off * (1 - lt) * .9}"`); }
+    }
+    if (!mine) s += `<rect x="${x + 8}" y="${y + 8}" width="${RW - 16}" height="${RH - 16}" fill="#0d0b2a" opacity="${.08 + .72 * off}"/>`;
+    s += `<rect x="${x + 8}" y="${y + 8}" width="${RW - 16}" height="${RH - 16}" fill="none" stroke="#2c2752" stroke-width="6"/>`;
+  }
+  s += `<rect x="-900" y="${BY + RH * 4 + 40}" width="3200" height="400" fill="#2c2752"/>`;
+  return s;
+}
+const MY_ROOM_C = () => { const [x, y] = roomXY(MY_ROOM[0], MY_ROOM[1]); return [x + RW / 2, y + RH / 2]; };
+
+// ---- flash-forward frame (screen space): dark edges, film strip, day tag ----
+function flashFrame(t, t0, day, col = '#ffd23f') {
+  let s = `<rect width="${W}" height="${H}" fill="none" stroke="#0b0d2a" stroke-width="70" opacity=".85"/>`;
+  for (let i = 0; i < 22; i++) { const x = ((i * 64 - t * 90) % 1408 + 1408) % 1408 - 64; s += `<rect x="${x}" y="10" width="30" height="18" rx="4" fill="#fff" opacity=".22"/><rect x="${x}" y="692" width="30" height="18" rx="4" fill="#fff" opacity=".22"/>`; }
+  return s + `<g transform="translate(640,${96}) scale(${pop(t, t0, .3)})">${tag(day, 0, 0, col, 34)}</g>`;
+}
+
+// ---- phone screens (screen-space helpers; inner drawn in phone() coordinates: 236 x 492 screen, centre 0,0) ----
+const THUMBUP = (s = 1, col = '#ffd23f') => `<g transform="scale(${s})"><path d="M-14,2 h7 v20 h-7z" fill="${col}" stroke="#1b1a2a" stroke-width="2.5"/><path d="M-5,4 L2,-14 Q4,-22 9,-18 Q12,-14 9,-4 L18,-4 Q24,-3 22,4 L19,18 Q17,22 12,22 L-5,22Z" fill="${col}" stroke="#1b1a2a" stroke-width="2.5" stroke-linejoin="round"/></g>`;
+// msgs: [{me, txt, kind:'text'|'video'|'photo'|'thumb', t0, status}]; only messages with t >= t0 show; newest at the bottom
+function chatScreen(t, o) {
+  let inner = `<rect x="-118" y="-246" width="236" height="492" rx="28" fill="#f2f0f7"/>`;
+  const shown = o.msgs.filter(m => t >= (m.t0 || -1e9));
+  let y = 214 - (o.scroll || 0), body = '';
+  for (let i = shown.length - 1; i >= 0; i--) {
+    const m = shown[i], k = pop(t, m.t0 || -9, .25), kind = m.kind || 'text';
+    const lines = kind === 'text' ? wrap(m.txt, 17) : [];
+    const bw = kind === 'text' ? Math.max(...lines.map(l => l.length)) * 9.6 + 26 : kind === 'thumb' ? 70 : 150;
+    const bh = kind === 'text' ? lines.length * 20 + 16 : kind === 'thumb' ? 64 : 100;
+    if (m.status) y -= 16;
+    const by = y - bh, bx = m.me ? 104 - bw : -104;
+    if (by < 400 && y > -190) {
+      let b = `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="16" fill="${m.me ? '#4a90e2' : '#fff'}"/>`;
+      if (kind === 'text') b += lines.map((l, j) => label(bx + 13, by + 25 + j * 20, esc(l), 16, 600, m.me ? '#fff' : '#1b1a2a', 'start')).join('');
+      if (kind === 'video') b += `<rect x="${bx + 8}" y="${by + 8}" width="${bw - 16}" height="${bh - 16}" rx="10" fill="#2b2f45"/><circle cx="${bx + bw / 2}" cy="${by + bh / 2}" r="20" fill="#fff" opacity=".9"/><path d="M${bx + bw / 2 - 6},${by + bh / 2 - 10} l16,10 l-16,10z" fill="#2b2f45"/>` + (m.icon || '');
+      if (kind === 'photo') b += `<rect x="${bx + 8}" y="${by + 8}" width="${bw - 16}" height="${bh - 16}" rx="10" fill="${m.bg || '#ffb36b'}"/>` + (m.icon || '');
+      if (kind === 'thumb') b += `<g transform="translate(${bx + bw / 2},${by + bh / 2 - 4})">${THUMBUP(1.3)}</g>`;
+      if (m.status) b += label(m.me ? 104 : -104, y + 13, m.status, 12, 600, m.statusCol || '#8a86a0', m.me ? 'end' : 'start');
+      body += `<g transform="translate(${m.me ? 104 : -104},${y}) scale(${k}) translate(${m.me ? -104 : 104},${-y})">${b}</g>`;
+    }
+    y = by - 12;
+  }
+  inner += body + `<rect x="-118" y="-246" width="236" height="60" fill="#fff"/><circle cx="-80" cy="-212" r="15" fill="${o.avCol || '#5fae6e'}"/>` + label(-58, -206, o.title || '', 18, 700, '#1b1a2a', 'start');
+  return inner;
+}
+// contact list scrolling A -> Z, every name with a little moon (asleep)
+const NAMES = ['Aaron', 'Abby', 'Ben', 'Carla', 'Dad', 'Dawson (work)', 'Eli', 'Fatima', 'Grace', 'Hank', 'Ivy', 'Jules', 'Kyle', 'Lena', 'Marco', 'Maya', 'Mom', 'Nora', 'Omar', 'Priya', 'Quinn', 'Rosa', 'Sam', 'Tess', 'Uncle Joe', 'Vic', 'Wes', 'Xavi', 'Yara', 'Zoe'];
+function contactsScreen(t, p) {   // p 0..1 scroll
+  let inner = `<rect x="-118" y="-246" width="236" height="492" rx="28" fill="#fff"/>`;
+  const off = p * (NAMES.length * 44 - 380);
+  NAMES.forEach((n, i) => { const y = -170 + i * 44 - off; if (y < -200 || y > 240) return; inner += `<circle cx="-84" cy="${y}" r="15" fill="${['#ff7fb0', '#4ecdc4', '#ffd23f', '#b9a3e3', '#ff7a3d'][i % 5]}"/>` + label(-84, y + 6, n[0], 15, 700, '#fff') + label(-60, y + 6, esc(n), 17, 600, '#1b1a2a', 'start') + `<path transform="translate(86,${y}) scale(.7)" d="M0,-12 a12,12 0 1,0 10,18 a9,9 0 1,1 -10,-18z" fill="#6d7cc4"/><path d="M-100,${y + 22} H104" stroke="#eee" stroke-width="1.5"/>`; });
+  inner += `<rect x="-118" y="-246" width="236" height="54" fill="#fff"/>` + label(0, -210, 'Contacts', 20, 700, '#1b1a2a') + `<rect x="100" y="${-180 + p * 380}" width="5" height="40" rx="2.5" fill="#c9c6d6"/>`;
+  return inner;
+}
+// kitchen at night with a fridge on the right (notes go on the fridge door)
+const FRIDGE = { x: 1110, y: 150, w: 170, h: 450 };
+function kitchenNight(t, o = {}) {
+  let s = kitchen(t).replace('fill="#7dc7f2"', 'fill="#1d2147"').replace('<circle cx="980" cy="210" r="40" fill="#fff2b3"/>', '<circle cx="980" cy="210" r="30" fill="#fff6c8"/>');
+  const f = FRIDGE;
+  s += `<rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="18" fill="#e9eef2"/><rect x="${f.x}" y="${f.y + 140}" width="${f.w}" height="6" fill="#c9d2d9"/><rect x="${f.x + 14}" y="${f.y + 40}" width="8" height="70" rx="4" fill="#b8c4cc"/><rect x="${f.x + 14}" y="${f.y + 170}" width="8" height="110" rx="4" fill="#b8c4cc"/>`;
+  s += `<rect x="-400" y="-300" width="2100" height="1300" fill="#120f35" opacity="${o.dark != null ? o.dark : .3}"/>`;
+  return s;
+}
+// apartment at night: living room + bookshelf corner; o.shelf 0..1 built, o.box = flat-pack box still there
+function aptNight(t, o = {}) {
+  let s = livingRoom(t, true);
+  if (o.shelf != null) s += bookshelf(860, 600, o.shelf, t);
+  if (o.box) s += `<g transform="translate(700,600) rotate(-8)"><rect x="-120" y="-60" width="240" height="60" rx="4" fill="#c9a06a"/><path d="M-120,-60 L120,0 M120,-60 L-120,0" stroke="#a8814d" stroke-width="2" opacity=".5"/>${label(0, -22, 'FLAT-PACK', 20, 700, '#6b4a36')}</g>`;
+  return s;
+}
+function bookshelf(x, y, k, t) {     // k 0..1: boards appear one by one
+  let s = '';
+  const sides = clamp(k * 3), sh = [clamp(k * 3 - 1), clamp(k * 3 - 1.4), clamp(k * 3 - 1.8), clamp(k * 3 - 2.2)];
+  if (sides > 0) s += `<rect x="${x - 100}" y="${y - 300 * sides}" width="14" height="${300 * sides}" fill="#d9a77a"/><rect x="${x + 86}" y="${y - 300 * sides}" width="14" height="${300 * sides}" fill="#d9a77a"/>`;
+  sh.forEach((v, i) => { if (v > 0) s += `<rect x="${x - 100}" y="${y - 12 - i * 92 - (1 - v) * 60}" width="200" height="12" fill="#c48f62" opacity="${v}"/>`; });
+  if (k >= 1) [['#ff7a3d', '#4ecdc4', '#ffd23f'], ['#b9a3e3', '#ff7fb0'], ['#5dbb63', '#4a90e2', '#ff7a3d']].forEach((row, i) => row.forEach((c, j) => { s += `<rect x="${x - 80 + j * 24}" y="${y - 12 - i * 92 - 64}" width="20" height="64" rx="3" fill="${c}"/>`; }));
+  return s;
+}
+// guitar (held, body units at right hand; drawn across the body)
+const GUITAR = `<g transform="translate(-14,8) rotate(-28)"><rect x="0" y="-3" width="46" height="6" rx="2" fill="#6b4a36"/><rect x="44" y="-5" width="10" height="10" rx="2" fill="#4a3426"/><ellipse cx="-6" cy="0" rx="16" ry="13" fill="#e0794f"/><ellipse cx="-18" cy="0" rx="11" ry="10" fill="#e0794f"/><circle cx="-6" cy="0" r="4" fill="#4a3426"/></g>`;
+const NOTE = (x, y, s, col = '#ffd23f') => `<g transform="translate(${x},${y}) scale(${s})"><path d="M0,0 v-26 l14,-5 v22" stroke="${col}" stroke-width="3.5" fill="none"/><ellipse cx="-4" cy="0" rx="6" ry="4.5" fill="${col}"/><ellipse cx="10" cy="-5" rx="6" ry="4.5" fill="${col}"/></g>`;
+// hallway with doors
+function hallway(t) {
+  let s = `<rect x="-400" y="-300" width="2100" height="900" fill="#e8dcc8"/><rect x="-400" y="430" width="2100" height="170" fill="#d4c3a6"/><rect x="-400" y="424" width="2100" height="10" fill="#bba889"/>`;
+  for (const x of [120, 760]) s += `<rect x="${x}" y="200" width="190" height="400" fill="#f6efe2"/><rect x="${x + 14}" y="214" width="162" height="386" fill="#8a5a3c"/><circle cx="${x + 150}" cy="420" r="8" fill="#ffd23f"/><rect x="${x + 70}" y="250" width="50" height="22" rx="4" fill="#f6efe2"/>`;
+  s += label(240, 267, '4B', 18, 700, '#8a5a3c') + label(880, 267, '4C', 18, 700, '#8a5a3c');
+  s += `<rect x="460" y="60" width="200" height="16" rx="8" fill="#fff6c8"/><circle cx="560" cy="80" r="120" fill="#fff6c8" opacity=".25"/>`;
+  s += `<rect x="-400" y="600" width="2100" height="400" fill="#a0703f"/>`;
+  for (let x = -400; x < 1700; x += 120) s += `<path d="M${x},600 v400" stroke="#8a5a3c" stroke-width="3"/>`;
+  return s;
+}
+const COFFEE = `<g transform="scale(1.1)"><path d="M-7,-10 L7,-10 L5,6 L-5,6Z" fill="#fff"/><rect x="-8" y="-13" width="16" height="4" rx="2" fill="#6b4a36"/><rect x="-6" y="-4" width="12" height="5" fill="#c49a6c"/></g>`;
+// time at which a word/phrase is spoken inside a line (by character position; good enough for cuts & pops)
+const atw = (k, w, dt = 0) => { const s = LINES[k], i = s.indexOf(w); if (i < 0) throw new Error('atw ' + k + ' ' + w); return at(k) + DUR[k] * i / s.length + dt; };
+// to-do card (screen space, top-left under the pacer): ticks pop at given times
+function todoCard(t, items, a = 1) {
+  if (a <= 0) return '';
+  let g = `<g transform="translate(40,${118}) scale(.82)" opacity="${a}" filter="url(#ds)"><rect width="230" height="${56 + items.length * 40}" rx="16" fill="#fff8e6"/>${label(115, 36, 'TO DO', 22, 700, '#1b1a2a')}`;
+  items.forEach(([txt, t0], i) => { const y = 72 + i * 40, on = t >= t0; g += `<rect x="18" y="${y - 14}" width="26" height="26" rx="6" fill="none" stroke="#1b1a2a" stroke-width="3"/>` + label(56, y + 7, txt, 19, 700, on ? '#9b95b3' : '#1b1a2a', 'start') + (on ? `<path d="M56,${y} h${txt.length * 11}" stroke="#9b95b3" stroke-width="2.5"/><path transform="translate(31,${y}) scale(${pop(t, t0, .25)})" d="M-10,0 l7,8 l14,-18" stroke="#2ecc71" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` : ''); });
+  return g + '</g>';
+}
+
+// ---- night street (no rain): traffic light cycling, street lamp with moths, neon sign ----
+function nightCity(t, o = {}) {
+  let s = street(t).replace(/<g transform="translate\([^)]*\) scale\([^)]*\)" opacity=".95">.*?<\/g>/g, '');   // no daytime clouds
+  s += `<rect x="-700" y="-400" width="3300" height="1400" fill="#0b0d2a" opacity=".74"/>`;
+  for (let i = 0; i < 60; i++) s += `<circle cx="${-500 + rnd(i + 300) * 2300}" cy="${-300 + rnd(i + 330) * 500}" r="${1 + rnd(i + 360) * 1.6}" fill="#fff" opacity="${.3 + .5 * Math.abs(Math.sin(t * 2 + i))}"/>`;
+  // a few lit windows
+  for (let i = 0; i < 9; i++) { const x = -300 + rnd(i + 90) * 1900, y = 200 + rnd(i + 91) * 220; s += `<rect x="${x}" y="${y}" width="26" height="32" rx="4" fill="#ffd98a" opacity=".85"/>`; }
+  if (o.lamp !== false) s += streetLamp(o.lampX || 300, t);
+  if (o.light !== false) s += trafficCycle(o.lightX || 980, t, o.blink);
+  return s;
+}
+function streetLamp(x, t) {
+  let s = `<rect x="${x - 6}" y="250" width="12" height="350" fill="#2b2f45"/><path d="M${x},252 q0,-30 40,-30 h20" stroke="#2b2f45" stroke-width="10" fill="none"/><path d="M${x + 44},214 h44 l-8,20 h-28z" fill="#2b2f45"/>`;
+  s += `<path d="M${x + 50},234 L${x - 70},600 L${x + 210},600 L${x + 82},234Z" fill="#ffe7a8" opacity=".16"/><circle cx="${x + 66}" cy="236" r="60" fill="url(#lamp)"/><ellipse cx="${x + 66}" cy="600" rx="140" ry="18" fill="#ffe7a8" opacity=".18"/>`;
+  for (let i = 0; i < 4; i++) { const a = t * (3 + i) + i * 2; s += `<g transform="translate(${x + 66 + Math.cos(a) * (22 + i * 6)},${244 + Math.sin(a * 1.3) * (16 + i * 4)})"><ellipse cx="-4" cy="0" rx="5" ry="${3 + Math.abs(Math.sin(t * 30 + i)) * 2}" fill="#e9e3d6"/><ellipse cx="4" cy="0" rx="5" ry="${3 + Math.abs(Math.cos(t * 30 + i)) * 2}" fill="#e9e3d6"/><circle r="2" fill="#6d6880"/></g>`; }
+  return s;
+}
+// traffic light cycling green -> yellow -> red every 3 s (blink: flashing yellow)
+function trafficCycle(x, t, blink) {
+  const ph = (t % 3) / 3, c = blink ? (Math.sin(t * 6) > 0 ? 1 : -1) : ph < .45 ? 2 : ph < .6 ? 1 : 0;
+  const L = (cy, on, col, dim) => `<circle cx="${x}" cy="${cy}" r="14" fill="${on ? col : dim}"/>` + (on ? `<circle cx="${x}" cy="${cy}" r="34" fill="${col}" opacity=".25"/>` : '');
+  return `<rect x="${x - 6}" y="250" width="12" height="350" fill="#2b2f45"/><rect x="${x - 26}" y="150" width="52" height="132" rx="10" fill="#1b1a2a"/>` + L(176, c === 0, '#ff3b5c', '#4a2a2a') + L(216, c === 1, '#ffd23f', '#4a4020') + L(256, c === 2, '#2ecc71', '#1f3a2a');
+}
+function neonSign(x, y, txt, t, col = '#ff4fa0') {
+  const on = !(Math.sin(t * 23) > .93 || (t % 4 > 3.7 && t % 4 < 3.8));
+  return `<g transform="translate(${x},${y})"><rect x="${-txt.length * 15 - 18}" y="-34" width="${txt.length * 30 + 36}" height="60" rx="12" fill="#1b1a2a"/>${on ? `<rect x="${-txt.length * 15 - 24}" y="-40" width="${txt.length * 30 + 48}" height="72" rx="16" fill="${col}" opacity=".25" filter="url(#blur6)"/>` : ''}<text x="0" y="10" ${F} font-weight="700" font-size="34" text-anchor="middle" fill="${on ? col : '#5a3550'}" stroke="${on ? '#fff' : 'none'}" stroke-width="1">${txt}</text></g>`;
+}
+// all-night store: shelves, counter, chime over the door (o.clerk: {head 0..1 up}, o.coffee)
+function storeInside(t, o = {}) {
+  let s = `<rect x="-400" y="-300" width="2100" height="900" fill="#dfeee6"/><rect x="-400" y="-300" width="2100" height="70" fill="#f4f8f6"/>`;
+  for (let x = -300; x < 1600; x += 260) s += `<rect x="${x}" y="-260" width="180" height="16" rx="8" fill="#fff"/><rect x="${x}" y="-252" width="180" height="40" fill="#f4fff8" opacity=".5"/>`;
+  for (let i = 0; i < 3; i++) { const x = -260 + i * 250; s += `<rect x="${x}" y="200" width="200" height="400" fill="#c9d7cf"/>`; for (let r = 0; r < 4; r++) { s += `<rect x="${x}" y="${250 + r * 88}" width="200" height="10" fill="#9fb3a8"/>`; for (let j = 0; j < 7; j++) s += `<rect x="${x + 8 + j * 27}" y="${250 + r * 88 - 34 - rnd(i * 40 + r * 7 + j) * 14}" width="22" height="${34 + rnd(i * 40 + r * 7 + j) * 14}" rx="3" fill="${['#ff7a3d', '#4ecdc4', '#ffd23f', '#ff7fb0', '#b9a3e3', '#5dbb63'][(i + r + j) % 6]}"/>`; } }
+  s += `<rect x="560" y="130" width="250" height="300" rx="8" fill="#2b2f45"/><rect x="570" y="140" width="230" height="280" rx="4" fill="#bfe3f0" opacity=".5"/>`;   // drinks fridge
+  for (let r = 0; r < 4; r++) for (let j = 0; j < 6; j++) s += `<rect x="${582 + j * 36}" y="${160 + r * 66}" width="22" height="46" rx="5" fill="${['#ff5a5a', '#4ecdc4', '#ffd23f', '#5b7fd6'][(r + j) % 4]}" opacity=".85"/>`;
+  s += neonSign(330, 110, 'OPEN 24H', t, '#ff4fa0');
+  s += `<rect x="-400" y="600" width="2100" height="400" fill="#c6d3cc"/>`; for (let x = -400; x < 1700; x += 90) s += `<path d="M${x},600 l-60,400" stroke="#b5c3bb" stroke-width="2"/>`;
+  return s;
+}
+const STORE_CX = 1020;     // clerk stands behind the counter here
+function storeCounter(t, o = {}) {
+  let s = `<rect x="860" y="430" width="420" height="170" fill="#5a6b8c"/><rect x="880" y="450" width="380" height="8" rx="4" fill="#6d7fa3"/><rect x="848" y="416" width="444" height="20" rx="6" fill="#f4f1ea"/><rect x="1150" y="360" width="90" height="58" rx="6" fill="#2b2f45"/><rect x="1158" y="366" width="74" height="36" rx="3" fill="#7dffb0" opacity=".7"/>`;
+  s += `<rect x="900" y="380" width="70" height="38" rx="5" fill="#ffd23f"/>${label(935, 405, 'GUM', 14, 700, '#1b1a2a')}`;
+  return s;
+}
+function clerkFig(t, o = {}) {      // o.down 0..1 = head on the counter
+  const d = o.down || 0;
+  return person(Object.assign({ x: STORE_CX, y: 520, h: 280, rot: d * 10, dy: d * 72, lid: o.lid != null ? o.lid : .55, look: o.look != null ? o.look : -.6, lookY: o.lookY || 0, talk: talking('clerk', t), hands: d > .5 ? [[-26, -60], [18, -64]] : (o.hands || [[-19, -40], [19, -40]]), hold: o.hold || '' }, STY.clerk, o.extra || {}), t);
+}
+const CHIPS = `<g transform="scale(1.2)"><path d="M-9,-14 L9,-14 L10,10 L-10,10Z" fill="#ff5a5a"/><path d="M-9,-14 l2,-3 h14 l2,3" fill="#ff5a5a"/><circle cx="0" cy="-1" r="5" fill="#ffd23f"/></g>`;
+// floating dust motes in a beam / room (adds gentle motion to quiet indoor shots)
+function motes(t, n = 40, x0 = 0, y0 = 0, w = 1280, h = 600, col = '#fff6d8') {
+  let s = ''; for (let i = 0; i < n; i++) { const x = x0 + ((rnd(i + 900) * w + t * (8 + rnd(i) * 22)) % w), y = y0 + ((rnd(i + 950) * h - t * (6 + rnd(i + 3) * 14)) % h + h) % h; s += `<circle cx="${x}" cy="${y}" r="${1.5 + rnd(i + 7) * 2.5}" fill="${col}" opacity="${.25 + .45 * Math.abs(Math.sin(t * 1.5 + i))}"/>`; }
+  return s;
+}
+// extra dream kinds for ch05/ch06 (added after DREAM_KINDS, so the skyline's own kinds — and the approved cold open — don't change)
+DREAM.whale = ['#8fc7ff', (t, r) => { const a = t * .9, x = Math.cos(a) * r * .32, y = Math.sin(a) * r * .18, dir = Math.sin(a) > 0 ? 1 : -1;
+  const g = `<ellipse cx="${-r * .5}" cy="${r * .45}" rx="${r * .5}" ry="${r * .13}" fill="#fff" opacity=".8"/><ellipse cx="${r * .45}" cy="${-r * .5}" rx="${r * .35}" ry="${r * .1}" fill="#fff" opacity=".8"/>`;
+  return g + `<g transform="translate(${x},${y}) scale(${dir},1)">${whaleBus(0, 0, r / 260, t, {})}</g>`; }];
+DREAM.school = ['#f4e3c3', (t, r) => { const s = r / 40;
+  return `<rect x="${-r}" y="${-r}" width="${2 * r}" height="${r * .9}" fill="#2f5d50"/><rect x="${-r * .7}" y="${-r * .8}" width="${r * 1.4}" height="${r * .6}" fill="#3f7d6a"/>` + label(0, -r * .4, 'TEST', 12 * s, 700, '#fff') +
+    `<rect x="${-r}" y="${r * .45}" width="${2 * r}" height="${r}" fill="#d9a77a"/>` + person(Object.assign({}, KYLE, { x: 0, y: r * .8, h: 52 * s, look: Math.sin(t * 3) * .8, mood: 'shock', shoe: INK }), t) + `<rect x="${-r * .55}" y="${r * .2}" width="${r * 1.1}" height="${r * .12}" fill="#a0703f"/>`; }];
+DREAM.grandma = ['#ffe0b5', (t, r) => { const s = r / 40, b = Math.abs(Math.sin(t * 7)) * 2 * s;
+  return `<rect x="${-r}" y="${-r}" width="${2 * r}" height="${r * 1.2}" fill="#ffd0a0"/><rect x="${-r}" y="${r * .45}" width="${2 * r}" height="${r}" fill="#c48f62"/><rect x="${r * .2}" y="${-r * .2}" width="${r * .6}" height="${r * .5}" fill="#4fb5a5"/>` +
+    person(Object.assign({}, MOM, { x: -r * .1, y: r * .9, h: 50 * s, dy: -b, hair: 'bun', hairC: '#e6e3ec', glasses: true, mood: 'happy', look: .3, hands: [[-16, -76], [16, -76]] }), t) + label(r * .45, -r * .4, 'ha', 9 * s, 700, '#ff7a3d') + label(r * .62, -r * .62, 'ha', 7 * s, 700, '#ff7a3d'); }];
+// sheep (side view, facing right). o.sleep: lying with eyes closed
+function sheep(x, y, s, t, o = {}) {
+  const lie = o.sleep, lp = o.jump ? 0 : Math.sin(t * 10) * 3;
+  let g = `<g transform="translate(${x},${y}) scale(${s}) rotate(${o.rot || 0})">`;
+  if (!lie) for (const [lx, ph] of [[-16, 0], [-6, 2], [10, 1], [18, 3]]) g += `<path d="M${lx},6 l${o.jump ? (lx < 0 ? -8 : 8) : Math.sin(t * 10 + ph) * 3},${o.jump ? 10 : 16}" stroke="#2b2b2b" stroke-width="5" stroke-linecap="round"/>`;
+  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; g += `<circle cx="${Math.cos(a) * 22}" cy="${Math.sin(a) * (lie ? 10 : 14) - (lie ? 2 : 4)}" r="${lie ? 11 : 12}" fill="#fff"/>`; }
+  g += `<ellipse cx="0" cy="${lie ? -2 : -4}" rx="24" ry="${lie ? 12 : 15}" fill="#fff"/>`;
+  g += `<g transform="translate(${lie ? 30 : 28},${lie ? 2 : -12})"><ellipse cx="0" cy="0" rx="11" ry="9" fill="#2b2b2b"/><ellipse cx="-6" cy="-6" rx="5" ry="3" fill="#2b2b2b" transform="rotate(-30)"/>`;
+  g += lie ? `<path d="M1,-1 q3,2 6,0" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>` : `<circle cx="4" cy="-2" r="2.4" fill="#fff"/><circle cx="4.6" cy="-2" r="1.2" fill="#17151f"/>`;
+  return g + `</g></g>`;
 }

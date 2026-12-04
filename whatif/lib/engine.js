@@ -2,7 +2,7 @@
 // Chapter files call S()/L()/Wt()/E()/EB()/X()/MUS()/M() in order, then END().
 const DUR = window.DUR, LINES = window.LINES, WHO = window.WHO, CH = window.CH;
 const TL = { shots: [], vo: [], ev: [], sfx: [], music: [], marks: {}, cur: 0, end: 0 };
-const WMAP = { YOU: 'hero', MOM: 'mom', DAWSON: 'boss', MAYA: 'friend', KYLE: 'kyle', VO: 'narr', LADY: 'lady', BARISTA: 'barista', BOSS: 'boss' };
+const WMAP = { YOU: 'hero', MOM: 'mom', DAWSON: 'boss', MAYA: 'friend', KYLE: 'kyle', VO: 'narr', LADY: 'lady', BARISTA: 'barista', BOSS: 'boss', CLERK: 'clerk' };
 function S(f, opt = {}) { TL.shots.push(Object.assign({ a: TL.cur, f }, opt)); }
 function L(k, gap = .35, opt = {}) {
   if (DUR[k] == null) throw new Error('no line ' + k);
