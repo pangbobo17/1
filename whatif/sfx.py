@@ -170,3 +170,6 @@ def roomtone(amp=.05,d=10.0):
     """the faint hum under everything (it drops out when someone tells the truth)"""
     n,t=_t(d); x=_lp(R_(25).uniform(-1,1,n),300)*.6+.25*np.sin(2*np.pi*60*t)+.12*np.sin(2*np.pi*120*t)
     return x*np.minimum(1,np.minimum(t/.4,(d-t)/.4))*amp
+def crowd03(amp=.6):
+    """EP6 ch03: six party lies said at once (pre-mixed TTS, music/crowd03.wav)"""
+    import soundfile as _sf; x,_=_sf.read('music/crowd03.wav'); return x*amp
