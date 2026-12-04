@@ -23,7 +23,7 @@
 - **片中不放片名卡**（黑底大字标题那种）。YouTube 标题已经有了，冷开场结束直接接正片。
 - **片中不放全屏静态的 FACT 科普卡**（2026-12-04 用户说"影响观感"，所有新做的部分都适用；已经做完的 EP1、EP2 和 EP3 冷开场不回头改）。事实改成场景内动画，做法见第 2 节。
 - **固定主角 you**：见 `docs/characters/YOU.md`（黑色圆头、两只白色椭圆眼、黄色毛线帽、橙色卫衣）。每期都用它，不要重新设计。
-- **you 有嘴（2026-12-04 用户定，方案 A：一直有嘴）**：**之后所有新做的镜头默认都加嘴**；已经做好的旧片段不用管、不回头改。嘴是白色线条，张嘴时内部填红、白色描边；不指定时按表情自动配（normal 微笑、happy 开心张嘴、shock 圆嘴……）。**说话时按配音音量自动开合**（闭嘴 / 半开 / 全开，用 `tools/vo_env.py` 生成的音量包络）。代码在 `whatif/lib/mouth.js`（`docs/characters/you/mouth.js` 是同一份），用法见 `docs/characters/YOU.md` 和项目文档 `claude/you_嘴巴源码.md`。`gen_data.py` 新生成的章节页面会最后加载 `mouth.js`，`build.sh` 会先跑 `vo_env.py`；**已有 `index.html` 的旧章节不受影响**。有嘴以后剧本可以写吃喝、说话、大笑、吐舌头这类动作。
+- **you 有嘴（2026-12-04 用户定，方案 A：一直有嘴）**：**之后所有新做的镜头默认都加嘴**；已经做好的旧片段不用管、不回头改。嘴是白色线条，张嘴时内部填红、白色描边；**只有说话时才张嘴；不说话时嘴就是一条缝（12-04 用户定）**，不再按表情自动张嘴。说话时按配音音量开合（闭 / 半开 / 全开，用 `tools/vo_env.py` 生成的音量包络），字与字之间会闭上，不要一直张着嘴。代码在 `whatif/lib/mouth.js`（`docs/characters/you/mouth.js` 是同一份），用法见 `docs/characters/YOU.md` 和项目文档 `claude/you_嘴巴源码.md`。`gen_data.py` 新生成的章节页面会最后加载 `mouth.js`，`build.sh` 会先跑 `vo_env.py`；**已有 `index.html` 的旧章节不受影响**。有嘴以后剧本可以写吃喝、说话、大笑、吐舌头这类动作。
 - 别的频道的参考图只是参考风格，不要照搬其角色。
 - ElevenLabs 密钥：用户已放在本项目文档 **`Eric Api`** 里。开工时用 `project_read` 读出，写到容器 `~/.secrets/elevenlabs_key`（chmod 600），`tts_el.py` 从环境变量 `ELEVEN_API_KEY` 读取。**密钥绝不写进仓库、代码、提交信息或聊天回复。** 项目里读不到时再用 `request_credential`（host `api.elevenlabs.io`，header `xi-api-key`，代码里写 `proxy-injected`）。
 - 提交信息/代码里不要写模型名。
@@ -82,7 +82,7 @@ docs/characters/  固定角色 you 的设定、绘制源码、头像
    - `E(±1, dt)` 计数器 ±1 英寸（自动 BOINK 字+音效）；`EB(±1, n, rate)` 连发蒙太奇
    - `X(sfx, dt, opts)` 音效；`MUS(level, cue)` 配乐段落；`END(pad)` 结束
    - 事实：用场景内动画 + FACT TAG（见第 2 节）；旧的全屏卡 `factBig(...)`、`quoteBig(...)` 新做的部分不再用。`pacer(t, t0, 'MONDAY', h0,m0,h1,m1)`
-   - 角色：`hero(t, x, {...})`、`char('mom', t, x, inch, {...})`、`person(o, t)`；`say(t, key, x, y)` 对白气泡。you 的嘴：`{mouth:'laugh'}` 指定嘴型，不写就按表情自动配；新表情 `mood:'sad'|'angry'|'wink'`，腮红 `blush:true`
+   - 角色：`hero(t, x, {...})`、`char('mom', t, x, inch, {...})`、`person(o, t)`；`say(t, key, x, y)` 对白气泡。you 的嘴：不写时不说话是一条缝（`slit`）、说话自动开合；`{mouth:'laugh'}` 可强制指定嘴型（只在剧情需要时用）；新表情 `mood:'sad'|'angry'|'wink'`，腮红 `blush:true`
    - 特写机位用 `CF(x, z, sy, headY)`（EP2 的 ep2.js 里），按头部位置算，不手填坐标
    - 参考 `episodes/reflection/ch01/shots.js`。
 5. **中文字幕**：`chNN/zh.json`（key → 中文）。长句可在 `chNN/en_split.json` 写 `{key:"前半|后半"}`，zh 里同样用 `|` 分段，字幕会拆成两条。

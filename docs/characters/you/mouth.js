@@ -2,7 +2,7 @@
 // Load LAST, after base.js / engine.js / episode libs (so it wraps their eyes(), e.g. ep3 sleepy lids). person() then draws a mouth on HERO automatically:
 //   o.mouth = 'smile'|'flat'|'frown'|'wavy'|'smirk'|'grin'|'laugh'|'O'|'bigO'|'teeth'|'tongue'
 //             visemes: 'vM'|'vA'|'vE'|'vO'|'vU'|'vF'|'vL'
-//   o.mouth unset -> default for the mood (MOOD_MOUTH); o.mouth = false -> no mouth (other characters)
+//   o.mouth unset -> a closed slit while silent, lip-sync while talking (user 2026-12-04: only open the mouth when speaking); o.mouth = false -> no mouth (other characters)
 //   extra moods: 'sad' (with tear), 'angry', 'wink'; o.blush = true adds pink cheeks
 const MOOD_MOUTH = { normal:'smile', happy:'grin', squint:'smirk', worried:'wavy', shock:'bigO', hearts:'smile', sad:'frown', angry:'teeth', wink:'tongue' };
 const MW = '#fff', MIN = '#c7365a', TNG = '#ff8fab';
@@ -12,6 +12,7 @@ function mouthSVG(k, x, my){
   const tongue = (cy, rx, ry, clip) => `<clipPath id="${clip}"><path d="${CL}"/></clipPath><ellipse cx="${x}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${TNG}" clip-path="url(#${clip})"/>`;
   let CL='';
   switch(k){
+    case 'slit':  return ln(`M${x-3.4},${my+1} L${x+3.4},${my+1}`, 1.8);
     case 'smile': return ln(`M${x-4},${my} Q${x},${my+3.6} ${x+4},${my}`);
     case 'flat':  return ln(`M${x-3.2},${my+.8} L${x+3.2},${my+.8}`);
     case 'frown': return ln(`M${x-4},${my+2.6} Q${x},${my-1.4} ${x+4},${my+2.6}`);
@@ -43,13 +44,13 @@ function talkLevel(who, t){
   if (env && env.length) return env[Math.min(env.length - 1, Math.max(0, Math.floor((t - v.t) * 30)))];
   return [0, 1, 2, 1, 2, 0, 1][Math.floor((t - v.t) * 10) % 7]; // fallback flap when no envelope
 }
-const TALK_MOUTH = ['vM', 'vE', 'vA'];
+const TALK_MOUTH = ['slit', 'vE', 'vA'];
 const EYES_NO_MOUTH = eyes; const OPEN = new Set(['grin','laugh','bigO','vA','vO','vL']);
 eyes = function(o, t, hy){
   const m = o.mood || 'normal', lk = (o.look||0)*3;
   if (o.mouth === undefined && o.hair === 'beanie') {
     const lv = o.talk ? talkLevel('hero', t) : null;
-    o = Object.assign({}, o, { mouth: lv != null ? TALK_MOUTH[lv] : (o.lid > .6 ? 'flat' : (MOOD_MOUTH[m] || 'smile')) });
+    o = Object.assign({}, o, { mouth: lv != null ? TALK_MOUTH[lv] : 'slit' });
   }
   let s = '';
   if (m === 'sad' || m === 'angry' || m === 'wink') {
