@@ -7,11 +7,19 @@ import json,subprocess,re,sys,os,soundfile as sf
 n=sys.argv[1]; fix='--fix' in sys.argv; key=os.environ.get('ELEVEN_API_KEY') or open(os.path.expanduser('~/.secrets/elevenlabs_key')).read().strip()
 L=json.load(open('lines_all.json'))['ch'+n]
 NUM={'0':'zero','1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten','212':'twotwelve','210':'twoten','211':'twoeleven','1835':'eighteenthirtyfive','1970':'nineteenseventy'}
+CONTR={"nobody's":"nobody is","it's":"it is","that's":"that is","there's":"there is","what's":"what is","he's":"he is","she's":"she is","who's":"who is"}
+NUM.update({'70':'seventy','6000':'sixthousand','40000':'fortythousand','50000':'fiftythousand','25000':'twentyfivethousand','20000':'twentythousand','1787':'seventeeneightyseven','1883':'eighteeneightythree'})
+def pre(s):   # transcripts write "70" / "6,000" / "Nobody's" where the script says "seventy" / "six thousand" / "Nobody is"
+    s=re.sub(r'(\d),(\d{3})',r'\1\2',s.lower().replace('’',"'"))
+    for a,b in CONTR.items(): s=s.replace(a,b)
+    s=re.sub(r'\b(seventy|six|forty|fifty|twenty|twenty-five) thousand\b',lambda m:m.group(1).replace('-','')+'thousand',s)
+    return s
 def norm(s):
-    w=re.findall(r"[a-z0-9]+",s.lower().replace("'",''))
+    w=re.findall(r"[a-z0-9]+",pre(s).replace("'",''))
     return ''.join(NUM.get(x,x) for x in w)          # joined: "pan handle" == "panhandle", "10" == "ten"
+def norm_words(s): return ' '.join(NUM.get(x,x) for x in re.findall(r'[a-z0-9]+',pre(s).replace("'",'')))
 def wdist(a,b):
-    a=re.findall(r"[a-z0-9]+",a.lower().replace("'",'')); b=re.findall(r"[a-z0-9]+",b.lower().replace("'",''))
+    a=re.findall(r"[a-z0-9]+",norm_words(a)); b=re.findall(r"[a-z0-9]+",norm_words(b))
     d=list(range(len(b)+1))
     for i,x in enumerate(a,1):
         p,d[0]=d[0],i

@@ -6,7 +6,7 @@
 
 > 给新会话的 Claude：先通读本文件，再开始做下一期。用户（Pang）用中文沟通，**一律用中文回复**；视频本身是**英文、面向美国市场**。
 > EP3（不用睡觉，暂定标题《What If You Never Had to Sleep, But Everyone Else Still Did?》，发布时再定）：剧本 v3 在项目文档 `claude/EP3_never_sleep_script_v3.md`（v3 只把三张 FACT 卡改成场景内演出，台词没变），源码在 `whatif/episodes/never-sleep/`，共用素材 `whatif/lib/ep3.js`（夜空、城市天际线和梦泡泡、鲸鱼公交、卧室、浴室镜子等）。12-04 冷开场样片 v2 已过审并提交进仓库（用户同意）；之后每过一个阶段就提交一次。
-> EP4（看见声音，暂定标题《What If You Could See Every Sound?》）：大纲 v2 在项目文档 `claude/EP4_see_sound_outline_v2.md`，剧本 v1 在 `claude/EP4_see_sound_script_v1.md`（2060 词，约 10 分钟），等用户审剧本。
+> EP4（看见声音，暂定标题《What If You Could See Every Sound?》）：大纲 v2 在项目文档 `claude/EP4_see_sound_outline_v2.md`，剧本 v1 在 `claude/EP4_see_sound_script_v1.md`（2060 词，约 10 分钟）。源码在 `whatif/episodes/see-sound/`（`voices.json`：本期 BARISTA 用 MOM 的声音、FIREFIGHTER 用 KYLE 的声音），共用素材 `whatif/lib/ep4.js`（咖啡馆、声音形状 sndStar/sndBubble/sndCloud/sndNeedle/sndBlob/sndMorph、SOUND TAG `soundTag()`、地铁站和世界地图、咖啡馆后墙燃气管）。12-04 冷开场样片 v1（第 1 章，72 秒）已放进审片台 `ep4-coldopen-v1`，等用户审。
 > 上一期（HARD-TRUTH，《What If You Grew an Inch Every Time You Told a Hard Truth?》）已完整交付，全部源码在 `whatif/`。EP2（REFLECTION，《What If Your Reflection Did the Opposite?》）源码在 `whatif/episodes/reflection/`，共用素材在 `whatif/lib/ep2.js`。
 
 ---
@@ -115,6 +115,7 @@ docs/characters/  固定角色 you 的设定、绘制源码、头像
 - 品牌名：不要出现真实商标/logo（ROOMBA 只写字，不画 iRobot 标）。片尾的订阅图标用通用"人像 + 加号"，不用 YouTube 标。
 - 真人（如 EP3 的 Randy Gardner）不画肖像，只用通用剪影或物件（报纸、时钟）表现。
 - ElevenLabs 不加 `language_code:'en'` 时个别句子口音跑偏。
+- EP4 第 1 章：句末省略号（"...you'll see a shape..."）会让 Eric 拖出一个 "uh"；单词 "shape" 放在句尾，结尾的 p 会被吞掉，转写成 sheep/show/shade。句末不用省略号，关键词别放句尾。`vo_check.py` 现在会把转写里的 "70""6,000""Nobody's" 和剧本里的 "seventy""six thousand""Nobody is" 当成一样。
 - EP2 第 2 章："Test four. Fingers.""Last test. Speed."这种两个短句拼成的 3 词台词，Eric 会读得拖沓、中间留大段空白甚至多吐字，而转文字核对查不出来（用户听出来的）。之后 `vo_check.py` 加了语速/停顿检查；连重配都过不了时，把台词改成一句完整的话（"The last test is speed."一次就过）。
 - 用户说"之前半小时就搞定"：4K 渲染慢先查截图方式，别先怪机器。
 - 远程连接用户电脑（Remote Control）目前在用户的 Windows 机上不可用（文件夹显示 not_available，可能是桌面版需要更新）。默认在云端渲染。2026-12-03 申请访问 `D:\What If动画制作` 也被拒，需要用户在桌面版用"Add folder"加进来（后来用户加了，EP2 会话可以写入）。
