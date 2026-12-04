@@ -18,8 +18,10 @@ def _num(m):    # any number or time the table above doesn't know -> its spoken 
     if ':' in x: h,mi=x.split(':'); return _n2w(int(h))+(' '+_n2w(int(mi)) if int(mi) else '')
     if x.endswith(('th','st','nd','rd')): return _n2w(int(x[:-2]),to='ordinal')
     v=int(x); return (_n2w(v,to='year') if 1100<=v<=2099 else _n2w(v)).replace(' and ',' ')
+import unicodedata
+def _deacc(s): return ''.join(c for c in unicodedata.normalize('NFKD',s) if not unicodedata.combining(c))   # "résumé" == "resume" (EP6)
 def pre(s):   # transcripts write "70" / "6,000" / "Nobody's" where the script says "seventy" / "six thousand" / "Nobody is"
-    s=re.sub(r'(\d),(\d{3})',r'\1\2',s.lower().replace('’',"'"))
+    s=re.sub(r'(\d),(\d{3})',r'\1\2',_deacc(s).lower().replace('’',"'"))
     if _n2w: s=re.sub(r'\d+:\d\d|\d[\d,]*(?:st|nd|rd|th)?',_num,s).replace('-',' ')
     s=re.sub(r'\band\b','',s)
     for a,b in CONTR.items(): s=s.replace(a,b)

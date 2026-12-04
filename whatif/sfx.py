@@ -138,3 +138,35 @@ def tinycheer(amp=.22,seed=2):
     for k in range(16): f=r.uniform(1300,2400); place(o,_chirp(f*.8,f*1.5,r.uniform(.12,.25),amp*r.uniform(.5,1)),r.uniform(0,.5))
     return o
 def glasstap(amp=.3): return np.concatenate([ding(f=2400,amp=amp*.5)[:int(.18*SR)]])
+# ---- EP6: the sound a lie makes (only you hear it) + the quiet of the truth. Each <= .6 s ----
+def _env(t,d,att=.006,dec=6): return np.minimum(1,t/att)*np.exp(-t*dec)*np.minimum(1,(d-t)/.05)
+def lie_small(amp=.32):
+    """short, slightly out-of-tune 'tink': two bells a quarter-tone apart (beating) + a glassy overtone"""
+    d=.45; n,t=_t(d); f=1480
+    x=np.sin(2*np.pi*f*t)+np.sin(2*np.pi*f*1.029*t)*.9+np.sin(2*np.pi*f*2.71*t)*.35*np.exp(-t*14)
+    return x*_env(t,d,.004,7)*amp*.55
+def lie_big(amp=.38):
+    """harsh: a detuned cluster of buzzy tones + a crack of noise; fast attack, ~.55 s"""
+    d=.55; n,t=_t(d); x=np.zeros(n)
+    for f in (620,655,1240,1313,1868): x+=np.sign(np.sin(2*np.pi*f*t+np.sin(2*np.pi*31*t)*.6))*.22
+    x=_lp(x,5200)+_bp(R_(21).uniform(-1,1,n),1800,7000)*np.exp(-t*30)*1.2
+    return np.tanh(x*1.4)*_env(t,d,.003,4.2)*amp*.6
+def lie_kind(amp=.3):
+    """warm major chord with one note a little flat: sweet but wrong"""
+    d=.6; n,t=_t(d); x=np.zeros(n)
+    for f,det in ((392,1),(494,.976),(587,1),(784,1.012)): x+=sum(np.sin(2*np.pi*f*det*h*t)/h**1.6 for h in (1,2,3))
+    return x*_env(t,d,.02,4.5)*amp*.32
+def lie_cruel(amp=.3):
+    """sharp metallic: inharmonic partials, ring-modulated"""
+    d=.5; n,t=_t(d); x=sum(np.sin(2*np.pi*f*t)*a for f,a in ((1733,1),(2961,.7),(4410,.45),(5980,.3)))
+    x=x*(.6+.4*np.sin(2*np.pi*97*t))+_bp(R_(23).uniform(-1,1,n),4000,9000)*np.exp(-t*50)*.8
+    return x*_env(t,d,.002,7)*amp*.4
+def quiet_in(amp=.2):
+    """the truth: the room hum drops out, one soft clean sine bell"""
+    d=.8; n,t=_t(d); air=_lp(R_(24).uniform(-1,1,n),900)*np.exp(-t*7)*.5
+    bell=(np.sin(2*np.pi*988*t)+.35*np.sin(2*np.pi*1976*t))*np.minimum(1,t/.03)*np.exp(-t*3.5)
+    return (air+bell)*amp*.5
+def roomtone(amp=.05,d=10.0):
+    """the faint hum under everything (it drops out when someone tells the truth)"""
+    n,t=_t(d); x=_lp(R_(25).uniform(-1,1,n),300)*.6+.25*np.sin(2*np.pi*60*t)+.12*np.sin(2*np.pi*120*t)
+    return x*np.minimum(1,np.minimum(t/.4,(d-t)/.4))*amp
