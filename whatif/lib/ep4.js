@@ -213,3 +213,110 @@ function cafeCorner(t) {
   s += `<rect x="900" y="300" width="380" height="300" fill="#2f5d50"/><rect x="890" y="288" width="400" height="18" rx="5" fill="#d29a6c"/>`;
   return s;
 }
+
+// ======================= chapters 2-6 =======================
+// ---------- FACT TAG: same family as SOUND TAG, orange "FACT" chip, big number, one short line, small source ----------
+function factTag(x, y, big, desc, src, k, z = 1) {
+  if (k <= 0) return '';
+  const w = Math.max(big.length * 20 + 150, desc.length * 9.2 + 40, src.length * 7 + 40), hh = 104;
+  return `<g transform="translate(${x},${y}) scale(${k / z})" filter="url(#ds)"><rect x="${-w / 2}" y="${-hh / 2}" width="${w}" height="${hh}" rx="22" fill="#1b1a2a"/>
+  <rect x="${-w / 2 + 14}" y="${-hh / 2 + 14}" width="62" height="26" rx="13" fill="#ff7a3d"/>${label(-w / 2 + 45, -hh / 2 + 33, 'FACT', 16, 700, '#fff')}
+  <text x="${-w / 2 + 88}" y="${-hh / 2 + 38}" ${F} font-weight="700" font-size="32" fill="#ffd23f">${esc(big)}</text>
+  ${label(-w / 2 + 16, 18, esc(desc), 17, 600, '#fff', 'start')}${label(-w / 2 + 16, 40, esc(src), 12.5, 500, '#9b95b3', 'start')}</g>`;
+}
+// ---------- kitchen lab (ch2) ----------
+const LAB = { top: 505, x0: 300, x1: 1000, glasses: [430, 475, 520, 565, 610, 655], levels: [.15, .3, .45, .6, .75, .9], pot: [790, 505], phone: [905, 503] };
+function labTable(t, o = {}) {
+  let s = `<rect x="${LAB.x0}" y="${LAB.top}" width="${LAB.x1 - LAB.x0}" height="16" rx="6" fill="#f08a5d"/><rect x="${LAB.x0 + 14}" y="${LAB.top + 16}" width="${LAB.x1 - LAB.x0 - 28}" height="${600 - LAB.top - 16}" fill="#d9774f"/><path d="M${LAB.x0 + 14},${LAB.top + 50} H${LAB.x1 - 14}" stroke="#c4653f" stroke-width="3"/>`;
+  LAB.glasses.forEach((gx, i) => { const lv = LAB.levels[i], hgt = 46, wob = o.ring === i ? Math.sin(t * 40) * 1.5 : 0; s += `<g transform="translate(${gx + wob},${LAB.top})"><path d="M-14,-${hgt} L14,-${hgt} L11,0 L-11,0Z" fill="#dff3fb" opacity=".8" stroke="#1b1a2a" stroke-width="2"/><path d="M${-13 + (1 - lv) * 2},${-hgt * lv} L${13 - (1 - lv) * 2},${-hgt * lv} L11,0 L-11,0Z" fill="#7fc6f2"/></g>`; });
+  const [px, py] = LAB.pot;
+  s += `<g transform="translate(${px},${py})"><rect x="-56" y="-62" width="112" height="62" rx="12" fill="#8f99a5" stroke="#1b1a2a" stroke-width="3"/><path d="M-56,-44 h-18 M56,-44 h18" stroke="#1b1a2a" stroke-width="6" stroke-linecap="round"/><ellipse cx="0" cy="-64" rx="62" ry="10" fill="#b8c0c9" stroke="#1b1a2a" stroke-width="3"/><circle cx="0" cy="-76" r="7" fill="#1b1a2a"/></g>`;
+  if (o.salt) s += `<ellipse cx="${px}" cy="${py - 66}" rx="44" ry="5" fill="#fff" opacity=".9"/>`;
+  const [fx, fy] = LAB.phone;
+  s += `<g transform="translate(${fx},${fy}) rotate(-8)"><rect x="-22" y="-8" width="44" height="8" rx="3" fill="#2b2f45"/><rect x="-18" y="-7" width="36" height="5" rx="2" fill="#9fd3ff" opacity="${o.phoneOn ? 1 : .4}"/></g>`;
+  return s;
+}
+// top view of the pot lid; salt grains jump from random spots into a Chladni-like pattern (k: 0..1)
+function saltLid(cx, cy, R, k, t) {
+  let s = `<circle cx="${cx}" cy="${cy}" r="${R + 14}" fill="#8f99a5" stroke="#1b1a2a" stroke-width="5"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="#b8c0c9" stroke="#1b1a2a" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="${R * .12}" fill="#1b1a2a"/>`;
+  const N = 420;
+  for (let i = 0; i < N; i++) {
+    const r0 = Math.sqrt(rnd(i + 900)) * R * .92, a0 = rnd(i + 1900) * Math.PI * 2;
+    // target: on one of 4 nodal diameters or 2 nodal rings
+    const kind = i % 6, a1 = kind < 4 ? kind * Math.PI / 4 : a0, r1 = kind < 4 ? (rnd(i + 2900) - .5) * 2 * R * .9 : R * (kind === 4 ? .45 : .78);
+    const jit = (1 - k) * Math.sin(t * 30 + i) * 3;
+    const x = lerp(cx + Math.cos(a0) * r0, cx + Math.cos(a1) * r1, ioc(k)) + jit, y = lerp(cy + Math.sin(a0) * r0, cy + Math.sin(a1) * r1, ioc(k)) + jit * .7;
+    s += `<rect x="${x - 1.6}" y="${y - 1.6}" width="3.2" height="3.2" fill="#fff"/>`;
+  }
+  return s;
+}
+// ---------- street props (ch3) ----------
+function car4(x, y, col = '#ff6b6b', s = 1) { return `<g transform="translate(${x},${y}) scale(${s})"><rect x="-80" y="-56" width="160" height="40" rx="14" fill="${col}" stroke="#1b1a2a" stroke-width="3"/><path d="M-50,-56 Q-40,-86 0,-86 Q40,-86 52,-56Z" fill="${col}" stroke="#1b1a2a" stroke-width="3"/><path d="M-38,-58 Q-30,-78 -4,-78 V-58Z M6,-58 V-78 Q32,-78 40,-58Z" fill="#bfe3f0"/><circle cx="-46" cy="-14" r="15" fill="#2b2b2b"/><circle cx="46" cy="-14" r="15" fill="#2b2b2b"/><circle cx="-46" cy="-14" r="6" fill="#ccc"/><circle cx="46" cy="-14" r="6" fill="#ccc"/><circle cx="76" cy="-40" r="6" fill="#fff6a8"/></g>`; }
+function bus4(x, y) { let s = `<g transform="translate(${x},${y})"><rect x="-200" y="-150" width="400" height="130" rx="16" fill="#ffb347" stroke="#1b1a2a" stroke-width="3"/>`; for (let i = 0; i < 5; i++) s += `<rect x="${-180 + i * 74}" y="-134" width="58" height="50" rx="6" fill="#bfe3f0"/>`; return s + `<rect x="-200" y="-60" width="400" height="12" fill="#e08a2c"/><circle cx="-130" cy="-18" r="20" fill="#2b2b2b"/><circle cx="130" cy="-18" r="20" fill="#2b2b2b"/>${label(0, -95, 'CITY', 22, 700, '#1b1a2a')}</g>`; }
+function dog4(x, y, t, o = {}) { const w = Math.sin(t * 12) * 8, ear = o.ears ? -14 : 0, f = o.flip ? -1 : 1; return `<g transform="translate(${x},${y}) scale(${f * (o.s || 1)},${o.s || 1})"><path d="M30,-38 q14,-8 18,-24" stroke="#c8873f" stroke-width="6" fill="none" stroke-linecap="round" transform="rotate(${w} 30 -38)"/><ellipse cx="0" cy="-30" rx="34" ry="18" fill="#e0a45c" stroke="#1b1a2a" stroke-width="2.5"/><rect x="-26" y="-18" width="8" height="18" rx="3" fill="#c8873f"/><rect x="16" y="-18" width="8" height="18" rx="3" fill="#c8873f"/><circle cx="-34" cy="-46" r="16" fill="#e0a45c" stroke="#1b1a2a" stroke-width="2.5"/><path d="M-42,-56 l-6,${-16 + ear} l12,8Z M-28,-58 l2,${-16 + ear} l8,10Z" fill="#a8692f" stroke="#1b1a2a" stroke-width="2"/><circle cx="-40" cy="-48" r="2.6" fill="#1b1a2a"/><ellipse cx="-50" cy="-42" rx="5" ry="4" fill="#1b1a2a"/></g>`; }
+function jackhammer(x, t, on = true) { const j = on ? Math.sin(t * 60) * 2 : 0; return `<g transform="translate(${x},${600 + j})"><rect x="-6" y="-120" width="12" height="90" fill="#555c66"/><rect x="-24" y="-130" width="48" height="12" rx="5" fill="#2b2f45"/><rect x="-14" y="-40" width="28" height="30" rx="5" fill="#ffd23f" stroke="#1b1a2a" stroke-width="2"/><path d="M-3,-10 L0,6 L3,-10Z" fill="#555c66"/></g>`; }
+const STY_W = (STY.worker = { shirt: '#ff9f1c', shirt2: '#e08a00', hair: 'cap', hairC: '#ffd23f', hairC2: '#e0b400', shoe: '#2b2b2b' });
+STY.sax = { shirt: '#3b3a5c', shirt2: '#2b2a48', hair: 'neat', hairC: '#1b1a2a', glasses: true, shoe: '#2b2b2b' };
+const SAX = `<g transform="rotate(20) scale(1.2)"><path d="M0,-12 Q4,10 -6,16 Q-14,18 -14,8" stroke="#e0b84a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-18,6 l-6,8 l12,0Z" fill="#e0b84a"/></g>`;
+// zigzag band (bus brakes)
+function sndZig(x0, y0, len, t, o = {}) { const a = o.a == null ? 1 : o.a; if (a <= 0) return ''; let d = `M${x0},${y0}`; for (let i = 1; i <= 18; i++) d += ` L${x0 + i * len / 18},${y0 + (i % 2 ? -14 : 14) + Math.sin(t * 10 + i) * 3}`; return `<g opacity="${a}"><path d="${d}" stroke="#1b1a2a" stroke-width="13" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" stroke="${o.fill || '#ff5a5a'}" stroke-width="7" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g>`; }
+// glass meeting-room pane over the world (shapes slide down its outside)
+function glassPane(x0, x1, t) { return `<rect x="${x0}" y="-300" width="${x1 - x0}" height="900" fill="#cfe9f5" opacity=".28"/><path d="M${x0 + 40},-100 l120,-120 M${x0 + 90},-60 l200,-200" stroke="#fff" stroke-width="10" opacity=".35"/><rect x="${x0}" y="-300" width="14" height="900" fill="#8f99a5"/><rect x="${x1 - 14}" y="-300" width="14" height="900" fill="#8f99a5"/>`; }
+// ---------- park (ch4 dusk / ch6 day) ----------
+function park4(t, o = {}) {
+  const dusk = o.dusk;
+  let s = `<defs><linearGradient id="pk${dusk ? 'd' : 'n'}" x1="0" y1="0" x2="0" y2="1">${dusk ? '<stop offset="0" stop-color="#5b4b9a"/><stop offset=".55" stop-color="#e88a7a"/><stop offset="1" stop-color="#ffc98a"/>' : '<stop offset="0" stop-color="#5fb8f5"/><stop offset="1" stop-color="#d8f0ff"/>'}</linearGradient></defs><rect x="-700" y="-300" width="2700" height="1000" fill="url(#pk${dusk ? 'd' : 'n'})"/>`;
+  s += dusk ? `<circle cx="1050" cy="430" r="70" fill="#ffe08a"/>` : `<circle cx="1050" cy="70" r="60" fill="#fff6c8"/>`;
+  for (let x = -700, i = 0; x < 2000; i++) { const w = 90 + rnd(i + 300) * 80, h = 120 + rnd(i + 320) * 140; s += `<rect x="${x}" y="${480 - h}" width="${w}" height="${h}" fill="${dusk ? '#7a5f8f' : '#a9cdea'}"/>`; x += w + 10; }
+  // road + truck lane behind a fence
+  s += `<rect x="-700" y="470" width="2700" height="40" fill="${dusk ? '#4f4a63' : '#7d8595'}"/><path d="M-700,490 H2000" stroke="#f5e7a1" stroke-width="3" stroke-dasharray="30 30"/>`;
+  s += `<rect x="-700" y="505" width="2700" height="500" fill="${dusk ? '#6f9b5c' : '#7fcf6b'}"/>`;
+  for (let x = -700; x < 2000; x += 30) s += `<rect x="${x}" y="498" width="6" height="30" fill="${dusk ? '#6b5a4a' : '#b98a5c'}"/>`;
+  s += `<rect x="-700" y="504" width="2700" height="5" fill="${dusk ? '#6b5a4a' : '#b98a5c'}"/>`;
+  // big tree (bats roost here)
+  const TX = o.treeX || 260;
+  s += `<rect x="${TX - 22}" y="300" width="44" height="300" rx="10" fill="#6b4a36"/><path d="M${TX},360 L${TX - 120},250 M${TX},330 L${TX + 130},230" stroke="#6b4a36" stroke-width="16" stroke-linecap="round"/>`;
+  [[0, -60, 130], [-120, 0, 95], [120, -10, 100], [-60, -130, 90], [70, -120, 90]].forEach(([dx, dy, r], i) => s += `<circle cx="${TX + dx}" cy="${250 + dy}" r="${r}" fill="${dusk ? ['#3f6b4a', '#356043', '#4a7a54'][i % 3] : ['#5dbb63', '#4fa956', '#7fd385'][i % 3]}"/>`);
+  // swing set + lamp
+  s += `<path d="M560,600 L610,380 L700,380 L750,600" stroke="#4a5a7a" stroke-width="8" fill="none"/><path d="M640,380 V520 M672,380 V520" stroke="#1b1a2a" stroke-width="2"/><rect x="630" y="520" width="52" height="8" rx="3" fill="#ff7a3d"/>`;
+  s += `<rect x="1180" y="330" width="10" height="270" fill="#2b2f45"/><circle cx="1185" cy="326" r="14" fill="${dusk ? '#fff6a8' : '#dfe5eb'}"/>${dusk ? `<circle cx="1185" cy="326" r="60" fill="#fff6a8" opacity=".25"/>` : ''}`;
+  return s;
+}
+function bat4(x, y, t, s = 1, hang = false) {
+  if (hang) return `<g transform="translate(${x},${y}) scale(${s})"><path d="M0,-12 V-2" stroke="#1b1a2a" stroke-width="2"/><ellipse cx="0" cy="6" rx="7" ry="10" fill="#2b2238"/><path d="M-7,2 q-6,8 0,14 M7,2 q6,8 0,14" stroke="#2b2238" stroke-width="4" fill="none"/><circle cx="-2.5" cy="10" r="1.3" fill="#ffd23f"/><circle cx="2.5" cy="10" r="1.3" fill="#ffd23f"/></g>`;
+  const f = Math.sin(t * 22 + x) * 9;
+  return `<g transform="translate(${x},${y}) scale(${s})"><path d="M0,0 Q-14,${-10 - f} -28,${-2 - f} Q-20,4 -14,2 Q-8,6 0,4 Q8,6 14,2 Q20,4 28,${-2 - f} Q14,${-10 - f} 0,0Z" fill="#2b2238" stroke="#1b1a2a" stroke-width="1.5"/><circle cx="-2.5" cy="0" r="1.4" fill="#ffd23f"/><circle cx="2.5" cy="0" r="1.4" fill="#ffd23f"/></g>`;
+}
+function truck4(x, y) { return `<g transform="translate(${x},${y})"><rect x="-200" y="-110" width="260" height="90" rx="8" fill="#e9eef3" stroke="#1b1a2a" stroke-width="3"/><rect x="60" y="-90" width="90" height="70" rx="10" fill="#4ecdc4" stroke="#1b1a2a" stroke-width="3"/><rect x="100" y="-82" width="40" height="28" rx="5" fill="#bfe3f0"/><circle cx="-140" cy="-16" r="18" fill="#2b2b2b"/><circle cx="-80" cy="-16" r="18" fill="#2b2b2b"/><circle cx="110" cy="-16" r="18" fill="#2b2b2b"/></g>`; }
+function elephantInset(x, y, k, t) { if (k <= 0) return ''; return `<g transform="translate(${x},${y}) scale(${k})" filter="url(#ds)"><circle r="92" fill="#ffe7b0" stroke="#1b1a2a" stroke-width="4"/><rect x="-92" y="30" width="184" height="62" fill="#e8c47a" clip-path="circle(92px at 92px -30px)"/><g transform="translate(0,22)"><ellipse cx="0" cy="-20" rx="44" ry="30" fill="#a9b1bf" stroke="#1b1a2a" stroke-width="3"/><circle cx="-40" cy="-36" r="22" fill="#a9b1bf" stroke="#1b1a2a" stroke-width="3"/><path d="M-56,-30 Q-70,0 -58,16" stroke="#a9b1bf" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M-56,-30 Q-70,0 -58,16" stroke="#1b1a2a" stroke-width="2" fill="none" opacity=".5"/><ellipse cx="-24" cy="-38" rx="14" ry="18" fill="#c5cbd6" stroke="#1b1a2a" stroke-width="2"/><circle cx="-46" cy="-40" r="3" fill="#1b1a2a"/>${[-26, -6, 14, 32].map(lx => `<rect x="${lx - 6}" y="-2" width="12" height="20" rx="4" fill="#a9b1bf" stroke="#1b1a2a" stroke-width="2"/>`).join('')}</g>${sndBlob(36, 74 - 30, 22 + Math.sin(t * 2) * 2, t, { fill: '#cfe0ff', a: .8 })}</g>`; }
+// hearing window band across the sky
+function hearingBand(x0, x1, y, k, t) {
+  if (k <= 0) return ''; const w = (x1 - x0) * ioc(k);
+  return `<g><rect x="${x0}" y="${y - 50}" width="${w}" height="100" rx="18" fill="#ffffff" opacity=".28" stroke="#fff" stroke-width="3" stroke-dasharray="10 8"/>${k > .6 ? label(x0 + 60, y + 82, '20 Hz', 22, 700, '#fff') + label(x0 + w - 80, y + 82, '20,000 Hz', 22, 700, '#fff') : ''}</g>`;
+}
+// fridge + charger (apartment patrol)
+function fridge4(x) { return `<g transform="translate(${x},600)"><rect x="-70" y="-300" width="140" height="300" rx="12" fill="#e9eef3" stroke="#1b1a2a" stroke-width="3"/><path d="M-70,-190 H70" stroke="#1b1a2a" stroke-width="3"/><rect x="48" y="-280" width="8" height="60" rx="4" fill="#8f99a5"/><rect x="48" y="-170" width="8" height="70" rx="4" fill="#8f99a5"/><rect x="-40" y="-260" width="40" height="30" fill="#ffd23f" transform="rotate(-6 -20 -245)"/></g>`; }
+// ---------- firefighters + fire truck (ch5) ----------
+STY.fire = { shirt: '#ffcf33', shirt2: '#e0a800', hair: 'cap', hairC: '#e63946', hairC2: '#b52a35', shoe: '#2b2b2b' };
+function fireTruck(x, y) { let s = `<g transform="translate(${x},${y})"><rect x="-260" y="-170" width="380" height="150" rx="12" fill="#e63946" stroke="#1b1a2a" stroke-width="3"/><rect x="120" y="-140" width="110" height="120" rx="12" fill="#e63946" stroke="#1b1a2a" stroke-width="3"/><rect x="150" y="-128" width="66" height="44" rx="6" fill="#bfe3f0"/>`; for (let i = 0; i < 8; i++) s += `<path d="M${-250 + i * 44},-186 v16" stroke="#dfe5eb" stroke-width="5"/>`; return s + `<rect x="-255" y="-192" width="360" height="8" rx="4" fill="#dfe5eb"/><rect x="-260" y="-70" width="490" height="10" fill="#fff"/><circle cx="-180" cy="-18" r="24" fill="#2b2b2b"/><circle cx="160" cy="-18" r="24" fill="#2b2b2b"/><rect x="170" y="-160" width="40" height="14" rx="5" fill="#4ea8ff"/></g>`; }
+// phone with a chat (screen space)
+function chatPhone(t, t0, msgs, cx = 640, cy = 360, s = 1) {
+  const k = pop(t, t0, .35); if (!k) return '';
+  let inner = `<rect x="-118" y="-246" width="236" height="60" fill="#2f5d50"/>${label(0, -206, 'THE CREW', 20, 700, '#fff')}`;
+  msgs.forEach(([who, txt, dt], i) => { if (t < t0 + dt) return; const y = -150 + i * 62, me = who === 'YOU', col = who === 'MAYA' ? '#ffd23f' : who === 'KYLE' ? '#3fb68b' : '#9fd3ff', kk = pop(t, t0 + dt, .25); inner += `<g transform="translate(${me ? 40 : -40},${y}) scale(${kk})"><rect x="-74" y="-22" width="148" height="44" rx="16" fill="${col}"/>${label(0, 6, esc(txt), 15, 700, '#1b1a2a')}</g>${me ? '' : label(-110, y - 26, who, 10, 700, '#6d6880', 'start')}`; });
+  return phone(cx, cy, s * k, inner);
+}
+
+// ---------- motion helper: split long shots with extra cuts (same scene, new framing). Call after the last L(), before sort/END ----------
+function splitLong(maxLen = 4.5, every = 3.2, ok = () => true) {
+  const sh = TL.shots.slice().sort((p, q) => p.a - q.a), add = [];
+  sh.forEach((s, i) => {
+    const b = i + 1 < sh.length ? sh[i + 1].a : TL.cur, len = b - s.a; if (len <= maxLen || !s.cam || !ok(s)) return;
+    const n = Math.floor(len / every);
+    for (let j = 1; j <= n; j++) {
+      const sg = j % 2 ? 1 : -1, v = c => ({ z: Math.max(.9, c.z * .8), x: c.x + 90 * sg, y: c.y });
+      add.push(Object.assign({}, s, { a: s.a + len * j / (n + 1), cam: [v(s.cam[0]), v(s.cam[1])] }));
+    }
+  });
+  TL.shots.push(...add);
+}

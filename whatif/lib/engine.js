@@ -21,7 +21,7 @@ function END(pad = .4) {
   TL.shots.forEach((s, i) => s.b = i + 1 < TL.shots.length ? TL.shots[i + 1].a : TL.end);
   TL.ev.sort((a, b) => a.t - b.t);
   window.DURATION = TL.end;
-  window.CUES = { dur: TL.end, vo: TL.vo, sfx: TL.sfx, ev: TL.ev, music: TL.music, shots: TL.shots.map(s => [s.a, s.b, s.name || '']) };
+  window.CUES = { dur: TL.end, vo: TL.vo, sfx: TL.sfx, ev: TL.ev, music: TL.music, shots: TL.shots.map(s => [s.a, s.b, s.name || (s.f && s.f.name) || '']) };
 }
 const at = k => { const v = TL.vo.find(v => v.k === k); return v ? v.t : 0; };
 const atEnd = k => { const v = TL.vo.find(v => v.k === k); return v ? v.t + v.d : 0; };
