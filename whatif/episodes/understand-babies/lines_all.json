@@ -1,0 +1,74 @@
+{
+ "ch01": [
+  [
+   "a",
+   "VO",
+   "Everyone on this bus hears a baby crying. You hear a sentence."
+  ],
+  [
+   "b",
+   "VO",
+   "You look down. There's a tiny sock under your seat."
+  ],
+  [
+   "c",
+   "YOU",
+   "Um, excuse me. I think this is his."
+  ],
+  [
+   "d",
+   "BUS MOM",
+   "Oh! Thank you. I didn't even notice it was gone."
+  ],
+  [
+   "e",
+   "BUS MOM",
+   "Wait. How did you know he was hungry?"
+  ],
+  [
+   "f",
+   "YOU",
+   "Just a lucky guess, I think."
+  ],
+  [
+   "g",
+   "VO",
+   "The crying stops. The whole bus relaxes. Nobody else seems to think anything strange just happened."
+  ],
+  [
+   "h",
+   "VO",
+   "You pinch yourself, just in case. You're definitely awake."
+  ],
+  [
+   "i",
+   "VO",
+   "And you heard it, clear as day. Every sound a baby makes now means something, and you're the only one who can understand it."
+  ],
+  [
+   "j",
+   "VO",
+   "The toddler in the back has opinions."
+  ],
+  [
+   "k",
+   "VO",
+   "By the time you get off the bus, you've understood four babies, and you still haven't had your coffee."
+  ],
+  [
+   "l",
+   "VO",
+   "By Wednesday, they'll be everywhere you go."
+  ],
+  [
+   "m",
+   "VO",
+   "By Thursday, you'll find out they can understand you too."
+  ],
+  [
+   "n",
+   "VO",
+   "And by the weekend, a baby will tell you something its own parents can't hear."
+  ]
+ ]
+}

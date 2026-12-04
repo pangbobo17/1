@@ -38,6 +38,11 @@ function baby(x, y, t, o = {}) {
     g += `<path d="M-18,-4 Q-24,-24 -17,-40 Q0,-48 17,-40 Q24,-24 18,-4 Q0,2 -18,-4Z" fill="${bl}" stroke="${BB.ink}" stroke-width="2"/>`;
     g += `<path d="M-17,-38 Q-2,-26 16,-16 M17,-38 Q4,-28 -10,-6" stroke="${shadeC(bl, -.12)}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
     g += `<path d="M-14,-34 h28" stroke="#ff9fb6" stroke-width="2.6" opacity=".8"/><path d="M-15,-14 h30" stroke="#8fd0ff" stroke-width="2.6" opacity=".8"/>`;
+    if (o.foot) {   // one little foot dangling out of the swaddle: 'bare' | 'sock' (sock colour = o.sockC)
+      const kick = Math.sin(t * (st === 'cry' ? 11 : 3) + seed) * (st === 'cry' ? 3 : 1);
+      g += `<path d="M5,-4 Q7,4 ${8 + kick * .4},11" stroke="${BB.ink}" stroke-width="4.4" fill="none" stroke-linecap="round"/>`;
+      g += o.foot === 'sock' ? `<ellipse cx="${9 + kick * .4}" cy="13" rx="6" ry="4.4" fill="${o.sockC || '#ffd6df'}" stroke="${BB.ink}" stroke-width="1.6"/><path d="M${4 + kick * .4},10.5 h10" stroke="#ff9fb6" stroke-width="1.6"/>` : `<ellipse cx="${9 + kick * .4}" cy="13" rx="5.2" ry="3.8" fill="#2e2b3d" stroke="${BB.ink}" stroke-width="1.2"/>`;
+    }
     g += `</g>`;
   } else if (stage === 'toddler') {
     hy = -84 + bounce;
@@ -221,3 +226,135 @@ function stroller(x, y, t, o = {}) {
   return g + `</g>`;
 }
 const strollerSeat = (x, y, o = {}) => ({ x: x + (o.flip ? -1 : 1) * 4 * (o.s || 1), y: y - 70 * (o.s || 1) });
+
+// ================= perspective sets (EP7, built on depth.js: dpProj / dpPoly / DPC) =================
+// eye at Y=0, floor Y=1.6, metres. Draw back to front. Each returns the BG layer.
+const qX = (X, y0, y1, z0, z1) => [dpProj(X, y0, z0), dpProj(X, y0, z1), dpProj(X, y1, z1), dpProj(X, y1, z0)];      // quad on a side wall (plane X)
+const qY = (Y, x0, x1, z0, z1) => [dpProj(x0, Y, z0), dpProj(x1, Y, z0), dpProj(x1, Y, z1), dpProj(x0, Y, z1)];      // quad on floor / ceiling (plane Y)
+const qZ = (Z, x0, x1, y0, y1) => [dpProj(x0, y0, Z), dpProj(x1, y0, Z), dpProj(x1, y1, Z), dpProj(x0, y1, Z)];      // quad facing us (plane Z)
+
+// city street seen along the sidewalk: shops on the left, road + the bus pulling away on the right
+function streetPersp(t, o = {}) {
+  const FL = 1.6, ZB = 46, busZ = o.busZ == null ? 99 : o.busZ;
+  let s = `<rect x="-200" y="-200" width="1680" height="1200" fill="url(#sky)"/>`;
+  // far side of the road: a row of facades on plane X=10
+  for (let z = 2, i = 0; z < ZB; i++) { const w = 3 + rnd(i + 3) * 3, h = 5 + rnd(i + 9) * 9, c = ['#f6c28b', '#8ec5e8', '#ef8f7a', '#b9a3e3', '#9fd8b8', '#f3dd8a'][i % 6];
+    s += dpPoly(qX(10, FL - h, FL, z, z + w), c) + dpPoly(qX(10, FL - h - .3, FL - h, z - .1, z + w + .1), shadeC(c, -.15));
+    for (let wy = FL - h + .8; wy < FL - 1.2; wy += 1.5) for (let wz = z + .5; wz < z + w - .6; wz += 1.1) s += dpPoly(qX(10, wy, wy + .8, wz, wz + .6), '#fff7e6');
+    z += w + .2; }
+  s += dpPoly(qY(FL, 8, 10, 1, ZB), '#efe5d6');                                                // far sidewalk
+  s += dpPoly(qY(FL + .02, 1.1, 8, .6, ZB), '#4b4f5d');                                         // road
+  for (let z = 1; z < ZB; z += 3) s += dpPoly(qY(FL + .01, 4.4, 4.6, z, z + 1.5), '#f5e7a1');   // centre dashes
+  // the bus driving away (rear + left side)
+  if (busZ < 60) { const x0 = 2.1, x1 = 4.5, top = FL - 3.1;
+    s += dpPoly(qX(x0, top, FL - .3, busZ, busZ + 11), '#ffb347') + dpPoly(qX(x0, top + .5, top + 1.5, busZ + .5, busZ + 10.5), '#bfe6ff');
+    s += dpPoly(qZ(busZ, x0, x1, top, FL - .3), '#ff9f43') + dpPoly(qZ(busZ, x0 + .3, x1 - .3, top + .4, top + 1.5), '#9fd3ff');
+    const [w0, w1] = [dpProj(x0 + .5, FL - .3, busZ), dpProj(x1 - .5, FL - .3, busZ)], wr = .45 * DPC.f / busZ;
+    s += `<circle cx="${w0[0]}" cy="${w0[1]}" r="${wr}" fill="#2b2f45"/><circle cx="${w1[0]}" cy="${w1[1]}" r="${wr}" fill="#2b2f45"/>`;
+    for (const sx of [x0 + .25, x1 - .25]) { const lp = dpProj(sx, FL - 1.1, busZ); s += `<circle cx="${lp[0]}" cy="${lp[1]}" r="${.13 * DPC.f / busZ}" fill="#ff4d4d"/>`; } }
+  s += dpPoly(qY(FL - .12, -2.6, 1.1, .3, ZB), '#efe5d6') + dpPoly(qX(1.1, FL - .12, FL, .3, ZB), '#cfc2ae');   // sidewalk + curb
+  for (let z = 1; z < ZB; z += 1.5) s += dpPoly(qY(FL - .119, -2.6, 1.1, z, z + .03), '#dccfbb');
+  // shops on the left (plane X=-2.6)
+  for (let z = .3, i = 0; z < ZB; i++) { const w = 4 + rnd(i + 21) * 3, c = ['#ef8f7a', '#8ec5e8', '#f6c28b', '#b9a3e3', '#9fd8b8'][i % 5], ac = ['#ff6b6b', '#4ecdc4', '#ffb347'][i % 3];
+    s += dpPoly(qX(-2.6, FL - 9, FL, z, z + w), c);
+    s += dpPoly(qX(-2.6, FL - 2.7, FL - .1, z + .4, z + w - .4), '#3a3550') + dpPoly(qX(-2.6, FL - 2.6, FL - .2, z + .5, z + w - .5), '#ffe7b0', 'opacity=".55"');
+    s += dpPoly(qX(-2.6 + .9, FL - 3.2, FL - 2.85, z + .2, z + w - .2), ac) + dpPoly([dpProj(-2.6, FL - 3.4, z + .2), dpProj(-2.6, FL - 3.4, z + w - .2), dpProj(-1.7, FL - 2.85, z + w - .2), dpProj(-1.7, FL - 2.85, z + .2)], ac, 'opacity=".9"');
+    for (let wy = FL - 8.2; wy < FL - 4; wy += 1.6) for (let wz = z + .6; wz < z + w - .8; wz += 1.3) s += dpPoly(qX(-2.6, wy, wy + .9, wz, wz + .7), '#fff7e6');
+    z += w; }
+  // lamp posts + trees along the curb
+  for (let z = 3; z < ZB; z += 7) { const a = dpProj(.8, FL - 4.2, z), b = dpProj(.8, FL - .12, z), w = .12 * DPC.f / z;
+    s += `<rect x="${a[0] - w / 2}" y="${a[1]}" width="${w}" height="${b[1] - a[1]}" fill="#3a3550"/><circle cx="${a[0]}" cy="${a[1]}" r="${w * 1.8}" fill="#fff6c9"/>`;
+    const tr = dpProj(.6, FL - 2.6, z + 3.5), r = 1.1 * DPC.f / (z + 3.5), tb = dpProj(.6, FL - .12, z + 3.5);
+    s += `<rect x="${tr[0] - r * .1}" y="${tr[1]}" width="${r * .2}" height="${tb[1] - tr[1]}" fill="#7a5236"/><circle cx="${tr[0]}" cy="${tr[1]}" r="${r}" fill="#5dbb63"/><circle cx="${tr[0] - r * .4}" cy="${tr[1] + r * .2}" r="${r * .6}" fill="#4fa956"/>`; }
+  return s;
+}
+
+// supermarket aisle: shelves both sides, shiny floor, light strips, an end cap far away
+function aislePersp(t, o = {}) {
+  const FL = 1.6, HW = 1.5, ZB = 18, CL = -1.5;
+  let s = `<rect x="-200" y="-200" width="1680" height="1200" fill="#e9eef2"/>`;
+  s += dpPoly(qY(CL, -HW, HW, .3, ZB), '#f4f6f8');
+  for (let z = 1; z < ZB; z += 2.2) s += dpPoly(qY(CL + .01, -.35, .35, z, z + 1.5), '#fffbe8');
+  s += dpPoly(qZ(ZB, -HW, HW, CL, FL), '#ffd23f') + `<text x="${dpProj(0, -.7, ZB)[0]}" y="${dpProj(0, -.4, ZB)[1]}" ${F} font-weight="700" font-size="${.55 * DPC.f / ZB}" text-anchor="middle" fill="#1b1a2a">SALE</text>`;
+  s += dpPoly(qY(FL, -HW, HW, .3, ZB), '#d9dee6');
+  for (let z = 1; z < ZB; z += 1.2) s += dpPoly(qY(FL - .001, -HW, HW, z, z + .03), '#c9cfd9');
+  s += dpPoly(qY(FL - .002, -.6, .6, .3, ZB), '#fff', 'opacity=".25"');
+  const PC = ['#ff6b6b', '#4ecdc4', '#ffd23f', '#ff9f43', '#b9a3e3', '#7ed957', '#ff7fb0', '#6ec6ff'];
+  for (const sd of [-1, 1]) {
+    const X = sd * HW;
+    s += dpPoly(qX(X, -.7, FL, .3, ZB), '#c0c7cf');
+    for (let row = 0; row < 5; row++) {
+      const y1 = FL - .15 - row * .46, y0 = y1 - .38;
+      for (let z = .4, i = 0; z < ZB - .2; i++) { const w = .28 + rnd(i * 5 + row * 31 + (sd > 0 ? 7 : 0)) * .22, hh = .2 + rnd(i * 3 + row * 17 + sd) * .16;
+        s += dpPoly(qX(X - sd * .02, y1 - hh, y1, z, z + w), PC[(i + row * 3 + (sd > 0 ? 2 : 0)) % PC.length]); z += w + .03; }
+      s += dpPoly(qX(X - sd * .03, y1, y1 + .06, .3, ZB), '#8d99ae');
+    }
+    s += dpPoly(qX(X, -.75, -.6, .3, ZB), '#ff6b6b');
+  }
+  return s;
+}
+// shopping cart (screen space). Baby sits at cartSeat()
+function cart(x, y, s, t, o = {}) {
+  const ink = BB.ink; let g = `<g transform="translate(${x},${y}) scale(${(o.flip ? -1 : 1) * s},${s})">`;
+  g += `<ellipse cx="0" cy="0" rx="60" ry="5" fill="#1a1030" opacity=".15"/>`;
+  g += `<path d="M-50,-90 L50,-90 L40,-40 L-38,-40Z" fill="#dfe6ee" stroke="${ink}" stroke-width="2.4"/>`;
+  for (let i = -40; i <= 40; i += 10) g += `<path d="M${i},-90 L${i * .8},-40" stroke="#9aa3b5" stroke-width="1.4"/>`;
+  g += `<path d="M-46,-74 L46,-74 M-42,-58 L44,-58" stroke="#9aa3b5" stroke-width="1.4"/>`;
+  g += `<path d="M50,-90 L66,-112 L76,-112" stroke="${ink}" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="70" y="-118" width="10" height="12" rx="3" fill="#ff6b6b"/>`;
+  g += `<path d="M-38,-40 L-34,-10 M40,-40 L34,-10 M-36,-10 L36,-10" stroke="${ink}" stroke-width="3"/>`;
+  for (const wx of [-32, 32]) g += `<circle cx="${wx}" cy="-6" r="6" fill="#2b2f45"/>`;
+  return g + `</g>`;
+}
+const cartSeat = (x, y, s, o = {}) => ({ x: x + (o.flip ? -1 : 1) * 30 * s, y: y - 86 * s });
+
+// café: back wall with counter + menu, window wall on the right, wood floor, pendant lamps
+function cafePersp(t, o = {}) {
+  const FL = 1.6, HW = 3.4, ZB = 8, CL = -1.4;
+  let s = `<rect x="-200" y="-200" width="1680" height="1200" fill="#2f5d50"/>`;
+  s += dpPoly(qY(CL, -HW, HW, .3, ZB), '#264b41');
+  s += dpPoly(qZ(ZB, -HW, HW, CL, FL), '#33695a');
+  const mb = qZ(ZB - .01, -2.6, -.4, -1.1, -.1); s += dpPoly(mb, '#1f2a26', `stroke="#c49a6c" stroke-width="${.08 * DPC.f / ZB}"`);
+  const mt = dpProj(-1.5, -.82, ZB), fs = .2 * DPC.f / ZB; s += `<text x="${mt[0]}" y="${mt[1]}" ${F} font-weight="700" font-size="${fs}" text-anchor="middle" fill="#fff">MENU</text>`;
+  for (let i = 0; i < 3; i++) { const p = dpProj(-2.4, -.55 + i * .17, ZB); s += `<rect x="${p[0]}" y="${p[1]}" width="${1.7 * DPC.f / ZB}" height="${.05 * DPC.f / ZB}" rx="2" fill="#e9e3d6" opacity=".7"/>`; }
+  s += dpPoly(qZ(ZB - .9, -HW, .6, .5, FL), '#a8714d') + dpPoly(qY(.5, -HW, .6, ZB - 1.5, ZB - .9), '#c48a5c');      // counter
+  s += dpPoly(qZ(ZB - 1.55, -2.2, -1.6, .1, .5), '#c0c7cf');                                                          // espresso machine
+  s += dpPoly(qX(HW, CL, FL, .3, ZB), '#3a7564');
+  for (let z = .6; z < ZB - .5; z += 2.2) { s += dpPoly(qX(HW - .01, -.9, .9, z, z + 1.7), '#ffe9b8'); s += dpPoly(qX(HW - .02, -.9, .9, z + .82, z + .88), '#3a7564'); }
+  s += dpPoly(qX(-HW, CL, FL, .3, ZB), '#2a5448');
+  s += dpPoly(qY(FL, -HW, HW, .3, ZB), '#8a5a3c');
+  for (let x = -HW; x < HW; x += .45) s += `<path d="M${dpProj(x, FL, .3).join(',')} L${dpProj(x, FL, ZB).join(',')}" stroke="#6f4630" stroke-width="2"/>`;
+  for (const [x, z] of [[-1.6, 3], [1.2, 4.5], [-.4, 6]]) { const a = dpProj(x, CL, z), b = dpProj(x, -.6, z), r = .22 * DPC.f / z; s += `<path d="M${a[0]},${a[1]} L${b[0]},${b[1]}" stroke="#1f2a26" stroke-width="2"/><circle cx="${b[0]}" cy="${b[1] + r}" r="${r * 2.6}" fill="url(#lamp)"/><path d="M${b[0] - r},${b[1] + r} Q${b[0]},${b[1] - r * .6} ${b[0] + r},${b[1] + r}Z" fill="#ff8c5a"/>`; }
+  return s;
+}
+// a round café table (screen space, from a perspective point)
+function cafeTable(X, Z, t) { const FL = 1.6, top = dpProj(X, .85, Z), ft = dpProj(X, FL, Z), r = .45 * DPC.f / Z; return `<rect x="${top[0] - r * .08}" y="${top[1]}" width="${r * .16}" height="${ft[1] - top[1]}" fill="#3a3550"/><ellipse cx="${ft[0]}" cy="${ft[1]}" rx="${r * .5}" ry="${r * .1}" fill="#3a3550"/><ellipse cx="${top[0]}" cy="${top[1]}" rx="${r}" ry="${r * .24}" fill="#f2e3cf" stroke="${BB.ink}" stroke-width="2"/>`; }
+
+// apartment hallway (night by default): doors both sides, the neighbour's door on the right with light under it
+function hallPersp(t, o = {}) {
+  const FL = 1.6, HW = 1.15, ZB = 12, CL = -.95, night = o.night !== false;
+  const wall = night ? '#4a4672' : '#efe1c8', wall2 = night ? '#403d66' : '#e5d5b9', floor = night ? '#3a3556' : '#b98e6a';
+  let s = `<rect x="-200" y="-200" width="1680" height="1200" fill="${wall}"/>`;
+  s += dpPoly(qY(CL, -HW, HW, .3, ZB), night ? '#35325a' : '#f6ecdb');
+  for (let z = 2; z < ZB; z += 3.5) { const p = dpProj(0, CL, z), r = .2 * DPC.f / z; s += `<ellipse cx="${p[0]}" cy="${p[1] + r * .3}" rx="${r * 1.4}" ry="${r * .5}" fill="${night ? '#ffe8b0' : '#fff'}" opacity="${night ? .55 : .9}"/>`; }
+  s += dpPoly(qZ(ZB, -HW, HW, CL, FL), wall2) + dpPoly(qZ(ZB - .01, -.5, .5, -.5, .4), night ? '#1d2550' : '#9fd3ff') + dpPoly(qZ(ZB - .02, -.03, .03, -.5, .4), wall2);
+  if (night) { const m = dpProj(.25, -.3, ZB); s += `<circle cx="${m[0]}" cy="${m[1]}" r="${.1 * DPC.f / ZB}" fill="#fff6c9"/>`; }
+  for (const sd of [-1, 1]) {
+    s += dpPoly(qX(sd * HW, CL, FL, .3, ZB), sd < 0 ? wall : wall2);
+    for (const z of [2.2, 5.6, 9]) { if (sd > 0 && z === 2.2 && o.neighbour !== false) continue;
+      s += dpPoly(qX(sd * HW, -.6, FL, z, z + .95), night ? '#6b4f3a' : '#a8714d') + dpPoly(qX(sd * HW, -.5, -.25, z + .3, z + .65), night ? '#c9b26a' : '#ffd23f');
+      const kb = dpProj(sd * HW, .55, z + .8); s += `<circle cx="${kb[0]}" cy="${kb[1]}" r="${.035 * DPC.f / z}" fill="#ffd23f"/>`; }
+  }
+  if (o.neighbour !== false) {                                                       // neighbour's door (right wall, z 2.2) + light under it
+    const z = 2.2; s += dpPoly(qX(HW, -.6, FL, z, z + .95), night ? '#7a5a42' : '#a8714d');
+    const np = dpProj(HW, -.4, z + .47); s += `<text x="${np[0]}" y="${np[1]}" ${F} font-weight="700" font-size="${.13 * DPC.f / (z + .47)}" text-anchor="middle" fill="#ffd23f">4B</text>`;
+    const kb = dpProj(HW, .55, z + .12); s += `<circle cx="${kb[0]}" cy="${kb[1]}" r="${.04 * DPC.f / z}" fill="#ffd23f"/>`;
+    if (night) s += dpPoly([dpProj(HW, FL - .03, z), dpProj(HW, FL - .03, z + .95), dpProj(HW - .7, FL, z + 1.2), dpProj(HW - .7, FL, z - .2)], '#ffd27a', `opacity="${.45 + .1 * Math.sin(t * 3)}" filter="url(#blur6)"`);
+  }
+  s += dpPoly(qY(FL, -HW, HW, .3, ZB), floor) + dpPoly(qY(FL - .001, -.5, .5, .3, ZB), night ? '#5a2f4a' : '#c0504d');
+  if (night && o.neighbour !== false) s += dpPoly([dpProj(HW, FL - .002, 2.2), dpProj(HW, FL - .002, 3.15), dpProj(HW - .6, FL - .002, 3.3), dpProj(HW - .6, FL - .002, 2.05)], '#ffd27a', 'opacity=".5"');
+  return s;
+}
+
+// a baby's sock (screen space) and a baby bottle (screen space, tilted toward the mouth)
+function sockSVG(x, y, s = 1, rot = 0, c = '#ffd6df') { return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})"><path d="M-6,-10 L4,-10 L4,2 Q12,2 12,8 Q12,13 4,13 L-6,13Z" fill="${c}" stroke="${BB.ink}" stroke-width="1.8" stroke-linejoin="round"/><path d="M-6,-6 h10" stroke="#ff9fb6" stroke-width="2"/></g>`; }
+function bottleSVG(x, y, s = 1, rot = 0) { return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})"><rect x="-7" y="-4" width="14" height="30" rx="5" fill="#f4fbff" stroke="${BB.ink}" stroke-width="1.8"/><rect x="-6" y="10" width="12" height="15" rx="3" fill="#fff4e0"/><rect x="-8" y="-9" width="16" height="6" rx="2" fill="#8fd0ff" stroke="${BB.ink}" stroke-width="1.6"/><path d="M-3,-9 Q0,-18 3,-9Z" fill="#ffc89a" stroke="${BB.ink}" stroke-width="1.4"/></g>`; }

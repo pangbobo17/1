@@ -173,3 +173,13 @@ def roomtone(amp=.05,d=10.0):
 def crowd03(amp=.6):
     """EP6 ch03: six party lies said at once (pre-mixed TTS, music/crowd03.wav)"""
     import soundfile as _sf; x,_=_sf.read('music/crowd03.wav'); return x*amp
+def bb(name='01_newborn_cry_a',amp=.8,dur=0):
+    """EP7 baby sounds: babysfx/<name>.wav (made from episodes/understand-babies/sfx/<name>.mp3, see its README)"""
+    import soundfile as _sf,os as _os,subprocess as _sp
+    p=f'babysfx/{name}.wav'
+    if not _os.path.exists(p):
+        _os.makedirs('babysfx',exist_ok=True)
+        _sp.run(['ffmpeg','-loglevel','error','-y','-i',f'episodes/understand-babies/sfx/{name}.mp3','-af','silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,loudnorm=I=-18:TP=-1.5','-ar',str(SR),'-ac','1',p],check=True)
+    x,_=_sf.read(p); x=x.mean(1) if x.ndim>1 else x
+    if dur and len(x)>int(dur*SR): x=x[:int(dur*SR)]*np.minimum(1,(int(dur*SR)-np.arange(int(dur*SR)))/(.15*SR))
+    return x*amp
