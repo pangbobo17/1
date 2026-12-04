@@ -6,7 +6,8 @@ WMAP.RAJ = 'raj'; WMAP.REYES = 'reyes';
 const AT8 = (k, d = 0) => at(k) + d;
 const END8 = (k, d = 0) => at(k) + DUR[k] + d;
 const HM = 1.5, SEATY = .45;
-const cam8 = (sh, t, x0, x1, f0, f1, y = 0, cy = 300) => { const k = ioc(seg(t, sh.a, sh.b)); DPC.x = lerp(x0, x1, k); DPC.f = lerp(f0, f1, k); DPC.y = y; DPC.cy = cy; return k; };
+// cam8: half-linear easing, so no shot starts or ends dead-slow at 1 fps
+const cam8 = (sh, t, x0, x1, f0, f1, y = 0, cy = 300) => { const u = seg(t, sh.a, sh.b), k = .55 * u + .45 * ioc(u); DPC.x = lerp(x0, x1, k); DPC.f = lerp(f0, f1, k); DPC.y = y; DPC.cy = cy; return k; };
 const pillOn = (t, o, dy = 0) => { const sc = clamp(o.h / 300, .55, 1.4); return bankPill(t, o.x, o.top - 30 * sc + dy, sc); };
 const kcOn = (t, o) => { const sc = clamp(o.h / 300, .55, 1.3); return kaching8(t, o.x + 150 * sc, o.top - 70 * sc, sc * .9); };
 const ME = (t, extra = {}) => Object.assign({}, HERO, { talk: talking('hero', t), _who: 'hero', blushK: blushK(t) }, extra);
@@ -355,8 +356,9 @@ function statementScr(t, t0, rows, o = {}) {        // rows [[label, amount, dt]
 }
 function deleteScr(t, o = {}) {                      // video with a DELETE VIDEO? sheet; o.k sheet in, o.press, o.gone 0..1
   let s = '';
-  if ((o.gone || 0) < 1) s += `<g opacity="${1 - (o.gone || 0)}" transform="scale(${1 - .4 * (o.gone || 0)})">${videoScr(t, { k: .35, id: 'd' })}</g>`;
-  else s += scrBG('#0d0b18') + `<text x="0" y="-20" ${F} font-weight="600" font-size="16" text-anchor="middle" fill="#6d6880">No videos</text>`;
+  const gn = o.gone || 0;
+  s += scrBG('#0d0b18') + `<text x="0" y="-20" ${F} font-weight="600" font-size="16" text-anchor="middle" fill="#6d6880" opacity="${gn}">No videos</text>`;
+  if (gn < 1) s += `<g opacity="${1 - gn}" transform="scale(${1 - .4 * gn})">${videoScr(t, { k: .35, id: 'd' })}</g>`;
   const k = ioc(o.k || 0);
   if (k > 0 && (o.gone || 0) < .2) { s += `<rect x="-118" y="-246" width="236" height="492" rx="28" fill="#000" opacity="${.45 * k}"/><g transform="translate(0,${lerp(300, 120, k)})"><rect x="-108" y="-70" width="216" height="140" rx="20" fill="#fff"/><text x="0" y="-34" ${F} font-weight="700" font-size="19" text-anchor="middle" fill="#1b1a2a">Delete video?</text>`;
     const pk = o.press || 0; s += `<g transform="scale(${1 - .08 * pk})"><rect x="-92" y="-8" width="184" height="40" rx="12" fill="${pk > .5 ? '#c4182f' : '#ff3b5c'}"/><text x="0" y="19" ${F} font-weight="700" font-size="18" text-anchor="middle" fill="#fff">DELETE</text></g><text x="0" y="56" ${F} font-weight="600" font-size="15" text-anchor="middle" fill="#7d9bff">Cancel</text></g>`; }

@@ -42,8 +42,8 @@ function sh_reach(t, lt, sh) {
   const k = cam8(sh, t, 0, 0, 760, 760, -.3);
   const bg = glassRoom(t) + `<rect x="-100" y="380" width="1500" height="500" fill="#f4f1ea"/>`;
   const slide = ioc(seg(t, AT8('c', .2), AT8('c', 1.8))), tip = ioc(seg(t, END8('c', -.5), END8('c', .3))), stain = ioc(seg(t, END8('c', .1), END8('c', 1.4)));
-  const s = lerp(1, 1.12, k), cx = lerp(560, 760, slide);
-  let mid = `<g transform="translate(640,500) scale(${s}) translate(-640,-500)">`;
+  const s = lerp(.95, 1.3, k), cx = lerp(560, 760, slide);
+  let mid = `<g transform="translate(${lerp(560, 700, k)},500) scale(${s}) translate(-640,-500)">`;
   mid += contract8(cx, 520, 4.2, { stain });
   mid += `<path d="M${cx - 600},${430 + slide * 10} L${cx - 220},${470} L${cx - 220},${560} L${cx - 600},${600}Z" fill="#ff7a3d"/><path d="M${cx - 250},${470} L${cx - 220},${470} L${cx - 220},${560} L${cx - 250},${560}Z" fill="#e05a22"/><circle cx="${cx - 190}" cy="${515}" r="40" fill="${INK}"/>`;
   const mx = 610, my = 455;
@@ -145,8 +145,8 @@ function sh_roomSide(t, lt, sh) {                     // side view of the room: 
 function sh_phase2(t, lt, sh) {                       // "and to give them more": she slides a second folder across — PHASE 2
   const k = cam8(sh, t, 0, 0, 760, 760, -.3);
   const bg = glassRoom(t) + `<rect x="-100" y="380" width="1500" height="500" fill="#f4f1ea"/>`;
-  const sl = ioc(seg(t, sh.a + .2, sh.a + 1.6)), s = lerp(1, 1.1, k), x = lerp(1000, 640, sl);
-  const mid = `<g transform="translate(640,500) scale(${s}) translate(-640,-500)">${contract8(400, 560, 3.2, { sign: 1 })}<g transform="translate(${x},500) rotate(${lerp(10, -3, sl)})"><rect x="-170" y="-110" width="340" height="230" rx="16" fill="#4ecdc4"/><rect x="-170" y="-110" width="340" height="50" rx="16" fill="#36b0a7"/>${label(0, -74, 'PROJECT', 22, 700, '#fff')}${label(0, 30, 'PHASE 2', 54, 700, '#fff')}</g><circle cx="${x + 190}" cy="560" r="44" fill="${INK}"/></g>`;
+  const sl = ioc(seg(t, sh.a + .2, sh.a + 1.6)), s = lerp(.95, 1.35, k), x = lerp(1000, 640, sl);
+  const mid = `<g transform="translate(${lerp(600, 700, k)},500) scale(${s}) translate(-640,-500)">${contract8(400, 560, 3.2, { sign: 1 })}<g transform="translate(${x},500) rotate(${lerp(10, -3, sl)})"><rect x="-170" y="-110" width="340" height="230" rx="16" fill="#4ecdc4"/><rect x="-170" y="-110" width="340" height="50" rx="16" fill="#36b0a7"/>${label(0, -74, 'PROJECT', 22, 700, '#fff')}${label(0, 30, 'PHASE 2', 54, 700, '#fff')}</g><circle cx="${x + 190}" cy="560" r="44" fill="${INK}"/></g>`;
   return { world: depthLayers({ bg, mid, fg: '' }, { bF: 0, bM: 0, bB: 7 }) };
 }
 function sh_glassFace(t, lt, sh) {                    // k: you at the glass wall, the city behind, still a little red — slow push
@@ -185,7 +185,7 @@ function sh_split(t, lt, sh) {                        // m1: the blush log — t
 function sh_bothFaces(t, lt, sh) {                    // n: the whole log — same red face, two blushes
   cam8(sh, t, 0, 0, 700, 700, 0);
   const k = ioc(seg(t, sh.a, sh.b));
-  const mid = phoneMid(640, 370, lerp(1.0, .9, k), splitScr(t, { hi: .5 + .5 * Math.sin(t * 6) > .5 ? 1 : 0 }), 0);
+  const mid = phoneMid(lerp(560, 720, k), 370, lerp(1.15, .85, k), splitScr(t, { hi: Math.floor(t * 2.5) % 2 }), lerp(-6, 6, k));
   return { world: depthLayers({ bg: office8(t, { id: 'b' }), mid, fg: '' }, { bF: 0, bM: 0, bB: 9 }) };
 }
 function sh_delete(t, lt, sh) {                       // o / p: long-press the video -> DELETE VIDEO? -> gone

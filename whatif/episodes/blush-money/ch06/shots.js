@@ -12,7 +12,7 @@ function kitchenYou(t, extra = {}, X = 0, Z = 2.7) {
   return { svg: yo.svg + box8(X - 1.1, X + 1.1, .85, .93, Z - 1.3, Z - .4, KTBL) + mug8(mp[0], mp[1] - 14 * sc8(Z - .7) / 300, sc8(Z - .7) / 130, '#ff7a3d') + steam8(mp[0], mp[1] - 40 * sc8(Z - .7) / 300, t, sc8(Z - .7) / 300), o: yo.o };
 }
 function sh_kitchen(t, lt, sh) {                      // a1: Sunday light — push in on you at the kitchen table
-  cam8(sh, t, -.15, 0, 700, 840, SEATY);
+  cam8(sh, t, -.4, .15, 680, 900, SEATY);
   const bg = kitchen8(t);
   const K = kitchenYou(t);
   const fg = `<ellipse cx="${fgX(1150)}" cy="560" rx="150" ry="230" fill="#3fb68b"/><ellipse cx="${fgX(1060)}" cy="470" rx="90" ry="200" fill="#2f9572" transform="rotate(-20 ${fgX(1060)} 470)"/><rect x="${fgX(1050)}" y="620" width="200" height="160" rx="20" fill="#e07a5f"/>`;
@@ -27,11 +27,11 @@ function sh_statement(t, lt, sh) {
   const rows = ROWS.map(([l, a, w]) => [l, a, wordT(w) - at('a') - .15]);
   const hi = t > wordT('replay') - .1 && t < wordT('coffee') - .2 ? 3 : -1;
   const inner = statementScr(t, at('a'), rows, { hi, scroll: lerp(0, 40, k) });
-  const mid = phoneMid(640, 370, lerp(1.08, 1.18, k), inner, -2);
+  const mid = phoneMid(lerp(560, 720, k), 370, lerp(.95, 1.3, k), inner, lerp(-6, 4, k));
   return { world: depthLayers({ bg: kitchen8(t), mid, fg: '' }, { bF: 0, bM: 0, bB: 9 }, { hazeC: '#fff6e0' }) };
 }
 function sh_kitchenClose(t, lt, sh) {                 // you, close — a smile at the week (side angle, slow arc)
-  cam8(sh, t, .45, .3, 1050, 1120, faceY(HEADSIT, 2.7, 290));
+  cam8(sh, t, .7, .15, 980, 1180, faceY(HEADSIT, 2.7, 290));
   const bg = kitchen8(t);
   const K = kitchenYou(t, sh.me || {});
   return { world: depthLayers({ bg, mid: K.svg, fg: `<rect x="${fgX(-80)}" y="-40" width="160" height="800" fill="#f6e6c6"/>` }, DOF.midFocus, { hazeC: '#fff6e0' }) + pillOn(t, K.o) };
@@ -43,21 +43,21 @@ function sh_chat(t, lt, sh) {                         // b: typing the invite, s
   const msg = "Karaoke next Friday? I'm singing first.", tt = clamp((t - at('b')) / 2.2, 0, 1);
   const sent = t > at('b') + 2.4;
   const inner = chatScr(t, at('b'), sent ? CHAT().map(([w, s, d]) => [w, s, Math.max(d, 2.4)]) : [], sent ? '' : msg.slice(0, Math.round(tt * msg.length)));
-  const mid = phoneMid(640, 370, lerp(1.1, 1.2, k), inner, 2);
+  const mid = phoneMid(lerp(720, 580, k), 370, lerp(.98, 1.3, k), inner, lerp(5, -3, k));
   return { world: depthLayers({ bg: kitchen8(t), mid, fg: '' }, { bF: 0, bM: 0, bB: 9 }, { hazeC: '#fff6e0' }) };
 }
 function sh_contacts(t, lt, sh) {                     // c: DAD — the thumb hovers... and presses
   cam8(sh, t, 0, 0, 700, 700, 0);
   const press = ioc(seg(t, END8('c', -.3), END8('c', -.05)));
-  const k = ioc(seg(t, sh.a, sh.b)), s = lerp(1.1, 1.22, k);
-  const inner = t < END8('c', .2) ? contactsScr(t, { press }) : callScr(t, END8('c', .2));
+  const k = ioc(seg(t, sh.a, sh.b)), s = lerp(.98, 1.32, k);
+  const cf = ioc(seg(t, END8('c', .05), END8('c', .35))), inner = (cf < 1 ? `<g opacity="${1 - cf}">${contactsScr(t, { press })}</g>` : '') + (cf > 0 ? `<g opacity="${cf}">${callScr(t, END8('c', .2))}</g>` : '');
   const tx = 640 + 82 * s, ty = 370 + (-150 + 2 * 46 - 1) * s;
   const hover = t < END8('c', -.3) ? .75 + .04 * Math.sin(t * 5) : lerp(.79, 1, press);
   const mid = phoneMid(640, 370, s, inner, 0) + thumb8(tx, ty, hover, s);
   return { world: depthLayers({ bg: kitchen8(t), mid, fg: '' }, { bF: 0, bM: 0, bB: 9 }, { hazeC: '#fff6e0' }) };
 }
 function sh_call(t, lt, sh) {                         // d: on the phone at the window, the light on your face; Dad doesn't say a word
-  cam8(sh, t, -.6, -.45, 1000, 1100, faceY(HEADS, 2.5, 280));
+  cam8(sh, t, -1.0, -.3, 900, 1220, faceY(HEADS, 2.5, 280));
   const bg = kitchen8(t);
   const red = blushK(t) > .3;
   const yo = stand8(t, -.55, 2.5, HM, ME(t, { mood: red ? 'closed' : 'normal', mouth: talking('hero', t) ? undefined : (red ? 'smileW' : 'smile'), look: -.4, hands: [[-19, -35], [-12, -92]], hold: `<rect x="-6" y="-14" width="12" height="24" rx="3" fill="#2b2b38"/>` }));
@@ -102,7 +102,7 @@ function sh_street(t, lt, sh) {                       // f / g: people out there
   return { world: depthLayers({ bg, mid, fg }, DOF.midFocus, { haze: .06, hazeC: '#e6f5ff' }) };
 }
 function sh_windowYou(t, lt, sh) {                    // g2: back to you at the window, phone down, still a little red
-  cam8(sh, t, -.55, -.5, 1100, 1250, faceY(HEADS, 2.5, 290));
+  cam8(sh, t, -.9, -.35, 1050, 1300, faceY(HEADS, 2.5, 290));
   const bg = kitchen8(t);
   const yo = stand8(t, -.55, 2.5, HM, ME(t, { mood: 'happy', mouth: 'smile', look: -.6, lookY: -.1, blushK: Math.max(blushK(t), .4) }));
   return { world: depthLayers({ bg, mid: yo.svg, fg: mug8(fgX(1080), 660, 3.6, '#ff7a3d') }, DOF.midFocus, { hazeC: '#fff6e0' }) + pillOn(t, yo.o) };
@@ -111,7 +111,7 @@ function sh_rule(t, lt, sh) {                         // h: one more buzz — th
   cam8(sh, t, 0, 0, 700, 700, 0);
   const k = ioc(seg(t, sh.a, sh.b));
   const inner = notifScr(t, at('h') + .3, { clock: '10:12', day: 'Sunday', red: 1, tall: 1, lines: ['NEW RULE', 'Starts Monday:', 'Hide a blush —', 'lose $100.'] });
-  const mid = phoneMid(640, 380, lerp(1.1, 1.3, k), inner, 0);
+  const mid = phoneMid(lerp(600, 680, k), 380, lerp(1.0, 1.4, k), inner, lerp(-4, 3, k));
   const sh8 = t > at('h') + .25 && t < at('h') + .75 ? Math.sin(t * 90) * 4 : 0;
   return { world: depthLayers({ bg: kitchen8(t), mid: `<g transform="translate(${sh8},0)">${mid}</g>`, fg: '' }, { bF: 0, bM: 0, bB: 9 }, { hazeC: '#fff6e0' }) };
 }

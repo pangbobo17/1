@@ -57,7 +57,7 @@ function sh_youKnow(t, lt, sh) {                     // d: you know how she feel
 const tagPill = (x, y, txt, col) => `<g transform="translate(${x},${y})" filter="url(#ds)"><rect x="${-txt.length * 8.5 - 20}" y="-22" width="${txt.length * 17 + 40}" height="44" rx="22" fill="${col}"/>${label(0, 9, txt, 24, 700, '#fff')}</g>`;
 function sh_tomato(t, lt, sh) {
   const real = !!sh.v;
-  cam8(sh, t, -.1, -.1, real ? 1150 : 1250, real ? 1250 : 1150, faceY(HEADSIT, 2.6, 300));
+  cam8(sh, t, real ? .15 : -.3, real ? -.15 : .1, real ? 1050 : 1350, real ? 1300 : 1080, faceY(HEADSIT, 2.6, 300));
   const bg = diner8(t);
   const k = real ? .28 : 1;
   const m = booth(t, -.1, 2.6, MAYA(t, { mood: real ? 'worried' : 'shock', look: 0, blushK: k, mouth: real ? 'smile' : 'wavy' }));
@@ -107,7 +107,7 @@ function sh_reading(t, lt, sh) {                     // i: she reads it again an
   const n = 2 + Math.min(3, Math.floor((t - at('i')) / 1.1)), done = t > END8('i', -.5);
   const flip = ((t - at('i')) % 1.1) / 1.1;
   const m = stand8(t, -.1, 2.6, HM, MAYA(t, { mood: done ? 'happy' : 'worried', mouth: done ? 'grin' : (Math.floor(t * 6) % 2 ? 'O' : 'smile'), blushK: .35, look: 0, lookY: done ? -.2 : .4, arms: done ? 'up' : undefined, hands: done ? undefined : [[-12, -50], [12, -50]] }));
-  const mid = box8(-.85, .65, -.05, 1.6, 2.8, 3.05, BOOTH) + m.svg + (done ? '' : pages(m.o.x, m.o.y - 50 * m.o.h / 100, m.o.h / 240, Math.sin(flip * Math.PI) * 8));
+  const mid = box8(-.85, .65, -.05, 1.6, 2.8, 3.05, BOOTH) + m.svg + (() => { const fly = ioc(seg(t, END8('i', -.5), END8('i', -.1))); return fly >= 1 ? '' : `<g opacity="${1 - fly}">${pages(m.o.x + fly * 160, m.o.y - 50 * m.o.h / 100 - fly * 220, m.o.h / 240, Math.sin(flip * Math.PI) * 8 + fly * 60)}</g>`; })();
   const sc = clamp(m.o.h / 300, .6, 1.4);
   const cnt = `<g transform="translate(${m.o.x + 160 * sc},${m.o.top + 20 * sc}) scale(${sc * pop(t, at('i') + (n - 2) * 1.1, .25)})"><rect x="-48" y="-24" width="96" height="48" rx="24" fill="${done ? '#2ecc71' : '#1b1a2a'}"/>${label(0, 10, done ? 'DONE!' : '×' + n, 26, 700, '#fff')}</g>`;
   return { world: depthLayers({ bg, mid, fg: backHead(fgX(1100), 640, 220, 'you') }, DOF.midFocus, { hazeC: '#fff3dc' }) + cnt };
@@ -123,7 +123,7 @@ function sh_hallWide(t, lt, sh) {                    // j: the wedding hall, a h
   return { world: depthLayers({ bg, mid, fg: '' }, { bF: 0, bM: 0, bB: 2 }) };
 }
 function bathMirror(t, sh, o) {                      // pink bathroom, mirror; who: list of reflections [{st, X}]
-  cam8(sh, t, o.x0, o.x1, o.f0, o.f1, -.05);
+  cam8(sh, t, o.x0, o.x1, o.f0, o.f1, -.05, o.cy || 300);
   let bg = room8(WB) + tilesW(-1.6, 1.6, -1.3, 1.6, WB.ZB - .005) + sweep8(t, 0, 1280, 0, 720, 420, '#ffffff', .35);
   bg += box8(-1.0, 1.0, .65, .8, WB.ZB - .55, WB.ZB - .01, { top: '#fff', front: '#f6e7ee', side: '#efd9e2' });
   const mp = [P8(-.75, -.95, WB.ZB - .01), P8(.75, .45, WB.ZB - .01)];
@@ -137,12 +137,12 @@ function bathMirror(t, sh, o) {                      // pink bathroom, mirror; w
 }
 function sh_mayaMirror(t, lt, sh) {                  // k1: over Maya's shoulder at the mirror — eyes squeezed, trying not to blush (push in)
   const sq = Math.abs(Math.sin((t - at('k')) * 3));
-  const B = bathMirror(t, sh, { x0: -.15, x1: -.05, f0: 760, f1: 900, id: 'a', who: [{ X: .35, st: MAYA(t, { mood: sq > .5 ? 'closed' : 'worried', mouth: 'wavy', blushK: .5 * (1 - sq), look: 0 }) }] });
+  const B = bathMirror(t, sh, { x0: -.4, x1: .1, f0: 720, f1: 980, id: 'a', who: [{ X: .35, st: MAYA(t, { mood: sq > .5 ? 'closed' : 'worried', mouth: 'wavy', blushK: .5 * (1 - sq), look: 0 }) }] });
   return { world: depthLayers({ bg: B.bg, mid: B.mid, fg: mayaFG(400, 640, 180) }, DOF.midFocus) };
 }
 function sh_mayaRefl(t, lt, sh) {                    // k2: the reflection, close — she breathes, holds her cheeks
-  DPC.x = .35; DPC.f = 1350; DPC.y = 0; DPC.cy = lerp(160, 230, ioc(seg(t, sh.a, sh.b)));
-  const B = bathMirror(t, { a: 0, b: 1 }, { x0: .35, x1: .35, f0: 1350, f1: 1350, id: 'b', who: [{ X: .35, st: MAYA(t, { mood: 'closed', mouth: 'wavy', blushK: .35, hands: [[-14, -88], [14, -88]] }) }] });
+  const kk = ioc(seg(t, sh.a, sh.b)); DPC.cy = lerp(150, 250, kk);
+  const B = bathMirror(t, sh, { x0: .05, x1: .6, f0: 1250, f1: 1450, cy: lerp(150, 250, kk), id: 'b', who: [{ X: .35, st: MAYA(t, { mood: 'closed', mouth: 'wavy', blushK: .35, hands: [[-14, -88], [14, -88]] }) }] });
   DPC.cy = 300;
   return { world: depthLayers({ bg: B.bg, mid: B.mid, fg: '' }, DOF.midFocus) };
 }
@@ -156,7 +156,7 @@ function sh_monday(t, lt, sh) {                      // l1: memory — Monday, t
   return { world: depthLayers({ bg, mid, fg: backHead(fgX(420), 640, 170, 'you') }, DOF.midFocus) + memFrame(t, sh.a), screen: flashFrame(t, sh.a + .05, 'MONDAY', '#4ecdc4') };
 }
 function sh_bothMirror(t, lt, sh) {                  // l2: the mirror holds both of you now — pull back
-  const B = bathMirror(t, sh, { x0: 0, x1: -.05, f0: 900, f1: 760, id: 'c', who: [{ X: .4, st: MAYA(t, { mood: 'worried', blushK: .3, look: -.3 }) }, { X: -.35, dz: .5, st: ME(t, { mood: 'happy', mouth: 'smile', look: .5 }) }] });
+  const B = bathMirror(t, sh, { x0: .3, x1: -.35, f0: 950, f1: 760, id: 'c', who: [{ X: .4, st: MAYA(t, { mood: 'worried', blushK: .3, look: -.3 }) }, { X: -.35, dz: .5, st: ME(t, { mood: 'happy', mouth: 'smile', look: .5 }) }] });
   return { world: depthLayers({ bg: B.bg, mid: B.mid, fg: mayaFG(380, 650, 170) + backHead(fgX(980), 690, 160, 'you') }, DOF.midFocus) };
 }
 function sh_handOut(t, lt, sh) {                     // m: in the bathroom, you hold out your hand
@@ -204,7 +204,7 @@ function sh_handover(t, lt, sh) {                    // you pass the mic to Maya
 }
 function sh_mayaSpeech(t, lt, sh) {                  // q / r / s: Maya at the mic, red, shaky at first, then steady; each pass a little closer
   const v = sh.v || 0;
-  cam8(sh, t, [.1, -.05, 0][v], [.02, -.02, 0][v], [820, 1000, 1150][v], [900, 1080, 1300][v], faceY(HEADS - 1.6 + STG, 3.3, [260, 280, 300][v]));
+  cam8(sh, t, [.25, -.3, -.2][v], [-.1, .25, .15][v], [820, 1000, 1150][v], [900, 1080, 1300][v], faceY(HEADS - 1.6 + STG, 3.3, [260, 280, 300][v]));
   const bg = weddingHall(t);
   const shake = v ? 0 : Math.sin(t * 36) * 1.3;
   const my = onStage(t, .1, 3.3, MAYA(t, { mood: v === 2 ? 'happy' : 'worried', blushK: .8, look: 0, hands: MICH, dy: shake }));
