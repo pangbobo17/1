@@ -6,7 +6,7 @@
 
 > 给新会话的 Claude：先通读本文件，再开始做下一期。用户（Pang）用中文沟通，**一律用中文回复**；视频本身是**英文、面向美国市场**。
 > EP3（不用睡觉，暂定标题《What If You Never Had to Sleep, But Everyone Else Still Did?》，发布时再定）：剧本 v3 在项目文档 `claude/EP3_never_sleep_script_v3.md`（v3 只把三张 FACT 卡改成场景内演出，台词没变），源码在 `whatif/episodes/never-sleep/`，共用素材 `whatif/lib/ep3.js`（夜空、城市天际线和梦泡泡、鲸鱼公交、卧室、浴室镜子等）。12-04 全片 1080p 预览 v2（11:32，含片尾）在审片台 `projects/ep3-full-v2`，等用户审（v1 还留着，是按剧本 v2 做的全屏 FACT 卡版）。v2 已按剧本 v3 把三处事实改成场景内 FACT TAG（`factTag()` 在 `lib/ep3.js`），全片运动量 PASS（只有第 21 秒低于 5）。用户审 v2 后（12-04）：要补嘴；1:09 群聊气泡溢出、1:30 书架箱子看不懂两处已改。按用户"先交付片段，审核后再渲染完整预览"，片段在审片台 `projects/ep3-clips-v5`（v5：所有人都有嘴，不说话按表情闭嘴、只有说话才张嘴），等用户审；过了再全片重建（6 章 + 片尾都加嘴）出预览 v3。片段渲染工具 `tools/clip.sh chNN 起 止 out.mp4`。配乐 8 首见 `episodes/never-sleep/music/README.md`，发布时简介逐首署名。
-> EP4（看见声音，暂定标题《What If You Could See Every Sound?》）：大纲 v2 在项目文档 `claude/EP4_see_sound_outline_v2.md`，剧本 v1 在 `claude/EP4_see_sound_script_v1.md`（2060 词，约 10 分钟）。源码在 `whatif/episodes/see-sound/`（`voices.json`：本期 BARISTA 用 MOM 的声音、FIREFIGHTER 用 KYLE 的声音），共用素材 `whatif/lib/ep4.js`（咖啡馆、声音形状 sndStar/sndBubble/sndCloud/sndNeedle/sndBlob/sndMorph、SOUND TAG `soundTag()`、地铁站和世界地图、咖啡馆后墙燃气管）。12-04 冷开场样片 v2（第 1 章，72 秒；v2 按用户"形状太抽象"改：说的话写进泡泡、其他声音加小拟声词、背景形状减半）在审片台 `ep4-coldopen-v2`，等用户审。以后各章沿用"人说的话 = 带字的泡泡，其他声音 = 形状 + 小拟声词"。
+> EP4（看见声音，暂定标题《What If You Could See Every Sound?》）：大纲 v2 在项目文档 `claude/EP4_see_sound_outline_v2.md`，剧本 v1 在 `claude/EP4_see_sound_script_v1.md`（2060 词，约 10 分钟）。源码在 `whatif/episodes/see-sound/`（`voices.json`：本期 BARISTA 用 MOM 的声音、FIREFIGHTER 用 KYLE 的声音），共用素材 `whatif/lib/ep4.js`（咖啡馆、声音形状 sndStar/sndBubble/sndCloud/sndNeedle/sndBlob/sndMorph、SOUND TAG `soundTag()`、地铁站和世界地图、咖啡馆后墙燃气管）。12-04 冷开场样片 v2 在审片台 `ep4-coldopen-v2`；同日做完全片 v1（6 章 + 片尾，11:13，1080p 双语）在审片台 `ep4-full-v1`，等用户审。**v1 没有嘴**（工作目录是加嘴规则之前拷的，做完拉仓库才发现），按第 1 节规则要全片补嘴重建。全片 1fps 运动量均值 25.0，低于 5 的只有第 35 秒；各章单独都达标。拼接脚本 `whatif/tools/assemble_ep4.sh`，审片台记录生成 `whatif/tools/board_ep4.py`。剧本两处台词按配音改过：第 2 章 f 句末加 gets，结尾改成 "So where did it come from?"。以后各章沿用"人说的话 = 带字的泡泡，其他声音 = 形状 + 小拟声词"。
 > EP5（肚子里的细菌，暂定标题《What If You Could See the Bacteria Inside You?》）：大纲 v1 在项目文档 `claude/EP5_gut_bacteria_outline_v1.md`，剧本 v1 在 `claude/EP5_gut_bacteria_script_v1.md`（2002 词，约 9:50）。源码在 `whatif/episodes/gut-bacteria/`（`eplibs.txt` = ep3 ep4 ep5；`voices.json`：DOCTOR 用 MOM 的声音），共用素材 `whatif/lib/ep5.js`（细菌角色 `bug()`、肠道城 `gutCity()`/天际线 `GB`、卫衣上的圆窗 `bellyWin()`、舷窗转场 `porthole()`、甜甜圈）。细菌不配人声，只用带字泡泡 + `sfx.py` 里新加的叽喳声 `chirps/tinygroan/tinycheer`。12-04 冷开场样片 v1（第 1 章，67 秒，运动量 PASS 均值 30.5，切点自查 0 可疑）在审片台 `ep5-coldopen-v1`，等用户审。配乐见 `episodes/gut-bacteria/music/README.md`。
 > 上一期（HARD-TRUTH，《What If You Grew an Inch Every Time You Told a Hard Truth?》）已完整交付，全部源码在 `whatif/`。EP2（REFLECTION，《What If Your Reflection Did the Opposite?》）源码在 `whatif/episodes/reflection/`，共用素材在 `whatif/lib/ep2.js`。
 
@@ -101,6 +101,7 @@ docs/characters/  固定角色 you 的设定、绘制源码、头像
 - 2026-12-03 的容器只有 **2 核 / 7.8 GB**：7 秒片尾 4K60 用 2 路渲染约 3.5 分钟（约 30 秒渲染 / 1 秒成片）。开工先 `nproc`、`free -h` 看配置再估时。
 - 同一台 2 核容器上 EP2：1080p30 每章 100 秒左右约 8–10 分钟；全片 9:17 共 6 章，第一轮渲染加返工约 1.5 小时。两个章节同时渲染不会更快。
 - 剧本词数 → 成片时长：EP2 实测约 203 词/分钟（含停顿和音效段落）。
+- EP5 冷开场（67 秒）在 2 核容器上 `WORKERS=2 tools/build.sh 01` 实测 5 分钟。
 
 ## 6. 踩过的坑
 
@@ -110,7 +111,7 @@ docs/characters/  固定角色 you 的设定、绘制源码、头像
 - 全片运动量不达标的常见位置：手机屏幕特写、角色静站的镜头、夜景（暗、对比低）、颜色很浅的纯色背景（以前还有全屏 FACT 卡，现在不用了）。解法：镜头推进（engine 里每个镜头默认 +10% 推镜）、加大 cam 起止差、长句中间加切镜、夜景加明显的雨。
 - 旋转的放射光芒：18 条光芒每 20° 一个周期，转速若接近每秒 20° 的整数倍，1fps 采样时图案几乎重合，运动量会测得很低。片尾用每秒 30°（每秒正好错开半个周期）。
 - `while read` 循环里调用 ffmpeg/渲染会吃掉 stdin → 用 `while read -u 3 ...; done 3< file`。
-- 等待函数叫 `Wt()`，不要叫 `W`（和常量冲突）。也不要定义叫 `H`、`shake`、`mix`、`P` 的全局（和 base/engine 冲突；片尾页面自己有 `mix`，它不加载 ep2.js）。
+- 等待函数叫 `Wt()`，不要叫 `W`（和常量冲突）。也不要定义叫 `H`、`shake`、`mix`、`P`、`BY` 的全局（和 base/engine/ep 库冲突；片尾页面自己有 `mix`，它不加载 ep2.js）。
 - Pacer 胶囊宽度要随星期名长度变（WEDNESDAY/THURSDAY）。 便利贴同理：用 `ep2.js` 的 `stickyFit()`（宽度按最长一行算，一组用同一个宽度），不要用 scenes.js 里固定 140 宽的 `stickyNote()`。
 - 只改了一章重拼全片后，**全片运动量要重测**：章节变长变短会改变 1fps 的采样点，原来侥幸过关的静止镜头可能掉到 5 以下。
 - 字幕不要挡住特写画面里的关键内容（眼睛、道具）——调 cam。
@@ -127,13 +128,18 @@ docs/characters/  固定角色 you 的设定、绘制源码、头像
 - 角色头顶碰东西时如果加"压扁"，要同步把身体抬高，否则头会被拉离接触点、看起来没碰到。
 - 人物"坐下"只把身体往下挪会像站着矮了一截：要加坐垫/椅子挡住腿。人物前后图层：手画在头后面，伸到脸前的道具会被头挡住。
 - 依赖：容器里可能没有 `soundfile`、`scipy`，`mixch.py` 前先 `pip install --break-system-packages soundfile scipy`。
-- 多个"排队渲染"脚本同时等待时会一起开跑，抢 CPU；只开一个队列。
+- 多个"排队渲染"脚本同时等待时会一起开跑，抢 CPU；只开一个队列。用 `pgrep -f "build.sh 02"` 等前一个任务时，它会匹配到等待脚本自己的命令行，永远等不完（12-04 卡了 15 分钟）→ 直接写成一个顺序循环。
 - **EP1 数据教训（2026-12-04，发布约 10 小时）**：展示 430、点击率 7.9%（标题和封面没问题，不要改），但平均观看时长 1:29–1:33 / 9:06（约 17%）。原因：标题说"说真话长高"，片子开头讲的是"撒谎变矮"，长高到 5:48 才揭晓；另外 1:18、2:29、2:51、6:01 四张全屏 FACT 卡打断节奏（平均观看时长正好落在第一张卡附近）。样本很小，留存曲线要发布 24–48 小时后才有。由此定了"标题承诺前 30 秒兑现"和"不用全屏 FACT 卡"两条规矩。
 - **云端容器会在回合结束后停掉/重启，后台任务全断**（2026-12-04 凌晨 EP3 排队渲染全丢，耽误了 5 小时）。渲染一律在前台跑：一条命令一章（`tools/build.sh NN`，2 核约 6–9 分钟，命令超时设 10 分钟），不要开后台队列后结束回合。
 - 每章单测过了，拼全片后采样点会错开，又冒出低于 5 的秒。用 `tools/motion_phases.py chNN/video_1080.mp4` 查任意相位下的薄弱段，一次改干净；章节之间的淡出淡入别太长（≤ .3 秒）。运动量是灰度帧差：亮度相近的两个场景切换、深色大块背景上的平移都测得很低；加高对比的运动元素（扫过的车灯光束、漂浮光点 `motes()`），闪烁用平滑渐变，硬切开关会被切点自查报跳变。
 - **多个会话同时改仓库**（2026-12-04 EP3 和 EP4 并行）：提交共用文件（`lib/engine.js`、`tts_el.py`、`tools/*`、`HANDOFF.md`）前先 `git pull`，再在拉下来的版本上改，**不要把自己工作目录里的旧副本整份拷过去**（EP3 会话这样覆盖过一次 EP4 的 `vo_check.py`、`tts_el.py` 和本文件，已合并恢复）。项目文档同理：先 `project_read` 最新版再改。
 - 2026-12-04：第一次申请仓库推送权限（add_repo push）被拦；用户明确说"你自己去操作"后再申请就通过了。被拦时先只改项目文档，并在本文件顶部标注 `HANDOFF.md` 待同步。（加嘴会话也被拦了一次，用户说"你自己去操作"后通过。被拦时仓库只读克隆仍然可以用。）
 - you 的嘴：头下半部空间小，张大嘴会顶到下巴，所以张嘴类嘴型会让眼睛自动上移 1.6；新加嘴型时也要在中景原尺寸（身高 290）下看一眼清不清楚。
+- EP4 第 3–6 章（12-04）：`TL.shots.push({ a: AT('k', .5) ... })` 必须写在 `L('k')` **之后**——`L` 之前 `at('k')` 还不存在，插入的镜头会落到错误时间。（EP5 第 1 章也踩了一次，同样的原因。）
+- EP4 第 4 章：黄昏公园整章 1fps 运动量均值只有 14.8。只把每个镜头的 cam 起止差加大（±60 平移、+0.12 缩放）也只到 17.3。有效的是 `lib/ep4.js` 的 `splitLong(maxLen, every, ok)`：在所有 `L()` 之后、`TL.shots.sort` 之前调用，把超过 4.5 秒的镜头每 3.2 秒加一个切点（同场景，取景拉远到 0.8 倍、左右错开 90）。拉近会切到头，所以只拉远。有信息条/标签贴边的镜头（如听觉范围条）用 `ok` 参数排除。
+- 声音泡泡（台词单词）排版：一排放不下就竖着排成一列，放在两个人中间的空隙里，不能叠在一起、不能盖脸；特写镜头里要放在画面内（按 CF 的可见范围算）。上一句的泡泡在下一句开始前淡出。
+- 开工时工作目录要从**最新的**仓库拷：EP4 第 2–6 章是用早上拷的旧工作目录做的，那之后另一个会话加了"所有角色有嘴"的规则和 `mouth.js`，做完全片才发现。长任务中途也 `git pull` 看一眼规则有没有变。
+- 自己截静帧检查时，页面的 SVG 是 1920×1080：浏览器视口要开 1920×1080（`deviceScaleFactor 2/3` 出 1280×720 图），开成 1280×720 只截到左上角三分之二，会误以为构图错了（EP5 第 1 章踩过）。仓库里的 `tools/stills.js` 是对的。
 
 ## 7. 新一期开工清单
 
