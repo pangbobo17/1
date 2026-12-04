@@ -67,8 +67,9 @@ function sh_boss(t, lt, sh) {
   bg += box8(-1.0, 1.0, .85, .95, 1.4, 5.6, TBL);
   const sit = [[-1.5, 2.9, STYLE8.lou, .7], [1.5, 3.3, STYLE8.raj, -.7], [-1.5, 4.5, STYLE8.ben, .6], [1.5, 4.9, STYLE8.dana, -.6]];
   for (const [X, Z, st, lk] of sit.slice().reverse()) bg += seat8(t, X, Z, HM, st, { look: lk, mood: 'normal' }, { chair: '#3a4366' }).svg;
-  const bs = stand8(t, .55, 6.3, HM * 1.02, WHO8('boss', BOSS, t, { arms: 'point', look: -.2, mood: 'happy' }));
-  const mid = bs.svg;
+  const bs = stand8(t, .3, 6.2, HM * 1.02, WHO8('boss', BOSS, t, { arms: 'point', look: -.2, mood: 'happy' }));
+  const edge = P8(0, .85, 5.6)[1];                                          // far edge of the table: the boss stands behind it
+  const mid = `<clipPath id="bossCut"><rect x="-200" y="-400" width="1700" height="${edge + 400}"/></clipPath><g clip-path="url(#bossCut)">${bs.svg}</g>`;
   let fg = backHead8(fgX(150), 590, 150, { hairC: '#2b2030', bun: true, shirt: '#b9a3e3' }) + backHead8(fgX(1150), 610, 140, { hairC: '#1d1a24', shirt: '#4ecdc4', collar: '#36b0a7' });
   return { world: depthLayers({ bg, mid, fg }, DOF.midFocus) };
 }
@@ -92,8 +93,17 @@ function meetYou(t, sh, o = {}) {
 }
 const sh_you = (t, lt, sh) => ({ world: meetYou(t, sh) });
 // ---- shot 3: phone under the table ----
+function sh_phoneOTS(t, sh) {
+  const k = cam8(sh, t, .12, -.02, 820, 880, -.25);
+  let bg = roomDoorEnd(t) + box8(-1.4, 1.4, .85, .95, .6, 3.2, TBL) + sweep8(t, 0, 1280, 300, 720, 420, '#ffffff', .3);
+  const px = 760 + Math.sin(t * 1.6) * 10, py = 470 + Math.sin(t * 1.3) * 6;
+  const mid = heldPhone8(px, py, .62, bankScreen(t, KC1() - .1), -4);
+  const fg = backHead(fgX(300), 250, 210, 'you');
+  return { world: depthLayers({ bg, mid, fg }, { bF: 9, bM: 0, bB: 6 }) };
+}
 function sh_phone(t, lt, sh) {
   const v = sh.v || 0;
+  if (v) return sh_phoneOTS(t, sh);
   cam8(sh, t, v ? -.22 : .2, v ? .1 : -.18, v ? 840 : 760, v ? 900 : 800, SEATY);
   const bg = roomDoorEnd(t) + sweep8(t, 0, 1280, 0, 620, 520, '#ffffff', .35);
   const mid = heldPhone8((v ? 560 : 680) + Math.sin(t * 2.1) * 22, (v ? 380 : 420) + Math.sin(t * 1.7) * 14 - ioc(seg(t, sh.a, sh.a + .5)) * 40, v ? 1.15 : .95, bankScreen(t, KC1() - .1), v ? 7 : -4);
@@ -180,7 +190,7 @@ function mirrorRefl(t, o) {                           // what's inside the mirro
   return { svg: s + `<rect x="-200" y="-200" width="1700" height="1200" fill="#e8fbff" opacity=".12"/>`, o: me.o };
 }
 function bathOTS(t, sh, o = {}) {
-  cam8(sh, t, o.x0 || -.2, o.x1 || .2, o.f0 || 800, o.f1 || 860, -.05);
+  cam8(sh, t, o.x0 == null ? -.2 : o.x0, o.x1 == null ? .2 : o.x1, o.f0 || 800, o.f1 || 860, -.05);
   let bg = room8(BTH) + tiles8(-1.6, 1.6, -1.3, 1.6, BTH.ZB - .005) + sweep8(t, 0, 1280, 0, 720, 460, '#ffffff', .4);
   const mp = [P8(-.7, -.9, BTH.ZB - .01), P8(.7, .45, BTH.ZB - .01)];
   const R = mirrorRefl(t, o.me || {});
@@ -195,14 +205,14 @@ function bathOTS(t, sh, o = {}) {
 }
 function sh_mirror(t, lt, sh) {
   const tr = t - at('f'), scr = tr > .3 && tr < DUR.f + .2 ? Math.abs(Math.sin(tr * 4)) : 0;
-  const v = sh.v || 0;
-  const L = bathOTS(t, sh, Object.assign({ me: { mood: scr > .5 ? 'closed' : 'squint', mouth: scr > .5 ? 'bigO' : 'flat', look: Math.sin(t * 2.3) * .6, dy: -scr * 3 } }, v ? { x0: .25, x1: -.15, f0: 920, f1: 990 } : {}));
+  // A: straight push-in over your shoulder (no pan)
+  const L = bathOTS(t, sh, { me: { mood: scr > .5 ? 'closed' : 'squint', mouth: scr > .5 ? 'bigO' : 'flat', look: Math.sin(t * 2.3) * .6, dy: -scr * 3 }, x0: .02, x1: .06, f0: 720, f1: 1000 });
   return { world: depthLayers(L, DOF.midFocus) + thinkOn(t, L.R.o, 1) + pillOn(t, L.R.o) };
 }
 function sh_mirrorRack(t, lt, sh) {                  // "here's the problem": focus slides from the mirror to the back of your head
   const k = seg(t, at('h') + .2, at('h') + 1.6);
-  const v = sh.v || 0;
-  const L = bathOTS(t, sh, Object.assign({ me: { mood: 'worried', lookY: lerp(0, .7, k), look: 0 }, headDrop: ioc(k) * 26, f0: 780, f1: 840 }, v ? { x0: -.25, x1: .15, f0: 900, f1: 980 } : {}));
+  // E: focus slides to the back of your head while the camera pulls back
+  const L = bathOTS(t, sh, { me: { mood: 'worried', lookY: lerp(0, .7, k), look: 0 }, headDrop: ioc(k) * 26, x0: .05, x1: -.02, f0: 1000, f1: 740 });
   const f = rackFocus(t, at('h') + .3, .8, DOF.midFocus, DOF.fgFocus);
   return { world: depthLayers(L, f) };
 }
@@ -216,8 +226,37 @@ function thinkOn(t, o, sc) {
   const s = clamp(o.h / 300, .55, 1.4) * sc;
   return thought(t, t0, t1, o.x + 210 * s, o.top - 10 * s, 230 * s, 170 * s, `<g transform="scale(${s})">${inner}</g>`, { tailTo: [-110 * s, 100 * s] });
 }
-function sh_sink(t, lt, sh) {                         // side angle at the sink, thought bubble, the face stays the same colour
-  cam8(sh, t, .25, -.15, 820, 900, -.05);
+// B: the face in the mirror, close, no back of the head; the camera tilts up the glass
+function sh_reflCU(t, lt, sh) {
+  const k = ioc(seg(t, sh.a, sh.b));
+  DPC.x = .42; DPC.y = 0; DPC.f = 1380; DPC.cy = lerp(90, 210, k);
+  let bg = room8(BTH) + tiles8(-1.6, 1.6, -1.3, 1.6, BTH.ZB - .005) + sweep8(t, 0, 1280, 0, 720, 520, '#ffffff', .4);
+  const mp = [P8(-.7, -.9, BTH.ZB - .01), P8(.7, .45, BTH.ZB - .01)];
+  const R = mirrorRefl(t, { mood: 'squint', look: Math.sin(t * 1.7) * .5, lookY: -.5 });
+  let mid = `<clipPath id="mirC2"><rect x="${mp[0][0]}" y="${mp[0][1]}" width="${mp[1][0] - mp[0][0]}" height="${mp[1][1] - mp[0][1]}" rx="18"/></clipPath><g clip-path="url(#mirC2)">${R.svg}`;
+  const gx = ((t * 520) % 1900) - 300;
+  mid += `<path d="M${gx},-50 l120,0 l-260,820 l-120,0z" fill="#fff" opacity=".28"/></g>`;
+  mid += `<rect x="${mp[0][0]}" y="${mp[0][1]}" width="${mp[1][0] - mp[0][0]}" height="${mp[1][1] - mp[0][1]}" rx="18" fill="none" stroke="#e8e2d6" stroke-width="22"/>`;
+  const fg = `<rect x="${fgX(1120)}" y="430" width="120" height="330" rx="40" fill="#ff9ec0"/><rect x="${fgX(1150)}" y="380" width="60" height="70" rx="14" fill="#e6e1d6"/>`;
+  DPC.cy = 300;
+  return { world: depthLayers({ bg, mid, fg }, DOF.midFocus) + thinkOn(t, R.o, .9) + pillOn(t, R.o) };
+}
+// D: low angle from the sink, looking up at you; the camera rises slowly
+function sh_lowSink(t, lt, sh) {
+  const k = ioc(seg(t, sh.a, sh.b));
+  DPC.x = -.05; DPC.f = 760; DPC.y = lerp(.75, .5, k); DPC.cy = 330;
+  let bg = room8(Object.assign({}, BTH, { ZB: 4.2 })) + tiles8(-1.6, 1.6, -1.3, 1.6, 4.195);
+  for (let i = 0; i < 3; i++) bg += back8(-1.4 + i * .95, -.6 + i * .95, -.7, 1.6, 4.19, '#9cc4c8') + back8(-1.4 + i * .95, -1.36 + i * .95, -.7, 1.6, 4.185, '#7fb0b5');
+  bg += sweep8(t, 0, 1280, 0, 720, 480, '#ffffff', .35);
+  const kk = seg(t, at('h') + .4, at('h') + 1.4);
+  const yo = stand8(t, .1, 1.7, HM, ME(t, { mood: 'worried', look: 0, lookY: lerp(-.2, .6, kk), hands: [[-19, -35], [19, -35]] }));
+  const fg = `<path d="M${fgX(480)},760 L${fgX(480)},610 q0,-70 70,-70 h140" stroke="#c0c6d0" stroke-width="54" fill="none" stroke-linecap="round"/><rect x="-100" y="650" width="1500" height="120" fill="#f4f1ea"/>`;
+  const out = depthLayers({ bg, mid: yo.svg, fg }, DOF.midFocus) + pillOn(t, yo.o);
+  DPC.cy = 300;
+  return { world: out };
+}
+function sh_sink(t, lt, sh) {                         // C: side angle at the sink, slow pull-out, the face stays the same colour
+  cam8(sh, t, .1, .1, 960, 820, -.05);
   let bg = room8(Object.assign({}, BTH, { ZB: 4.2 })) + tiles8(-1.6, 1.6, -1.3, 1.6, 4.195);
   for (let i = 0; i < 3; i++) bg += back8(-1.4 + i * .95, -.6 + i * .95, -.7, 1.6, 4.19, '#9cc4c8') + back8(-1.4 + i * .95, -1.36 + i * .95, -.7, 1.6, 4.185, '#7fb0b5');
   bg += sweep8(t, 0, 1280, 0, 720, 420, '#ffffff', .35);
@@ -398,11 +437,11 @@ function sh_ffWedding(t, lt, sh) {                   // SATURDAY: Maya frozen at
 }
 
 // ================= timeline =================
-MUS('intro', 'track:weeklyfair');
+MUS('intro', 'track:mall');
 S(sh_boss, { name: 'boss' }); Wt(.6);
 L('a', .05);
 S(sh_you, { name: 'you blush' }); X('applause', -.05); X('blushwarm', .1); X('phonebuzz', .4); X('kaching', .5);
-MUS('groove', 'track:weeklyfair');
+MUS('groove', 'track:mall');
 Wt(1.5);
 S(sh_phone, { name: 'phone' }); L('b', .25);
 TL.shots.push({ a: AT8('b', 1.55), f: sh_phone, v: 1, name: 'phone 2' });
@@ -412,16 +451,14 @@ S(sh_kyle, { name: 'kyle' }); Wt(.2); L('d', .05);
 Wt(.35); X('blushwarm', .1); X('kaching', .25);
 Wt(.5);
 S(sh_kyleYou, { name: 'kyle rev' }); Wt(.2); L('e', .5);
-MUS('soft', 'track:weeklyfair');
+MUS('soft', 'track:mall');
 S(sh_mirror, { name: 'mirror' }); L('f', .3);
-TL.shots.push({ a: AT8('f', 1.0), f: sh_mirror, v: 1, name: 'mirror 2' });
 L('g', .3);
-TL.shots.push({ a: AT8('g', .9), f: sh_mirror, name: 'mirror 3' });
-TL.shots.push({ a: AT8('g', 2.3), f: sh_sink, name: 'sink' });
-TL.shots.push({ a: AT8('g', 4.3), f: sh_mirror, v: 1, name: 'mirror 4' });
-S(sh_mirrorRack, { name: 'mirror rack' }); L('h', .5);
-TL.shots.push({ a: AT8('h', 1.7), f: sh_mirrorRack, v: 1, name: 'mirror rack 2' });
-MUS('groove', 'track:weeklyfair');
+TL.shots.push({ a: AT8('g', 1.6), f: sh_reflCU, name: 'mirror face' });
+TL.shots.push({ a: AT8('g', 3.7), f: sh_sink, name: 'sink' });
+S(sh_lowSink, { name: 'low sink' }); L('h', .5);
+TL.shots.push({ a: AT8('h', 1.6), f: sh_mirrorRack, name: 'mirror rack' });
+MUS('groove', 'track:mall');
 S(sh_bday, { name: 'bday' }); X('cheer', .1, { gain: .5 }); L('i', .3);
 S(sh_nod, { name: 'nod' }); L('j', .3);
 TL.shots.push({ a: AT8('j', 1.2), f: sh_nod, v: 1, name: 'nod 2' });
