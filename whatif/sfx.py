@@ -118,3 +118,23 @@ def typing(amp=.2): return taps(8,amp)
 def bubblepop(amp=.3): return pop(1200,amp)
 def confetti(amp=.3):
     o=cheer(amp*.6,1.5); place(o,pop(700,amp),0); place(o,pop(1100,amp),.05); return o
+# ---- EP5: tiny bacteria voices (no words, just chirps) ----
+def _chirp(f0,f1,d,amp):
+    n,t=_t(d); f=np.linspace(f0,f1,n); return np.sin(2*np.pi*np.cumsum(f)/SR)*np.sin(np.pi*t/d)**1.5*amp
+def chirps(amp=.18,d=1.6,n=18,lo=1300,hi=2600,seed=0,beat=0):
+    """a crowd of tiny chirpy voices; beat>0 makes them chant in a rhythm (beats per second)"""
+    o=np.zeros(int((d+.3)*SR)); r=R_(seed+70)
+    for k in range(n):
+        st=(k%max(1,int(beat*d)))/beat if beat else r.uniform(0,d)
+        st+=r.uniform(-.03,.03) if beat else 0
+        f=r.uniform(lo,hi); place(o,_chirp(f,f*r.uniform(1.05,1.35),r.uniform(.08,.16),amp*r.uniform(.5,1)),max(0,st))
+    return o
+def tinygroan(amp=.2,seed=1):
+    o=np.zeros(int(1.2*SR)); r=R_(seed+80)
+    for k in range(10): f=r.uniform(1200,2000); place(o,_chirp(f,f*.55,r.uniform(.5,.8),amp*r.uniform(.5,1)),r.uniform(0,.15))
+    return o
+def tinycheer(amp=.22,seed=2):
+    o=np.zeros(int(1.4*SR)); r=R_(seed+90)
+    for k in range(16): f=r.uniform(1300,2400); place(o,_chirp(f*.8,f*1.5,r.uniform(.12,.25),amp*r.uniform(.5,1)),r.uniform(0,.5))
+    return o
+def glasstap(amp=.3): return np.concatenate([ding(f=2400,amp=amp*.5)[:int(.18*SR)]])
