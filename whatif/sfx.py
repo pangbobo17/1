@@ -211,3 +211,16 @@ def phonebuzz(amp=.3):
     for k in range(2):
         n,t=_t(.22); place(o,np.sign(np.sin(2*np.pi*170*t))*np.sin(2*np.pi*30*t)**2*_lp(np.ones(n),1)*amp*2.2*np.minimum(1,(.22-t)/.03),k*.3)
     return _lp(o,1800)
+def ef8(name='laugh',amp=.7,dur=0,fade=.3):
+    """EP8: ElevenLabs-generated sound effect sfx8/<name>.wav (made from episodes/blush-money/sfx8/<name>.mp3 on first use); dur>0 trims with a fade-out"""
+    import soundfile as _sf,os as _os,subprocess as _sp
+    p=f'sfx8/{name}.wav'
+    if not _os.path.exists(p):
+        _os.makedirs('sfx8',exist_ok=True)
+        src=f'sfx8/{name}.mp3' if _os.path.exists(f'sfx8/{name}.mp3') else f'episodes/blush-money/sfx8/{name}.mp3'
+        _sp.run(['ffmpeg','-loglevel','error','-y','-i',src,'-ar',str(SR),'-ac','1',p],check=True)
+    x,_=_sf.read(p)
+    if x.ndim>1: x=x.mean(1)
+    if dur: x=x[:int(dur*SR)]
+    n=len(x); f=np.ones(n); m=min(n,int(fade*SR)); f[n-m:]=np.linspace(1,0,m); f[:int(.01*SR)]=np.linspace(0,1,int(.01*SR))
+    return x*f*amp

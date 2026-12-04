@@ -10,9 +10,15 @@ for v in C['vo']:
 pk=np.max(np.abs(vo)); vo*=0.89/pk if pk>0 else 1
 LVL={'intro':.6,'soft':.55,'groove':.85,'busy':1.,'break':.4,'stop':0.}
 def track(spec,T,segs):
+    loop=spec.endswith('~'); spec=spec.rstrip('~')   # 'track:name~' = loop the track (1 s crossfade) when the chapter outlasts it
     name,_,off=spec.partition('@'); off=float(off or 0)
     x,sr0=sf.read(f'music/{name}.wav'); x=x.mean(1) if x.ndim>1 else x
     assert sr0==SR, 'resample music to 48k'
+    if loop:
+        cf=SR; y=x.copy()
+        while len(y)<N+int(off*SR):
+            r=np.linspace(0,1,cf); y=np.concatenate([y[:-cf],y[-cf:]*(1-r)+x[:cf]*r,x[cf:]])
+        x=y
     g=np.zeros(N)
     for a,b,l in segs: g[int(a*SR):int(min(b,T)*SR)]=LVL.get(l,.8)
     k=int(.6*SR); g=np.convolve(g,np.ones(k)/k,'same')
