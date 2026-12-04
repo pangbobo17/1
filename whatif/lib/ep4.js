@@ -79,18 +79,19 @@ function sndStar(x, y, r, t, o = {}) {
   let d = '';
   for (let i = 0; i < n * 2; i++) { const ang = (i / (n * 2)) * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? r * (o.inner || .42) : r; d += (i ? 'L' : 'M') + (Math.cos(ang) * rr).toFixed(1) + ',' + (Math.sin(ang) * rr).toFixed(1); }
   const [sx, sy] = o.sq || [1, 1];
-  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${sx},${sy})" opacity="${a}"><path d="${d}Z" fill="${o.fill || '#e9eef6'}" stroke="${SK.ink}" stroke-width="${Math.max(2, r * .07)}" stroke-linejoin="round"/><path d="${d}Z" fill="#fff" opacity=".35" transform="scale(.55) translate(${-r * .2},${-r * .25})"/><circle cx="${-r * .18}" cy="${-r * .22}" r="${r * .1}" fill="#fff"/></g>`;
+  const lab = o.label ? `<g transform="rotate(${-rot})"><text x="0" y="${r * .14}" ${F} font-weight="700" font-size="${r * .42}" text-anchor="middle" fill="${SK.ink}">${esc(o.label)}</text></g>` : '';
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${sx},${sy})" opacity="${a}"><path d="${d}Z" fill="${o.fill || '#e9eef6'}" stroke="${SK.ink}" stroke-width="${Math.max(2, r * .07)}" stroke-linejoin="round"/><path d="${d}Z" fill="#fff" opacity=".35" transform="scale(.55) translate(${-r * .2},${-r * .25})"/>${lab || `<circle cx="${-r * .18}" cy="${-r * .22}" r="${r * .1}" fill="#fff"/>`}</g>`;
 }
 function sndBubble(x, y, r, t, o = {}) {
   const a = o.a == null ? 1 : o.a; if (a <= 0 || r <= 0) return '';
   const [sx, sy] = o.sq || [1, 1];
-  return `<g transform="translate(${x},${y}) scale(${sx},${sy})" opacity="${a}"><circle r="${r}" fill="${o.fill || '#ffc9de'}" stroke="${SK.ink}" stroke-width="${Math.max(2, r * .09)}"/><ellipse cx="${-r * .35}" cy="${-r * .38}" rx="${r * .28}" ry="${r * .17}" fill="#fff" opacity=".8" transform="rotate(-30 ${-r * .35} ${-r * .38})"/></g>`;
+  return `<g transform="translate(${x},${y}) scale(${sx},${sy})" opacity="${a}"><circle r="${r}" fill="${o.fill || '#ffc9de'}" stroke="${SK.ink}" stroke-width="${Math.max(2, r * .09)}"/><ellipse cx="${-r * .35}" cy="${-r * .38}" rx="${r * .28}" ry="${r * .17}" fill="#fff" opacity=".8" transform="rotate(-30 ${-r * .35} ${-r * .38})"/>${o.label ? `<text x="0" y="${r * .3}" ${F} font-weight="700" font-size="${r * .82}" text-anchor="middle" fill="${o.ink || SK.ink}">${esc(o.label)}</text>` : ''}</g>`;
 }
 function sndCloud(x, y, r, t, o = {}) {
   const a = o.a == null ? 1 : o.a; if (a <= 0 || r <= 0) return '';
   let d = ''; const n = 22;
   for (let i = 0; i < n * 2; i++) { const ang = i / (n * 2) * Math.PI * 2 + (o.rot || 0), j = 1 + .12 * Math.sin(t * 9 + i * 1.7), rr = (i % 2 ? r * .82 : r * 1.12) * j * (1 + .08 * Math.sin(i * 2.3)); d += (i ? 'L' : 'M') + (Math.cos(ang) * rr * 1.35).toFixed(1) + ',' + (Math.sin(ang) * rr * .85).toFixed(1); }
-  return `<g transform="translate(${x},${y})" opacity="${a}"><path d="${d}Z" fill="${o.fill || '#d6d9ea'}" stroke="${SK.ink}" stroke-width="${Math.max(2, r * .05)}" stroke-linejoin="round"/><ellipse cx="${-r * .2}" cy="${-r * .15}" rx="${r * .6}" ry="${r * .35}" fill="#fff" opacity=".45"/></g>`;
+  return `<g transform="translate(${x},${y})" opacity="${a}"><path d="${d}Z" fill="${o.fill || '#d6d9ea'}" stroke="${SK.ink}" stroke-width="${Math.max(2, r * .05)}" stroke-linejoin="round"/><ellipse cx="${-r * .2}" cy="${-r * .15}" rx="${r * .6}" ry="${r * .35}" fill="#fff" opacity=".45"/>${o.label ? `<text x="0" y="${r * .16}" ${F} font-weight="700" font-size="${r * .42}" text-anchor="middle" fill="${SK.ink}" letter-spacing="${r * .04}">${esc(o.label)}</text>` : ''}</g>`;
 }
 function sndNeedle(x, y, len, ang, o = {}) {
   const a = o.a == null ? 1 : o.a; if (a <= 0) return ''; const w = Math.max(2.4, len * .09);
@@ -114,6 +115,12 @@ function sndRibbon(x0, y0, len, t, o = {}) {
   const a = o.a == null ? 1 : o.a; if (a <= 0) return '';
   let d = `M${x0},${y0}`; for (let i = 1; i <= 24; i++) { const k = i / 24; d += ` L${x0 + k * len},${y0 + Math.sin(k * 9 - t * 6) * 26 * (o.amp || 1) - k * (o.rise || 60)}`; }
   return `<g opacity="${a}"><path d="${d}" stroke="${SK.ink}" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="${o.fill || '#ff7fb0'}" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+}
+function sndWord(x, y, word, t, o = {}) {
+  const a = o.a == null ? 1 : o.a; if (a <= 0) return '';
+  const fs = o.fs || 15, w = Math.max(fs * 1.7, word.length * fs * .62 + fs * 1.1), h = fs * 1.75;
+  const [sx, sy] = o.sq || [1, 1];
+  return `<g transform="translate(${x},${y}) scale(${sx * (o.k == null ? 1 : o.k)},${sy * (o.k == null ? 1 : o.k)})" opacity="${a}"><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${h / 2}" fill="${o.fill || '#ffc9de'}" stroke="${SK.ink}" stroke-width="2.4"/><ellipse cx="${-w * .28}" cy="${-h * .22}" rx="${w * .14}" ry="${h * .12}" fill="#fff" opacity=".75"/><text x="0" y="${fs * .36}" ${F} font-weight="700" font-size="${fs}" text-anchor="middle" fill="${o.ink || SK.ink}">${esc(word)}</text></g>`;
 }
 // the Saturday-night shape: never sharp, never round, edges always changing
 function sndMorph(x, y, r, t, o = {}) {
@@ -155,13 +162,14 @@ function sndEmit(t, t0, t1, o) {
     const sz = (o.size || 10) * (.75 + r2 * .5) * (.6 + .4 * Math.min(1, age / .25));
     const f = Array.isArray(o.fill) ? o.fill[i % o.fill.length] : o.fill;
     switch (o.kind) {
-      case 'star': s += sndStar(x, y, sz, t, { a, fill: f, n: o.n || 5, rot: r1 * 90 }); break;
+      case 'star': s += sndStar(x, y, sz, t, { a, fill: f, n: o.n || 5, rot: r1 * 90, label: o.label }); break;
+      case 'key': { const ch = (o.keys || 'ASDFJKLEHT')[Math.floor(r1 * 97) % (o.keys || 'ASDFJKLEHT').length]; s += `<g transform="translate(${x},${y}) rotate(${(r2 - .5) * 30 + age * 20})" opacity="${a}"><rect x="${-sz / 2}" y="${-sz / 2}" width="${sz}" height="${sz}" rx="${sz * .2}" fill="${f || '#e8f6ff'}" stroke="#1b1a2a" stroke-width="1.8"/><rect x="${-sz / 2}" y="${sz * .3}" width="${sz}" height="${sz * .2}" rx="${sz * .1}" fill="#1b1a2a" opacity=".18"/><text x="0" y="${sz * .2}" ${F} font-weight="700" font-size="${sz * .58}" text-anchor="middle" fill="#1b1a2a">${ch}</text></g>`; break; }
       case 'tri': s += sndTri(x, y, sz, r1 * 360 + age * 90, { a, fill: f }); break;
       case 'needle': s += sndNeedle(x, y, sz * 3, (o.ang || -60) + (r1 - .5) * 40, { a, fill: f }); break;
       case 'square': s += `<g transform="translate(${x},${y}) rotate(${45 + age * 60})" opacity="${a}"><rect x="${-sz / 2}" y="${-sz / 2}" width="${sz}" height="${sz}" rx="1.5" fill="${f || '#9fd3ff'}" stroke="#1b1a2a" stroke-width="1.6"/></g>`; break;
       case 'blob': s += sndBlob(x, y, sz, t, { a, fill: f, seed: i }); break;
       case 'slab': s += sndSlab(x, y, sz * 3, sz, { a, fill: f, rot: (r1 - .5) * 30 }); break;
-      default: s += sndBubble(x, y, sz, t, { a, fill: f });
+      default: s += sndBubble(x, y, sz, t, { a, fill: f, label: Array.isArray(o.label) ? o.label[i % o.label.length] : o.label });
     }
   }
   return s;

@@ -6,7 +6,7 @@
 
 > 给新会话的 Claude：先通读本文件，再开始做下一期。用户（Pang）用中文沟通，**一律用中文回复**；视频本身是**英文、面向美国市场**。
 > EP3（不用睡觉，暂定标题《What If You Never Had to Sleep, But Everyone Else Still Did?》，发布时再定）：剧本 v3 在项目文档 `claude/EP3_never_sleep_script_v3.md`（v3 只把三张 FACT 卡改成场景内演出，台词没变），源码在 `whatif/episodes/never-sleep/`，共用素材 `whatif/lib/ep3.js`（夜空、城市天际线和梦泡泡、鲸鱼公交、卧室、浴室镜子等）。12-04 冷开场样片 v2 已过审并提交进仓库（用户同意）；之后每过一个阶段就提交一次。
-> EP4（看见声音，暂定标题《What If You Could See Every Sound?》）：大纲 v2 在项目文档 `claude/EP4_see_sound_outline_v2.md`，剧本 v1 在 `claude/EP4_see_sound_script_v1.md`（2060 词，约 10 分钟）。源码在 `whatif/episodes/see-sound/`（`voices.json`：本期 BARISTA 用 MOM 的声音、FIREFIGHTER 用 KYLE 的声音），共用素材 `whatif/lib/ep4.js`（咖啡馆、声音形状 sndStar/sndBubble/sndCloud/sndNeedle/sndBlob/sndMorph、SOUND TAG `soundTag()`、地铁站和世界地图、咖啡馆后墙燃气管）。12-04 冷开场样片 v1（第 1 章，72 秒）已放进审片台 `ep4-coldopen-v1`，等用户审。
+> EP4（看见声音，暂定标题《What If You Could See Every Sound?》）：大纲 v2 在项目文档 `claude/EP4_see_sound_outline_v2.md`，剧本 v1 在 `claude/EP4_see_sound_script_v1.md`（2060 词，约 10 分钟）。源码在 `whatif/episodes/see-sound/`（`voices.json`：本期 BARISTA 用 MOM 的声音、FIREFIGHTER 用 KYLE 的声音），共用素材 `whatif/lib/ep4.js`（咖啡馆、声音形状 sndStar/sndBubble/sndCloud/sndNeedle/sndBlob/sndMorph、SOUND TAG `soundTag()`、地铁站和世界地图、咖啡馆后墙燃气管）。12-04 冷开场样片 v2（第 1 章，72 秒；v2 按用户"形状太抽象"改：说的话写进泡泡、其他声音加小拟声词、背景形状减半）在审片台 `ep4-coldopen-v2`，等用户审。以后各章沿用"人说的话 = 带字的泡泡，其他声音 = 形状 + 小拟声词"。
 > 上一期（HARD-TRUTH，《What If You Grew an Inch Every Time You Told a Hard Truth?》）已完整交付，全部源码在 `whatif/`。EP2（REFLECTION，《What If Your Reflection Did the Opposite?》）源码在 `whatif/episodes/reflection/`，共用素材在 `whatif/lib/ep2.js`。
 
 ---
