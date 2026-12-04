@@ -7,8 +7,8 @@ import json,subprocess,re,sys,os,soundfile as sf
 n=sys.argv[1]; fix='--fix' in sys.argv; key=os.environ.get('ELEVEN_API_KEY') or open(os.path.expanduser('~/.secrets/elevenlabs_key')).read().strip()
 L=json.load(open('lines_all.json'))['ch'+n]
 NUM={'0':'zero','1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten','212':'twotwelve','210':'twoten','211':'twoeleven','1835':'eighteenthirtyfive','1970':'nineteenseventy'}
-CONTR={"nobody's":"nobody is","it's":"it is","that's":"that is","there's":"there is","what's":"what is","he's":"he is","she's":"she is","who's":"who is"}
-NUM.update({'70':'seventy','6000':'sixthousand','40000':'fortythousand','50000':'fiftythousand','25000':'twentyfivethousand','20000':'twentythousand','1787':'seventeeneightyseven','1883':'eighteeneightythree'})
+CONTR={"nobody's":"nobody is","it's":"it is","that's":"that is","there's":"there is","what's":"what is","he's":"he is","she's":"she is","who's":"who is","could've":"could have","would've":"would have"}
+NUM.update({'70':'seventy','6000':'sixthousand','40000':'fortythousand','50000':'fiftythousand','25000':'twentyfivethousand','20000':'twentythousand','1787':'seventeeneightyseven','1883':'eighteeneightythree','3000':'threethousand','20':'twenty'})
 try:
     from num2words import num2words as _n2w      # pip install --break-system-packages num2words
 except ImportError: _n2w=None
@@ -23,7 +23,7 @@ def pre(s):   # transcripts write "70" / "6,000" / "Nobody's" where the script s
     if _n2w: s=re.sub(r'\d+:\d\d|\d[\d,]*(?:st|nd|rd|th)?',_num,s).replace('-',' ')
     s=re.sub(r'\band\b','',s)
     for a,b in CONTR.items(): s=s.replace(a,b)
-    s=re.sub(r'\b(seventy|six|forty|fifty|twenty|twenty-five) thousand\b',lambda m:m.group(1).replace('-','')+'thousand',s)
+    s=re.sub(r'\b(seventy|six|forty|fifty|twenty|twenty-five|three) thousand\b',lambda m:m.group(1).replace('-','')+'thousand',s)
     return s
 def norm(s):
     w=re.findall(r"[a-z0-9]+",pre(s).replace("'",''))
@@ -52,6 +52,8 @@ def check(i,t):
     dur=len(sf.read(f'vo{n}/{i:02d}.wav')[0])/48000
     tail=dur-(w[-1]['end'] if w else 0); head=w[0]['start'] if w else 9
     clean=tail<0.6 and head<0.5 and '[' not in d.get('text','')
+    # a single 'word' stretched over >1.2 s hides garbled audio (EP4 ch06 r: "tag." ran 3.5 s of noise, the text still matched)
+    longw=max([x['end']-x['start'] for x in w]+[0]); clean=clean and longw<1.2
     exact=norm(d.get('text',''))==norm(t)
     # one-word mismatch with clean audio = WARN (usually the speech-to-text mishearing); listen to those by hand
     ok=clean and (exact or wdist(d.get('text',''),t)<=1)

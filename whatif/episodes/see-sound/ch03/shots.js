@@ -98,7 +98,8 @@ function officeWorld(t) {
   const bx = lerp(1350, 1210, ioc(seg(t, at('o') - .3, AT('o', .7))));
   w += char('boss', t, bx, 70, { look: -1, flip: true, walk: t < AT('o', .7) ? t * 8 : null });
   // sandbag words drop onto the desk one by one and pile up
-  BAGS().forEach(([wd, tb], i) => { if (t < tb) return; const q = t - tb, fy = 470 - (i % 3) * 30 - Math.floor(i / 3) * 4, x = 700 + (i % 3) * 78 - Math.floor(i / 3) * 30, y = Math.min(fy, 300 + q * q * 900), sq = q > .3 && q < .5 ? [1.15, .85] : [1, 1]; w += sndWord(x, y, wd, t, { fill: '#c8a77a', fs: 15, sq, a: 1 - seg(t, at('r') - .2, at('r')) }); });
+  const BW = BAGS().map(([wd]) => Math.max(26, wd.length * 15 * .62 + 16.5) + 6), BX = BW.map((b, i) => { const r0 = i < 3 ? 0 : 3, rowW = BW.slice(r0, r0 + 3).reduce((p, q) => p + q, 0); return 760 - rowW / 2 + BW.slice(r0, i).reduce((p, q) => p + q, 0) + b / 2; });
+  BAGS().forEach(([wd, tb], i) => { if (t < tb) return; const q = t - tb, fy = i < 3 ? 470 : 441, x = BX[i], y = Math.min(fy, 300 + q * q * 900), sq = q > .3 && q < .5 ? [1.15, .85] : [1, 1]; w += sndWord(x, y, wd, t, { fill: '#c8a77a', fs: 15, sq, a: 1 - seg(t, at('r') - .2, at('r')) }); });
   return w;
 }
 function meetingRoom(t) {
@@ -180,7 +181,7 @@ S(sh_office, { cam: [C(1.4, 1050, 380), C(1.5, 1070, 380)] }); L('o', .3);
 S(sh_office, { cam: [C(1.8, 1100, 330), C(1.9, 1110, 330)] }); L('p', .3);
 BAGS().forEach(([, tb], i) => X('thud', tb + .35 - TL.cur, { amp: .4 }));
 S(sh_office, { cam: [C(1.8, 860, 420), C(1.9, 850, 420)] }); L('q', .3);
-S(sh_meet, { cam: [C(1.3, 560, 350), C(1.65, 720, 380)] }); for (let i = 0; i < 8; i++) X('pop', i * .6 + .4, { amp: .1, f: 500 + i * 60 }); L('r', .4);
+S(sh_meet, { cam: [C(1.3, 560, 380), C(1.6, 700, 440)] }); for (let i = 0; i < 8; i++) X('pop', i * .6 + .4, { amp: .1, f: 500 + i * 60 }); L('r', .4);
 MUS('soft', 'track:hyperfun');
 S(sh_bench, { cam: [C(1.2, 560, 380), C(1.45, 680, 370)] }); L('s', .3);
 S(sh_bench, { cam: [C(1.6, 300, 330), C(1.7, 280, 330)] }); L('t', .3);

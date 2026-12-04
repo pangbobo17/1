@@ -101,7 +101,7 @@ function facade(t) {
 }
 function sidewalk(t, o = {}) {
   let w = street(t, -400, 1800).replace(/<g transform="translate\(\d/, m => m) + facade(t);
-  if (t > AT('s', .4)) w += fireTruck(lerp(1900, 1150, ioc(seg(t, AT('s', .4), at('s') + DUR.s + .6))), 730);
+  if (t > AT('s', .4)) w += `<g transform="translate(${lerp(1900, 1130, ioc(seg(t, AT('s', .4), AT('s', .92))))},${GROUND - 8}) scale(.8)">${fireTruck(0, 0)}</g>`;   // parked behind the crowd, on the same ground line
   const crowd = [[-60, 'pScroll'], [40, 'pSip'], [930, 'pLaugh'], [1030, 'pLaptop']];
   for (const [x, st] of crowd) w += PP(st, t, x, 64 + (x % 4), { look: x > 600 ? -1 : 1, arms: st === 'pScroll' && t > at('s') ? 'phone' : undefined });
   if (o.ff !== false && t > at('v') - 1) w += PP('fire', t, 700, 71, { look: -1, talk: talking('ff', t) });

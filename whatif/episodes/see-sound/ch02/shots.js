@@ -92,7 +92,7 @@ function potRing(t) {
   const q = t - T_POT(), a = 1 - seg(t, at('m') + DUR.m * .7, at('n') + .3);
   const r = 60 * pop(t, T_POT(), .4), wob = Math.sin(q * 6) * 6 * Math.exp(-q * .3);
   const x = LAB.pot[0] + 50, y = 380 - Math.min(q, 2) * 50;
-  return `<g opacity="${a}" transform="translate(${x},${y})"><ellipse rx="${r + wob}" ry="${r - wob}" fill="none" stroke="#1b1a2a" stroke-width="22"/><ellipse rx="${r + wob}" ry="${r - wob}" fill="none" stroke="#b9c8ff" stroke-width="15"/>${r > 20 ? label(0, 9, 'BONG', 26, 700, '#1b1a2a') : ''}</g>`;
+  return `<g opacity="${a}" transform="translate(${x},${y})"><ellipse rx="${r + wob}" ry="${r - wob}" fill="none" stroke="#1b1a2a" stroke-width="22"/><ellipse rx="${r + wob}" ry="${r - wob}" fill="none" stroke="#b9c8ff" stroke-width="15"/>${r > 20 ? sLab(0, 0, 'BONG', r * 1.5, 26) : ''}</g>`;
 }
 const potTag = (t, z) => { if (t < T_POT() + .3) return ''; const a = 1 - seg(t, at('m'), at('m') + .5); if (a <= 0) return ''; const y = 380 - Math.min(t - T_POT(), 2) * 50; return `<g opacity="${a}">${soundTag(LAB.pot[0] + 200, y - 90, ['65 dB', '220 Hz'], pop(t, T_POT() + .3, .3), z, { ax: LAB.pot[0] + 90, ay: y - 40 })}</g>`; };
 function quickClap(t) { const q = t - T_CLAP2(); if (q < 0 || q > .45) return ''; return sndStar(heroX(t) + 44, 390, 22 * (q < .1 ? q / .1 : 1 - (q - .1) / .35), t, { n: 8, inner: .62, fill: '#ffe7a8' }); }

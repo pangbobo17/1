@@ -73,25 +73,30 @@ function spoonAt(t, tKnock, tHit, tGrab) {
 
 // ---------- sound shapes ----------
 const SK = { ink: '#1b1a2a' };
+// onomatopoeia inside a shape: white with a dark outline (readable on any background), shrunk to fit maxW
+function sLab(x, y, txt, maxW, fs0, rot = 0) {
+  const s = String(txt), fs = Math.min(fs0, maxW / (Math.max(1, s.length) * .64));
+  return `<text x="${x}" y="${(y + fs * .36).toFixed(1)}" ${F} font-weight="700" font-size="${fs.toFixed(1)}" text-anchor="middle" fill="#fff" stroke="${SK.ink}" stroke-width="${(fs * .2).toFixed(1)}" stroke-linejoin="round" paint-order="stroke"${rot ? ` transform="rotate(${rot})"` : ''}>${esc(s)}</text>`;
+}
 function sndStar(x, y, r, t, o = {}) {
   const n = o.n || 6, a = o.a == null ? 1 : o.a; if (a <= 0 || r <= 0) return '';
   const rot = (o.rot || 0) + t * (o.spin || 25);
   let d = '';
   for (let i = 0; i < n * 2; i++) { const ang = (i / (n * 2)) * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? r * (o.inner || .42) : r; d += (i ? 'L' : 'M') + (Math.cos(ang) * rr).toFixed(1) + ',' + (Math.sin(ang) * rr).toFixed(1); }
   const [sx, sy] = o.sq || [1, 1];
-  const lab = o.label ? `<g transform="rotate(${-rot})"><text x="0" y="${r * .14}" ${F} font-weight="700" font-size="${r * .42}" text-anchor="middle" fill="${SK.ink}">${esc(o.label)}</text></g>` : '';
+  const lab = o.label ? `<g transform="rotate(${-rot})">${sLab(0, 0, o.label, r * (o.inner || .42) * 2.4, r * .5)}</g>` : '';
   return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${sx},${sy})" opacity="${a}"><path d="${d}Z" fill="${o.fill || '#e9eef6'}" stroke="${SK.ink}" stroke-width="${Math.max(2, r * .07)}" stroke-linejoin="round"/><path d="${d}Z" fill="#fff" opacity=".35" transform="scale(.55) translate(${-r * .2},${-r * .25})"/>${lab || `<circle cx="${-r * .18}" cy="${-r * .22}" r="${r * .1}" fill="#fff"/>`}</g>`;
 }
 function sndBubble(x, y, r, t, o = {}) {
   const a = o.a == null ? 1 : o.a; if (a <= 0 || r <= 0) return '';
   const [sx, sy] = o.sq || [1, 1];
-  return `<g transform="translate(${x},${y}) scale(${sx},${sy})" opacity="${a}"><circle r="${r}" fill="${o.fill || '#ffc9de'}" stroke="${SK.ink}" stroke-width="${Math.max(2, r * .09)}"/><ellipse cx="${-r * .35}" cy="${-r * .38}" rx="${r * .28}" ry="${r * .17}" fill="#fff" opacity=".8" transform="rotate(-30 ${-r * .35} ${-r * .38})"/>${o.label ? `<text x="0" y="${r * .3}" ${F} font-weight="700" font-size="${r * .82}" text-anchor="middle" fill="${o.ink || SK.ink}">${esc(o.label)}</text>` : ''}</g>`;
+  return `<g transform="translate(${x},${y}) scale(${sx},${sy})" opacity="${a}"><circle r="${r}" fill="${o.fill || '#ffc9de'}" stroke="${SK.ink}" stroke-width="${Math.max(2, r * .09)}"/><ellipse cx="${-r * .35}" cy="${-r * .38}" rx="${r * .28}" ry="${r * .17}" fill="#fff" opacity=".8" transform="rotate(-30 ${-r * .35} ${-r * .38})"/>${o.label ? sLab(0, 0, o.label, r * 1.6, r * .8) : ''}</g>`;
 }
 function sndCloud(x, y, r, t, o = {}) {
   const a = o.a == null ? 1 : o.a; if (a <= 0 || r <= 0) return '';
   let d = ''; const n = 22;
   for (let i = 0; i < n * 2; i++) { const ang = i / (n * 2) * Math.PI * 2 + (o.rot || 0), j = 1 + .12 * Math.sin(t * 9 + i * 1.7), rr = (i % 2 ? r * .82 : r * 1.12) * j * (1 + .08 * Math.sin(i * 2.3)); d += (i ? 'L' : 'M') + (Math.cos(ang) * rr * 1.35).toFixed(1) + ',' + (Math.sin(ang) * rr * .85).toFixed(1); }
-  return `<g transform="translate(${x},${y})" opacity="${a}"><path d="${d}Z" fill="${o.fill || '#d6d9ea'}" stroke="${SK.ink}" stroke-width="${Math.max(2, r * .05)}" stroke-linejoin="round"/><ellipse cx="${-r * .2}" cy="${-r * .15}" rx="${r * .6}" ry="${r * .35}" fill="#fff" opacity=".45"/>${o.label ? `<text x="0" y="${r * .16}" ${F} font-weight="700" font-size="${r * .42}" text-anchor="middle" fill="${SK.ink}" letter-spacing="${r * .04}">${esc(o.label)}</text>` : ''}</g>`;
+  return `<g transform="translate(${x},${y})" opacity="${a}"><path d="${d}Z" fill="${o.fill || '#d6d9ea'}" stroke="${SK.ink}" stroke-width="${Math.max(2, r * .05)}" stroke-linejoin="round"/><ellipse cx="${-r * .2}" cy="${-r * .15}" rx="${r * .6}" ry="${r * .35}" fill="#fff" opacity=".45"/>${o.label ? sLab(0, 0, o.label, r * 2.4, r * .45) : ''}</g>`;
 }
 function sndNeedle(x, y, len, ang, o = {}) {
   const a = o.a == null ? 1 : o.a; if (a <= 0) return ''; const w = Math.max(2.4, len * .09);
@@ -270,6 +275,7 @@ function park4(t, o = {}) {
   for (let x = -700, i = 0; x < 2000; i++) { const w = 90 + rnd(i + 300) * 80, h = 120 + rnd(i + 320) * 140; s += `<rect x="${x}" y="${480 - h}" width="${w}" height="${h}" fill="${dusk ? '#7a5f8f' : '#a9cdea'}"/>`; x += w + 10; }
   // road + truck lane behind a fence
   s += `<rect x="-700" y="470" width="2700" height="40" fill="${dusk ? '#4f4a63' : '#7d8595'}"/><path d="M-700,490 H2000" stroke="#f5e7a1" stroke-width="3" stroke-dasharray="30 30"/>`;
+  if (o.road) s += o.road;                       // things on the road (a passing truck) sit behind the fence
   s += `<rect x="-700" y="505" width="2700" height="500" fill="${dusk ? '#6f9b5c' : '#7fcf6b'}"/>`;
   for (let x = -700; x < 2000; x += 30) s += `<rect x="${x}" y="498" width="6" height="30" fill="${dusk ? '#6b5a4a' : '#b98a5c'}"/>`;
   s += `<rect x="-700" y="504" width="2700" height="5" fill="${dusk ? '#6b5a4a' : '#b98a5c'}"/>`;
@@ -308,14 +314,17 @@ function chatPhone(t, t0, msgs, cx = 640, cy = 360, s = 1) {
 }
 
 // ---------- motion helper: split long shots with extra cuts (same scene, new framing). Call after the last L(), before sort/END ----------
-function splitLong(maxLen = 4.5, every = 3.2, ok = () => true) {
+function splitLong(maxLen = 4.5, every = 3.2, ok = () => true, mode = 'copy') {
   const sh = TL.shots.slice().sort((p, q) => p.a - q.a), add = [];
   sh.forEach((s, i) => {
     const b = i + 1 < sh.length ? sh[i + 1].a : TL.cur, len = b - s.a; if (len <= maxLen || !s.cam || !ok(s)) return;
     const n = Math.floor(len / every);
     for (let j = 1; j <= n; j++) {
       const sg = j % 2 ? 1 : -1, v = c => ({ z: Math.max(.9, c.z * .8), x: c.x + 90 * sg, y: c.y });
-      add.push(Object.assign({}, s, { a: s.a + len * j / (n + 1), cam: [v(s.cam[0]), v(s.cam[1])] }));
+      // 'copy': same camera move, wider and shifted; 'push': hold the framing at that moment and push in slightly (no repeated pans)
+      const ka = j / (n + 1), mid = { z: lerp(s.cam[0].z, s.cam[1].z, ka), x: lerp(s.cam[0].x, s.cam[1].x, ka), y: lerp(s.cam[0].y, s.cam[1].y, ka) };
+      const cam = mode === 'push' ? [{ z: Math.max(.9, mid.z * .74), x: mid.x + 60 * sg, y: mid.y }, { z: Math.max(.95, mid.z * .98), x: mid.x + 60 * sg, y: mid.y - 15 }] : [v(s.cam[0]), v(s.cam[1])];
+      add.push(Object.assign({}, s, { a: s.a + len * ka, cam }));
     }
   });
   TL.shots.push(...add);

@@ -91,7 +91,7 @@ function tagTo(t, z) {
 }
 function sh_night(t, lt, sh) {
   const z = camZ(t, sh);
-  return { world: bedNight6(t) + tagTo(t, z), screen: t > at('l') - .2 && t < at('l') + 3.2 ? pacer(t, at('l') - .2, 'SUNDAY', 2, 58, 3, 0, 3.0) : t > at('i') - .2 && t < at('i') + 3.2 ? pacer(t, at('i') - .2, 'SATURDAY', 23, 40, 23, 42, 3.0) : '' };
+  return { drift: 48, world: bedNight6(t) + tagTo(t, z), screen: t > at('l') - .2 && t < at('l') + 3.2 ? pacer(t, at('l') - .2, 'SUNDAY', 2, 58, 3, 0, 3.0) : t > at('i') - .2 && t < at('i') + 3.2 ? pacer(t, at('i') - .2, 'SATURDAY', 23, 40, 23, 42, 3.0) : '' };
 }
 // q inserts: the fridge (no hum), the window (no cars, no wind)
 function sh_fridge(t, lt, sh) {
@@ -101,7 +101,7 @@ function sh_fridge(t, lt, sh) {
 }
 function sh_win(t, lt, sh) {
   let w = bedNight6(t);
-  return { world: w };
+  return { drift: 48, world: w };
 }
 
 // ---------- timeline ----------
@@ -118,27 +118,33 @@ S(sh_park, { cam: [C(1.15, 140 - -60, 430), C(1.12, 330 + -60, 170)] }); for (le
 L('f', .3);
 TL.shots.push({ a: AT('f', .55), f: sh_park, cam: [C(1.2, 340 - 60, 200), C(1.22, 340 + 60, 150)] });
 S(sh_park, { cam: [C(1.05, 340 - -60, 220), C(1.12, 360 + -60, 330)] }); L('g', .3);
+TL.shots.push({ a: AT('g', .45), f: sh_park, cam: [CF(YX, 2.2, 330, 440), CF(YX + 20, 2.45, 330, 440)] });   // your face watching the last pieces
 S(sh_park, { cam: [CF(YX - -25, 2.3, 330, 470 - 30), CF(YX + -25, 2.55, 330, 470 - 30)] }); L('h', .8);
 MUS('soft', 'track:wallpaper');
-S(sh_night, { cam: [C(1.0, 640 - 60, 340), C(1.27, 560 + 60, 330)] }); L('i', .3);
-S(sh_night, { cam: [C(2.4, 250 - -30, 230), C(2.68, 270 + -30, 235)] }); X('tap', DUR.j * .1, { amp: .05 }); X('tap', DUR.j * .22, { amp: .04 }); X('whoosh', DUR.j * .5, { amp: .05 }); L('j', .3);
-S(sh_night, { cam: [C(2.2, 250 - 30, 240), C(2.08, 300 + 30, 260)] }); L('k', .5);
+S(sh_night, { cam: [C(1.0, 640, 340), C(1.3, 720, 360)] }); L('i', .3);                       // push in on the bed
+S(sh_night, { cam: [C(2.5, 250, 185), C(2.6, 255, 265)] });  X('tap', DUR.j * .1, { amp: .05 }); X('tap', DUR.j * .22, { amp: .04 }); X('whoosh', DUR.j * .5, { amp: .05 }); L('j', .3);   // tilt down the window
+S(sh_night, { cam: [C(2.6, 260, 240), C(1.7, 360, 290)] }); L('k', .5);                       // pull back from the window
 MUS('break', 'track:wallpaper');
-S(sh_night, { cam: [C(1.3, 500 - -60, 330), C(1.47, 520 + -60, 330)] }); L('l', .4);
-S(sh_night, { cam: [C(1.55, 160 - 60, 300), C(1.67, 1120 + 60, 320)] }); L('m', .3);
+S(sh_night, { cam: [C(1.35, 820, 330), C(1.4, 430, 320)] }); L('l', .4);                      // right to left
+S(sh_night, { cam: [CF(LIE.x - 150, 2.6, 330, LIE.y - 60), CF(LIE.x - 140, 2.75, 330, LIE.y - 60)] }); L('m', .3);   // your face first,
+TL.shots.push({ a: AT('m', .3), f: sh_night, cam: [C(1.9, 200, 260), C(1.15, 640, 340)] });   // then from the window wall, pull out to the whole clean room
 S(sh_night, { cam: [CF(LIE.x - 150 - 25, 2.4, 330, LIE.y - 60), CF(LIE.x - 150 + 25, 2.65, 330, LIE.y - 60)] }); L('n', .6);
+TL.shots.push({ a: AT('n', .5), f: sh_night, cam: [C(2.3, 250, 205), C(2.55, 255, 225)] });   // the moon in the quiet window
 MUS('stop', 'track:wallpaper');
-S(sh_night, { cam: [C(1.2, 900 - -60, 330), C(1.47, 1050 + -60, 320)] }); L('o', .3);
-S(sh_night, { cam: [C(2.3, SHP[0] - 40 - 30, SHP[1] + 10), C(2.68, SHP[0] - 20 + 30, SHP[1])] }); L('p', .3);
+S(sh_night, { cam: [C(1.15, 900, 330), C(1.5, 1100, 320)] }); L('o', .3);                     // creep toward the spot by the bed
+S(sh_night, { cam: [C(2.8, SHP[0] - 110, SHP[1] + 40), C(1.9, SHP[0] + 50, SHP[1] - 20)] }); L('p', .3);   // drift past the shape while pulling back
+TL.shots.push({ a: AT('p', .33), f: sh_night, cam: [CF(LIE.x - 150, 2.4, 330, LIE.y - 60), CF(LIE.x - 160, 2.6, 330, LIE.y - 60)] });   // your eyes on it
+TL.shots.push({ a: AT('p', .64), f: sh_night, cam: [C(2.5, SHP[0] + 40, SHP[1] - 10), C(1.9, SHP[0] - 60, SHP[1] + 10)] });   // back to the shape, other side
 S(sh_night, { cam: [CF(LIE.x - 150 - -25, 2.3, 330, LIE.y - 60), CF(LIE.x - 150 + -25, 2.5, 330, LIE.y - 60)] });
 L('q', .3);
 TL.shots.push({ a: AT('q', .4), f: sh_fridge, cam: [C(1.4, 640 - -60, 420), C(1.62, 640 + -60, 420)] });
 TL.shots.push({ a: AT('q', .62), f: sh_win, cam: [C(2.3, 250 - 30, 230), C(2.48, 250 + 30, 230)] });
 TL.shots.push({ a: AT('q', .86), f: sh_night, cam: [C(1.3, 1000 - -60, 330), C(1.52, 1060 + -60, 320)] });
-S(sh_night, { cam: [C(1.9, SHP[0] - 60 - 30, SHP[1] - 20), C(2.18, SHP[0] - 40 + 30, SHP[1] - 30)] }); X('pop', DUR.r * .3, { amp: .12, f: 900 }); L('r', .5);
-S(sh_night, { cam: [C(1.1, 760 - -60, 330), C(1.42, 1000 + -60, 320)] }); L('s', .4);
+S(sh_night, { cam: [C(1.5, SHP[0] - 160, SHP[1] + 10), C(2.5, SHP[0] - 30, SHP[1] - 50)] }); X('pop', DUR.r * .3, { amp: .12, f: 900 }); L('r', .5);   // push hard onto the tag
+S(sh_night, { cam: [C(1.6, 1050, 310), C(1.1, 820, 340)] }); L('s', .4);                      // pull back: you and the shape
 S(sh_night, { cam: [C(2.6, SHP[0] - 30, SHP[1]), C(2.98, SHP[0] + 30, SHP[1])] }); L('t', .5);
-S(sh_night, { cam: [CF(LIE.x - 150 - 25, 2.2, 330, LIE.y - 60), CF(LIE.x - 150 + 25, 2.6, 330, LIE.y - 60)] }); L('u', 1.4);
-splitLong(3.6, 2.6); TL.shots.sort((p, q) => p.a - q.a);
-CH.fadeIn = .3; CH.fadeOut = 1.0;
+S(sh_night, { cam: [CF(LIE.x - 150 - 60, 1.9, 330, LIE.y - 60), CF(LIE.x - 150 + 40, 2.8, 330, LIE.y - 60)] }); L('u', .8);
+TL.shots.push({ a: at('u') + DUR.u, f: sh_night, cam: [C(1.7, SHP[0] - 80, SHP[1] + 20), C(3.6, SHP[0], SHP[1])] });   // last beat: a fast push into the shape
+splitLong(3.6, 2.6, s => Math.abs(s.a - at('p')) > 1, 'push');   // p keeps one continuous pull-back past the shape TL.shots.sort((p, q) => p.a - q.a);
+CH.fadeIn = .3; CH.fadeOut = .5;
 END(.2);

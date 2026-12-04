@@ -17,7 +17,8 @@ function batPos(i, t) {
   return [lerp(ROOST[i][0], 640 + Math.cos(a) * (260 + i * 25), seg(q, 0, 1.2)), lerp(ROOST[i][1], 160 + Math.sin(a * 1.4) * 70 + (i % 3) * 25, seg(q, 0, 1.2))];
 }
 function parkWorld(t, o = {}) {
-  let w = park4(t, { dusk: true, treeX: TX });
+  // the truck drives on the road behind the fence (passed into park4 so the fence, the swing set and everyone in the park stay in front of it)
+  let w = park4(t, { dusk: true, treeX: TX, road: t > T_TRUCK() ? `<g transform="translate(${lerp(-400, 2000, seg(t, T_TRUCK(), T_TRUCK() + 7))},492) scale(.62)">${truck4(0, 0)}</g>` : '' });
   const dark = seg(t, at('c'), at('e')) * .22;
   // kid on the swing, bicycle bell, bird on the lamp
   const sw = Math.sin(t * 2.4) * 22;
@@ -36,8 +37,6 @@ function parkWorld(t, o = {}) {
   // the moth near the lamp (eaten in h)
   const T_EAT = AT('h', .55);
   if (t < T_EAT) w += `<g transform="translate(${1060 + Math.sin(t * 7) * 30},${250 + Math.cos(t * 9) * 20})"><ellipse rx="8" ry="5" fill="#f3e0b5" stroke="#1b1a2a" stroke-width="1.2"/></g>`;
-  // the truck on the road behind the fence
-  if (t > T_TRUCK()) w += truck4(lerp(-400, 2000, seg(t, T_TRUCK(), T_TRUCK() + 7)), 506);
   w += `<rect x="-700" y="-300" width="2700" height="1300" fill="#2a1a50" opacity="${dark}"/>`;
   return w;
 }

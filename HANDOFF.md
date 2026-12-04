@@ -6,7 +6,7 @@
 
 > 给新会话的 Claude：先通读本文件，再开始做下一期。用户（Pang）用中文沟通，**一律用中文回复**；视频本身是**英文、面向美国市场**。
 > EP3（不用睡觉，暂定标题《What If You Never Had to Sleep, But Everyone Else Still Did?》，发布时再定）：剧本 v3 在项目文档 `claude/EP3_never_sleep_script_v3.md`（v3 只把三张 FACT 卡改成场景内演出，台词没变），源码在 `whatif/episodes/never-sleep/`，共用素材 `whatif/lib/ep3.js`（夜空、城市天际线和梦泡泡、鲸鱼公交、卧室、浴室镜子等）。12-04 全片 1080p 预览 v2（11:32，含片尾）在审片台 `projects/ep3-full-v2`，等用户审（v1 还留着，是按剧本 v2 做的全屏 FACT 卡版）。v2 已按剧本 v3 把三处事实改成场景内 FACT TAG（`factTag()` 在 `lib/ep3.js`），全片运动量 PASS（只有第 21 秒低于 5）。用户审 v2 后（12-04）：补嘴（所有角色），1:09 群聊气泡溢出、1:30 书架箱子看不懂两处已改；片段审核（`projects/ep3-clips-v5`）通过后，**全片预览 v3（11:32，含片尾）在审片台 `projects/ep3-full-v3`**，等用户审；全片运动量 PASS（均值 26.8，只有第 21 秒低于 5）。片段渲染工具 `tools/clip.sh chNN 起 止 out.mp4`。配乐 8 首见 `episodes/never-sleep/music/README.md`，发布时简介逐首署名。
-> EP4（看见声音，暂定标题《What If You Could See Every Sound?》）：大纲 v2 在项目文档 `claude/EP4_see_sound_outline_v2.md`，剧本 v1 在 `claude/EP4_see_sound_script_v1.md`（2060 词，约 10 分钟）。源码在 `whatif/episodes/see-sound/`（`voices.json`：本期 BARISTA 用 MOM 的声音、FIREFIGHTER 用 KYLE 的声音），共用素材 `whatif/lib/ep4.js`（咖啡馆、声音形状 sndStar/sndBubble/sndCloud/sndNeedle/sndBlob/sndMorph、SOUND TAG `soundTag()`、地铁站和世界地图、咖啡馆后墙燃气管）。12-04 冷开场样片 v2 在审片台 `ep4-coldopen-v2`；同日做完全片 v1（6 章 + 片尾，11:13，1080p 双语）在审片台 `ep4-full-v1`，等用户审。**v1 没有嘴**（工作目录是加嘴规则之前拷的，做完拉仓库才发现），按第 1 节规则要全片补嘴重建。全片 1fps 运动量均值 25.0，低于 5 的只有第 35 秒；各章单独都达标。拼接脚本 `whatif/tools/assemble_ep4.sh`，审片台记录生成 `whatif/tools/board_ep4.py`。剧本两处台词按配音改过：第 2 章 f 句末加 gets，结尾改成 "So where did it come from?"。以后各章沿用"人说的话 = 带字的泡泡，其他声音 = 形状 + 小拟声词"。
+> EP4（看见声音，暂定标题《What If You Could See Every Sound?》）：大纲 v2 在项目文档 `claude/EP4_see_sound_outline_v2.md`，剧本 v1 在 `claude/EP4_see_sound_script_v1.md`（2060 词，约 10 分钟）。源码在 `whatif/episodes/see-sound/`（`voices.json`：本期 BARISTA 用 MOM 的声音、FIREFIGHTER 用 KYLE 的声音），共用素材 `whatif/lib/ep4.js`（咖啡馆、声音形状 sndStar/sndBubble/sndCloud/sndNeedle/sndBlob/sndMorph、SOUND TAG `soundTag()`、地铁站和世界地图、咖啡馆后墙燃气管）。12-04 冷开场样片 v2 在审片台 `ep4-coldopen-v2`；同日做完全片 v1（`ep4-full-v1`），用户审了 10 条；v2（`ep4-full-v2`，11:09，全员有嘴 + 10 条意见和自查 3 条都改了）在审片台，等用户审。v2 全片运动量均值 25.2，低于 5 的只有第 35 秒。拼接脚本 `whatif/tools/assemble_ep4.sh`，审片台记录生成 `whatif/tools/board_ep4.py`。剧本两处台词按配音改过：第 2 章 f 句末加 gets，结尾改成 "So where did it come from?"。以后各章沿用"人说的话 = 带字的泡泡，其他声音 = 形状 + 小拟声词"。
 > EP5（肚子里的细菌，暂定标题《What If You Could See the Bacteria Inside You?》）：大纲 v1 在项目文档 `claude/EP5_gut_bacteria_outline_v1.md`，剧本 v1 在 `claude/EP5_gut_bacteria_script_v1.md`（2002 词，约 9:50）。源码在 `whatif/episodes/gut-bacteria/`（`eplibs.txt` = ep3 ep4 ep5；`voices.json`：DOCTOR 用 MOM 的声音），共用素材 `whatif/lib/ep5.js`（细菌角色 `bug()`、肠道城 `gutCity()`/天际线 `GB`、卫衣上的圆窗 `bellyWin()`、舷窗转场 `porthole()`、甜甜圈）。细菌不配人声，只用带字泡泡 + `sfx.py` 里新加的叽喳声 `chirps/tinygroan/tinycheer`。12-04 冷开场样片 v1（第 1 章，67 秒，运动量 PASS 均值 30.5，切点自查 0 可疑）在审片台 `ep5-coldopen-v1`，等用户审。配乐见 `episodes/gut-bacteria/music/README.md`。
 > 上一期（HARD-TRUTH，《What If You Grew an Inch Every Time You Told a Hard Truth?》）已完整交付，全部源码在 `whatif/`。EP2（REFLECTION，《What If Your Reflection Did the Opposite?》）源码在 `whatif/episodes/reflection/`，共用素材在 `whatif/lib/ep2.js`。
 
@@ -141,6 +141,10 @@ docs/characters/  固定角色 you 的设定、绘制源码、头像
 - 开工时工作目录要从**最新的**仓库拷：EP4 第 2–6 章是用早上拷的旧工作目录做的，那之后另一个会话加了"所有角色有嘴"的规则和 `mouth.js`，做完全片才发现。长任务中途也 `git pull` 看一眼规则有没有变。
 - 自己截静帧检查时，页面的 SVG 是 1920×1080：浏览器视口要开 1920×1080（`deviceScaleFactor 2/3` 出 1280×720 图），开成 1280×720 只截到左上角三分之二，会误以为构图错了（EP5 第 1 章踩过）。仓库里的 `tools/stills.js` 是对的。
 
+- 用脚本批量替换 shots.js 时，**别在一行中间插 `//` 注释**：EP4 第 6 章两次把注释插在 `S(...);` 后面，同一行后面的 `L('j')`、`L('r')` 被注释掉，那句台词整句消失（cues 的 vo 数从 21 掉到 20 才发现）。每次改完看一眼 `cues.js` 打出的 vo 数和改之前一样。
+- 配音乱码检查：EP4 第 6 章 r 句 "tag." 后面拖了 3.5 秒杂音，转写文字完全对、停顿检测也没报（杂音不是静音），用户听出来的。`vo_check.py` 现在加了"任何一个词在转写里占超过 1.2 秒就不合格"。
+- 审片台素材上限 1 GB（每个 artifact）。全片每版约 270 MB，满了先删**已经没有记录引用**的旧分段（比如被替换掉的分段），别删还在用的。
+- 形状里的拟声词统一用 `lib/ep4.js` 的 `sLab()`：白字深色描边、按形状大小自动缩字号，不会溢出也不会看不清。
 ## 7. 新一期开工清单
 
 1. 拿到用户的剧本、分镜、production prompt（若有新 prompt，以新的为准）。剧本先查：标题承诺是否在前 30 秒兑现（见第 2 节）。
