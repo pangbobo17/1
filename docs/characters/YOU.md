@@ -19,7 +19,7 @@ Source of truth: `docs/characters/you/base.js` + `mouth.js` (load `mouth.js` las
 `normal`, `happy` (∩∩ eyes), `squint`, `worried`, `shock`, `hearts`; with `mouth.js` also `sad` (tear), `angry`, `wink`. `blush: true` adds pink cheeks.
 
 ## Mouth (`mouth`)
-Unset → default for the mood: normal `smile`, happy `grin`, squint `smirk`, worried `wavy`, shock `bigO`, hearts `smile`, sad `frown`, angry `teeth`, wink `tongue` (sleepy `lid > .6` → `flat`).
+Unset → `slit` (a thin closed line) whenever he is silent, whatever the mood; while talking, lip-sync `slit`/`vE`/`vA` from the voice envelope.
 Default: `slit` when silent, lip-sync when talking. Set it to override only when the story needs it: `slit smile flat frown wavy smirk grin laugh O bigO teeth tongue`, or a viseme `vM vA vE vO vU vF vL`. `mouth: false` = no mouth.
 Talking (`talk: true`, set by the engine) → `vM` / `vE` / `vA` from `VOENV` (made by `whatif/tools/vo_env.py`), falling back to a fixed flap.
 Sheets: `you/you_mouth_expr.png`, `you/you_mouth_vis.png`, `you/you_mouth_scene.png`. Episodes made before 2026-12-04 stay mouthless.
