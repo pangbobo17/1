@@ -1,10 +1,11 @@
-// mouth add-on for YOU (2026-12-04, user chose option A: you always has a mouth)
+// mouth add-on (2026-12-04: you always has a mouth; later the same day the user asked for mouths on EVERY character)
 // Load LAST, after base.js / engine.js / episode libs (so it wraps their eyes(), e.g. ep3 sleepy lids). person() then draws a mouth on HERO automatically:
 //   o.mouth = 'smile'|'flat'|'frown'|'wavy'|'smirk'|'grin'|'laugh'|'O'|'bigO'|'teeth'|'tongue'
 //             visemes: 'vM'|'vA'|'vE'|'vO'|'vU'|'vF'|'vL'
-//   o.mouth unset -> a closed slit while silent, lip-sync while talking (user 2026-12-04: only open the mouth when speaking); o.mouth = false -> no mouth (other characters)
+//   o.mouth unset -> silent: a CLOSED mouth shaped by the mood (calm smile, frown, wavy...; never a plain line, never hanging open);
+//                    talking: lip-sync from the voice envelope (closed / half / open). o.mouth = false -> no mouth
 //   extra moods: 'sad' (with tear), 'angry', 'wink'; o.blush = true adds pink cheeks
-const MOOD_MOUTH = { normal:'smile', happy:'grin', squint:'smirk', worried:'wavy', shock:'bigO', hearts:'smile', sad:'frown', angry:'teeth', wink:'tongue' };
+const MOOD_MOUTH = { normal:'smile', happy:'smileW', squint:'smirk', worried:'wavy', shock:'O', hearts:'smile', sad:'frown', angry:'teeth', wink:'smile', closed:'smile', winkL:'smile', winkR:'smile', frown:'frown' };   // silent mouths: all closed except a small O for shock
 const MW = '#fff', MIN = '#c7365a', TNG = '#ff8fab';
 function mouthSVG(k, x, my){
   const o = (d, extra='') => `<path d="${d}" fill="${MIN}" stroke="${MW}" stroke-width="1.5" stroke-linejoin="round"/>${extra}`;
@@ -13,6 +14,7 @@ function mouthSVG(k, x, my){
   let CL='';
   switch(k){
     case 'slit':  return ln(`M${x-3.4},${my+1} L${x+3.4},${my+1}`, 1.8);
+    case 'smileW': return ln(`M${x-5.4},${my-.4} Q${x},${my+5} ${x+5.4},${my-.4}`, 2.4);
     case 'smile': return ln(`M${x-4},${my} Q${x},${my+3.6} ${x+4},${my}`);
     case 'flat':  return ln(`M${x-3.2},${my+.8} L${x+3.2},${my+.8}`);
     case 'frown': return ln(`M${x-4},${my+2.6} Q${x},${my-1.4} ${x+4},${my+2.6}`);
@@ -38,19 +40,21 @@ function mouthSVG(k, x, my){
 // lip-sync by loudness (user chose this 2026-12-04): VOENV = {lineKey: [0|1|2 per 1/30 s]} from tools/vo_env.py
 function talkLevel(who, t){
   if (typeof TL === 'undefined' || !TL.vo) return null;
-  const v = TL.vo.find(v => v.who === who && t >= v.t && t <= v.t + v.d);
+  const v = TL.vo.find(v => (who ? v.who === who : (v.who !== 'hero' && v.who !== 'narr')) && t >= v.t && t <= v.t + v.d);   // no who: whichever other character is speaking
   if (!v) return null;
   const env = (typeof VOENV !== 'undefined') && VOENV[v.k];
   if (env && env.length) return env[Math.min(env.length - 1, Math.max(0, Math.floor((t - v.t) * 30)))];
   return [0, 1, 2, 1, 2, 0, 1][Math.floor((t - v.t) * 10) % 7]; // fallback flap when no envelope
 }
-const TALK_MOUTH = ['slit', 'vE', 'vA'];
+const TALK_MOUTH = [null, 'vE', 'vA'];   // null = closed: the mood's silent mouth
 const EYES_NO_MOUTH = eyes; const OPEN = new Set(['grin','laugh','bigO','vA','vO','vL']);
 eyes = function(o, t, hy){
   const m = o.mood || 'normal', lk = (o.look||0)*3;
-  if (o.mouth === undefined && o.hair === 'beanie') {
-    const lv = o.talk ? talkLevel('hero', t) : null;
-    o = Object.assign({}, o, { mouth: lv != null ? TALK_MOUTH[lv] : 'slit' });
+  if (o.mouth === undefined) {
+    const who = o._who || (o.hair === 'beanie' ? 'hero' : null);
+    const lv = o.talk ? talkLevel(who, t) : null;
+    const rest = o.lid > .6 ? 'smile' : (MOOD_MOUTH[m] || 'smile');
+    o = Object.assign({}, o, { mouth: (lv != null && TALK_MOUTH[lv]) || rest });
   }
   let s = '';
   if (m === 'sad' || m === 'angry' || m === 'wink') {
@@ -66,3 +70,6 @@ eyes = function(o, t, hy){
   if (o.mouth) s += mouthSVG(o.mouth, lk, hy + 9.6);
   return s;
 };
+
+// tell each character's mouth who it is, so it lip-syncs to its own lines
+if (typeof char === 'function') { const CHAR_NO_WHO = char; char = function(who, t, x, inch, extra = {}) { return CHAR_NO_WHO(who, t, x, inch, Object.assign({ _who: who }, extra)); }; }
