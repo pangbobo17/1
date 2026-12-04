@@ -2,6 +2,7 @@
 # tools/build.sh NN  : data -> cues -> mix -> render 1080p30 -> burn bilingual subs -> motion report + contact sheet
 set -e
 n=$1; d=ch$n
+python3 tools/vo_env.py $n || echo 'vo_env failed: you will use the fallback mouth flap'
 python3 tools/gen_data.py $n
 node tools/cues.js $d
 python3 tools/mixch.py $d

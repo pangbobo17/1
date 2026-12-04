@@ -22,7 +22,8 @@
 - 不要在片中加订阅条（用户试过后明确不要）。
 - **片中不放片名卡**（黑底大字标题那种）。YouTube 标题已经有了，冷开场结束直接接正片。
 - **片中不放全屏静态的 FACT 科普卡**（2026-12-04 用户说"影响观感"，所有新做的部分都适用；已经做完的 EP1、EP2 和 EP3 冷开场不回头改）。事实改成场景内动画，做法见第 2 节。
-- **固定主角 you**：见 `docs/characters/YOU.md`（黑色圆头、两只白色椭圆眼、无嘴、黄色毛线帽、橙色卫衣）。每期都用它，不要重新设计。**you 没有嘴**：剧本里不能写刷牙、吐舌头、抿嘴这类要用嘴的动作。
+- **固定主角 you**：见 `docs/characters/YOU.md`（黑色圆头、两只白色椭圆眼、黄色毛线帽、橙色卫衣）。每期都用它，不要重新设计。
+- **you 有嘴（2026-12-04 用户定，方案 A：一直有嘴）**：**之后所有新做的镜头默认都加嘴**；已经做好的旧片段不用管、不回头改。嘴是白色线条，张嘴时内部填红、白色描边；不指定时按表情自动配（normal 微笑、happy 开心张嘴、shock 圆嘴……）。**说话时按配音音量自动开合**（闭嘴 / 半开 / 全开，用 `tools/vo_env.py` 生成的音量包络）。代码在 `whatif/lib/mouth.js`（`docs/characters/you/mouth.js` 是同一份），用法见 `docs/characters/YOU.md` 和项目文档 `claude/you_嘴巴源码.md`。`gen_data.py` 新生成的章节页面会最后加载 `mouth.js`，`build.sh` 会先跑 `vo_env.py`；**已有 `index.html` 的旧章节不受影响**。有嘴以后剧本可以写吃喝、说话、大笑、吐舌头这类动作。
 - 别的频道的参考图只是参考风格，不要照搬其角色。
 - ElevenLabs 密钥：用户已放在本项目文档 **`Eric Api`** 里。开工时用 `project_read` 读出，写到容器 `~/.secrets/elevenlabs_key`（chmod 600），`tts_el.py` 从环境变量 `ELEVEN_API_KEY` 读取。**密钥绝不写进仓库、代码、提交信息或聊天回复。** 项目里读不到时再用 `request_credential`（host `api.elevenlabs.io`，header `xi-api-key`，代码里写 `proxy-injected`）。
 - 提交信息/代码里不要写模型名。
@@ -55,7 +56,7 @@
 
 ```
 whatif/
-  lib/          base.js（人物/背景/道具绘制）, engine.js（时间线调度+计数器+卡片+镜头）, scenes.js（场景库）, ep2.js（EP2 共用：镜子/倒影/同步条/各场景）, ep3.js（EP3 共用）, Fredoka.ttf
+  lib/          base.js（人物/背景/道具绘制）, engine.js（时间线调度+计数器+卡片+镜头）, scenes.js（场景库）, ep2.js（EP2 共用：镜子/倒影/同步条/各场景）, ep3.js（EP3 共用）, mouth.js（you 的嘴，最后加载）, Fredoka.ttf
   tools/        流水线脚本（见第 4 节）
   music.py      程序化配乐（cue: mischief/tender/tense/party；level: intro/groove/busy/break/soft/stop）
   sfx.py        程序化音效库（boink, rboink, whoosh, cardpop, ding, cheer, confetti … 50+ 个）
@@ -71,8 +72,8 @@ docs/characters/  固定角色 you 的设定、绘制源码、头像
 ## 4. 流水线（每一章 chNN）
 
 1. **台词**：`lines_all.json` → `{"chNN": [[key, who, text], ...]}`；`lines_chNN.json` → `[[who, text], ...]`（同顺序）。who ∈ VO/YOU/MOM/DAWSON/MAYA/KYLE（EP2 加了 LADY/BARISTA/BOSS，分别复用 MOM/MAYA/DAWSON 的声音；新角色要在 `tts_el.py` 的 V 和 `engine.js` 的 WMAP/STY 里加）。
-2. **配音**：`python3 tts_el.py lines_chNN.json voNN` → `python3 tools/vo_prep.py NN`（去静音，生成 `voNN/dur.json`）→ **`python3 tools/vo_check.py NN --fix`（必做）**：每句配音转文字和剧本逐字比对、检查句首句尾有没有多余声音、**语速和句中停顿**（每词超过 0.8 秒、或句中空白超过 0.6 秒〔6 词以内的短句〕/1.2 秒〔长句〕都算不合格），不合格自动重生成（最多 3 轮），全部 OK 才能进动画。标 `[WARN 1 word differs]` 的多半是转写听错（"for/four"、"laugh/laughed"），但"slide slide"这种重复要重生成。动画时间轴按**真实配音时长**排。
-3. **数据**：`tools/gen_data.py NN` 生成 `chNN/data.js` 和 `index.html`（会自动带上 `lib/ep2.js`；工作目录里有 `eplibs.txt` 时，再加载里面列的库，EP3 是 `ep3.js`）。
+2. **配音**：`python3 tts_el.py lines_chNN.json voNN` → `python3 tools/vo_prep.py NN`（去静音，生成 `voNN/dur.json`）→ **`python3 tools/vo_check.py NN --fix`（必做）**：每句配音转文字和剧本逐字比对、检查句首句尾有没有多余声音、**语速和句中停顿**（每词超过 0.8 秒、或句中空白超过 0.6 秒〔6 词以内的短句〕/1.2 秒〔长句〕都算不合格），不合格自动重生成（最多 3 轮），全部 OK 才能进动画。标 `[WARN 1 word differs]` 的多半是转写听错（"for/four"、"laugh/laughed"），但"slide slide"这种重复要重生成。动画时间轴按**真实配音时长**排。之后 **`tools/vo_env.py NN`** 生成 `voNN/env.json`（you 对口型用的音量包络，见第 1 节；`build.sh` 会自动跑）。
+3. **数据**：`tools/gen_data.py NN` 生成 `chNN/data.js` 和 `index.html`（会自动带上 `lib/ep2.js`；工作目录里有 `eplibs.txt` 时，再加载里面列的库，EP3 是 `ep3.js`）。新生成的 `index.html` 最后加载 `lib/mouth.js`；有 `voNN/env.json` 时 `data.js` 带上 `VOENV`。
 4. **分镜动画**：写 `chNN/shots.js`。场景函数 `(t, lt, sh) => {world, hero, screen, cam?, blur?}`；时间线用：
    - `S(fn, {cam:[C(z,x,y), C(z,x,y)]})` 新镜头（起止镜头位置，自动插值+推镜+漂移）
    - 句中切镜：`TL.shots.push({ a: 时间, f: 场景函数, cam: [...] })`（场景里的动画必须按台词计时）
@@ -80,7 +81,7 @@ docs/characters/  固定角色 you 的设定、绘制源码、头像
    - `E(±1, dt)` 计数器 ±1 英寸（自动 BOINK 字+音效）；`EB(±1, n, rate)` 连发蒙太奇
    - `X(sfx, dt, opts)` 音效；`MUS(level, cue)` 配乐段落；`END(pad)` 结束
    - 事实：用场景内动画 + FACT TAG（见第 2 节）；旧的全屏卡 `factBig(...)`、`quoteBig(...)` 新做的部分不再用。`pacer(t, t0, 'MONDAY', h0,m0,h1,m1)`
-   - 角色：`hero(t, x, {...})`、`char('mom', t, x, inch, {...})`、`person(o, t)`；`say(t, key, x, y)` 对白气泡
+   - 角色：`hero(t, x, {...})`、`char('mom', t, x, inch, {...})`、`person(o, t)`；`say(t, key, x, y)` 对白气泡。you 的嘴：`{mouth:'laugh'}` 指定嘴型，不写就按表情自动配；新表情 `mood:'sad'|'angry'|'wink'`，腮红 `blush:true`
    - 特写机位用 `CF(x, z, sy, headY)`（EP2 的 ep2.js 里），按头部位置算，不手填坐标
    - 参考 `episodes/reflection/ch01/shots.js`。
 5. **中文字幕**：`chNN/zh.json`（key → 中文）。长句可在 `chNN/en_split.json` 写 `{key:"前半|后半"}`，zh 里同样用 `|` 分段，字幕会拆成两条。
@@ -107,7 +108,7 @@ docs/characters/  固定角色 you 的设定、绘制源码、头像
 - 全片运动量不达标的常见位置：手机屏幕特写、角色静站的镜头、夜景（暗、对比低）、颜色很浅的纯色背景（以前还有全屏 FACT 卡，现在不用了）。解法：镜头推进（engine 里每个镜头默认 +10% 推镜）、加大 cam 起止差、长句中间加切镜、夜景加明显的雨。
 - 旋转的放射光芒：18 条光芒每 20° 一个周期，转速若接近每秒 20° 的整数倍，1fps 采样时图案几乎重合，运动量会测得很低。片尾用每秒 30°（每秒正好错开半个周期）。
 - `while read` 循环里调用 ffmpeg/渲染会吃掉 stdin → 用 `while read -u 3 ...; done 3< file`。
-- 等待函数叫 `Wt()`，不要叫 `W`（和常量冲突）。也不要定义叫 `H`、`shake`、`mix` 的全局（和 base/engine 冲突；片尾页面自己有 `mix`，它不加载 ep2.js）。
+- 等待函数叫 `Wt()`，不要叫 `W`（和常量冲突）。也不要定义叫 `H`、`shake`、`mix`、`P` 的全局（和 base/engine 冲突；片尾页面自己有 `mix`，它不加载 ep2.js）。
 - Pacer 胶囊宽度要随星期名长度变（WEDNESDAY/THURSDAY）。 便利贴同理：用 `ep2.js` 的 `stickyFit()`（宽度按最长一行算，一组用同一个宽度），不要用 scenes.js 里固定 140 宽的 `stickyNote()`。
 - 只改了一章重拼全片后，**全片运动量要重测**：章节变长变短会改变 1fps 的采样点，原来侥幸过关的静止镜头可能掉到 5 以下。
 - 字幕不要挡住特写画面里的关键内容（眼睛、道具）——调 cam。
@@ -129,14 +130,15 @@ docs/characters/  固定角色 you 的设定、绘制源码、头像
 - **云端容器会在回合结束后停掉/重启，后台任务全断**（2026-12-04 凌晨 EP3 排队渲染全丢，耽误了 5 小时）。渲染一律在前台跑：一条命令一章（`tools/build.sh NN`，2 核约 6–9 分钟，命令超时设 10 分钟），不要开后台队列后结束回合。
 - 每章单测过了，拼全片后采样点会错开，又冒出低于 5 的秒。用 `tools/motion_phases.py chNN/video_1080.mp4` 查任意相位下的薄弱段，一次改干净；章节之间的淡出淡入别太长（≤ .3 秒）。运动量是灰度帧差：亮度相近的两个场景切换、深色大块背景上的平移都测得很低；加高对比的运动元素（扫过的车灯光束、漂浮光点 `motes()`），闪烁用平滑渐变，硬切开关会被切点自查报跳变。
 - **多个会话同时改仓库**（2026-12-04 EP3 和 EP4 并行）：提交共用文件（`lib/engine.js`、`tts_el.py`、`tools/*`、`HANDOFF.md`）前先 `git pull`，再在拉下来的版本上改，**不要把自己工作目录里的旧副本整份拷过去**（EP3 会话这样覆盖过一次 EP4 的 `vo_check.py`、`tts_el.py` 和本文件，已合并恢复）。项目文档同理：先 `project_read` 最新版再改。
-- 2026-12-04：第一次申请仓库推送权限（add_repo push）被拦；用户明确说"你自己去操作"后再申请就通过了。被拦时先只改项目文档，并在本文件顶部标注 `HANDOFF.md` 待同步。
+- 2026-12-04：第一次申请仓库推送权限（add_repo push）被拦；用户明确说"你自己去操作"后再申请就通过了。被拦时先只改项目文档，并在本文件顶部标注 `HANDOFF.md` 待同步。（加嘴会话也被拦了一次，用户说"你自己去操作"后通过。被拦时仓库只读克隆仍然可以用。）
+- you 的嘴：头下半部空间小，张大嘴会顶到下巴，所以张嘴类嘴型会让眼睛自动上移 1.6；新加嘴型时也要在中景原尺寸（身高 290）下看一眼清不清楚。
 
 ## 7. 新一期开工清单
 
 1. 拿到用户的剧本、分镜、production prompt（若有新 prompt，以新的为准）。剧本先查：标题承诺是否在前 30 秒兑现（见第 2 节）。
-2. 确认：配乐来源（程序化 vs 免版权曲库）、时长目标、角色表（you 固定）。
+2. 确认：配乐来源（程序化 vs 免版权曲库）、时长目标、角色表（you 固定，**有嘴**）。
 3. 从项目文档 `Eric Api` 读取 ElevenLabs 密钥（见第 1 节）。
 4. 冷开场先做 30 秒样片给用户确认风格 → 通过后做全片。
 5. 每章 build → 看 contact.png 和 cutcheck.png 自查 → 全片拼接 → 全片运动量 → 1080p 双语预览放进审片台。
 6. 用户审片意见 → 记进待改清单 → 用户说"改" → 改（大改先给静态帧）→ 新预览放进审片台 → 用户说"过" → 4K60 + 英文 srt → 接通用片尾 → 分卷交付。
-7. 交付后可提供：标题/简介（不写章节时间戳）/标签、封面提示词（GPT 用，风格参考用户提供的图，人物按 you 的设定写）。
+7. 交付后可提供：标题/简介（不写章节时间戳）/标签、封面提示词（GPT 用，风格参考用户提供的图，人物按 you 的设定写：round glossy black head, two white oval eyes, a simple white cartoon mouth, yellow knit beanie with pom-pom, orange hoodie with white drawstrings, thin black stick limbs）。
