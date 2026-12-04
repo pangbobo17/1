@@ -183,3 +183,31 @@ def bb(name='01_newborn_cry_a',amp=.8,dur=0):
     x,_=_sf.read(p); x=x.mean(1) if x.ndim>1 else x
     if dur and len(x)>int(dur*SR): x=x[:int(dur*SR)]*np.minimum(1,(int(dur*SR)-np.arange(int(dur*SR)))/(.15*SR))
     return x*amp
+# ---- EP8 (blush money) ----
+def kaching(amp=.32):
+    """cash register: a short mechanical 'ka' (drawer) then a bright 'ching' bell"""
+    o=np.zeros(int(1.0*SR))
+    n,t=_t(.06); ka=_bp(R_(31).uniform(-1,1,n),700,3500)*np.exp(-t*60)*1.4
+    n2,t2=_t(.05); ka2=_bp(R_(32).uniform(-1,1,n2),1200,5000)*np.exp(-t2*80)
+    place(o,ka*amp,0); place(o,ka2*amp*.8,.05)
+    d=.9; n,t=_t(d); bell=sum(np.sin(2*np.pi*f*t)*a for f,a in ((2093,1),(3136,.55),(4186,.3),(5274,.18)))
+    bell=bell*(1+.15*np.sin(2*np.pi*7*t))*np.minimum(1,t/.004)*np.exp(-t*4.2)
+    place(o,bell*amp*.45,.11); return o
+def applause(amp=.22,d=2.2,seed=40):
+    """office applause: many soft claps, swelling then fading"""
+    o=np.zeros(int((d+.2)*SR)); r=R_(seed)
+    for k in range(int(d*26)):
+        tt=r.uniform(0,d); e=min(1,tt/.25)*min(1,(d-tt)/.6)
+        place(o,tap(amp*e*r.uniform(.5,1),seed+k)*1.3,tt)
+    return _lp(o,6000)
+def blushwarm(amp=.12):
+    """the blush: a soft warm swell (rising shimmer), under the ka-ching"""
+    d=.7; n,t=_t(d); f=600+500*t/d
+    x=(np.sin(2*np.pi*np.cumsum(f)/SR)+.4*np.sin(2*np.pi*np.cumsum(f*1.5)/SR))*np.sin(np.pi*t/d)**1.5
+    return x*amp*.5
+def phonebuzz(amp=.3):
+    """two short phone vibrations"""
+    o=np.zeros(int(.7*SR))
+    for k in range(2):
+        n,t=_t(.22); place(o,np.sign(np.sin(2*np.pi*170*t))*np.sin(2*np.pi*30*t)**2*_lp(np.ones(n),1)*amp*2.2*np.minimum(1,(.22-t)/.03),k*.3)
+    return _lp(o,1800)
