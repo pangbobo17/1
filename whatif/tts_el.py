@@ -2,6 +2,7 @@ import json,sys,subprocess,os,requests
 V={'VO':'cjVigY5qzO86Huf0OWal','YOU':'TX3LPaxmHKxFdv7VOQHJ','MOM':'hpp4J3VqNfWAUOO0d1Us','DAWSON':'pqHfZKP75CvOlQylNhV4','MAYA':'cgSgspJ2msm6clMCkdW9','KYLE':'N2lVS1w4EtoT3dr4eOWO'}
 V.update({'LADY':V['MOM'],'BARISTA':V['MAYA'],'BOSS':V['DAWSON']})  # EP2 passers-by reuse EP1 voices
 V['CLERK']='EXAVITQu4vr4xnSDxMaL'  # EP3 night-shift clerk (Sarah): tired, low; own voice so she doesn't sound like MOM/MAYA
+if os.path.exists('voices.json'): V.update({k:V[v] for k,v in json.load(open('voices.json')).items()})  # per-episode voice reuse (EP4: BARISTA->MOM, FIREFIGHTER->KYLE)
 SET={'VO':dict(stability=.42,similarity_boost=.8,style=.25,use_speaker_boost=True,speed=.88),
      'CLERK':dict(stability=.55,similarity_boost=.8,style=.15,use_speaker_boost=True,speed=.9)}
 lines=json.load(open(sys.argv[1])); out=sys.argv[2]; os.makedirs(out,exist_ok=True)
