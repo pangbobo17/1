@@ -56,8 +56,26 @@ function sh_remember(t) {
   s += `<g transform="translate(${lerp(1200, 160, seg(t, k0 + .3, k0 + DUR.k))},500)">${person(Object.assign({}, HERO, { x: 0, y: 100, h: 120, walk: t * 7, look: -1, mood: 'worried' }), t)}</g>`;
   return { world: s, noGrade: true };
 }
-// FACT 3 + ten hours gone
+// FACT 3 (v3): back at the café — Maya's and Kyle's dreams float over their heads, each with a little 2 h hourglass
+const HOURGLASS = (s, col = '#ffd23f') => `<g transform="scale(${s})"><rect x="-14" y="-22" width="28" height="5" rx="2" fill="#8a5a3c"/><rect x="-14" y="17" width="28" height="5" rx="2" fill="#8a5a3c"/><path d="M-11,-17 L11,-17 L2,0 L11,17 L-11,17 L-2,0Z" fill="#e9f4ff" stroke="#8a5a3c" stroke-width="2"/><path d="M-6,-12 L6,-12 L1,-2 L-1,-2Z M-8,15 L8,15 L0,6Z" fill="${col}"/></g>`;
+function sh_dreams2h(t) {
+  const l0 = at('l');
+  let w = cafeScene(t, { mayaTurn: 1, look: 0, hero: { mood: 'worried', lookY: -.4 } });
+  [[430, 'whale', l0 + .1], [850, 'school', l0 + .4]].forEach(([x, kind, t0]) => { const k = pop(t, t0, .4); if (!k) return;
+    w += dreamBubble(x, 150 + Math.sin(t * 1.5 + x) * 6, 62 * k, kind, t, 1) + `<g transform="translate(${x + 70},${200}) scale(${k})">${HOURGLASS(1.1)}${label(30, 8, '2 h', 22, 700, '#fff')}</g>`; });
+  w += factTag(640, 70, t, l0 + .9, '2 hours', 'of dreams a night, mostly in REM', 'Sleep Foundation', '#4a90e2');
+  return { world: w };
+}
+// ten hours gone: five empty bubbles over your head, 2 h each
 function sh_tenHours(t) {
+  const m0 = at('m'), gone = seg(t, atw('m', 'gone') - .2, atw('m', 'gone') + .8);
+  let w = cafeScene(t, { mayaTurn: 1, look: 0, hero: { mood: 'worried', lookY: -.5 } });
+  for (let i = 0; i < 5; i++) { const x = 480 + i * 80, y = 150 - Math.abs(i - 2) * -14 + Math.sin(t * 2 + i) * 5, k = pop(t, m0 + i * .18, .3);
+    w += `<g transform="translate(${x},${y - gone * 40}) scale(${k})" opacity="${1 - gone * .7}"><circle r="34" fill="#fff" opacity=".15"/><circle r="34" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="8 6" transform="rotate(${t * 25 + i * 30})"/>${label(0, 8, '2 h', 18, 700, '#fff')}</g>`; }
+  w += `<g transform="translate(640,${300}) scale(${pop(t, atw('m', 'ten hours'), .35)})">${tag('10 HOURS OF DREAMS', 0, 0, '#ff7fb0', 26)}</g>`;
+  return { world: w };
+}
+function sh_tenHoursOld(t) {
   const m0 = at('m');
   let s = `<rect x="-400" y="-300" width="2100" height="1300" fill="#1b1a3a"/>`;
   for (let i = 0; i < 5; i++) { const x = 240 + i * 200, k = pop(t, m0 + i * .2, .3), gone = seg(t, atw('m', 'gone') - .2, atw('m', 'gone') + .6);
@@ -175,8 +193,8 @@ S(sh_turn, { cam: [C(1.3, 540, 330), C(1.4, 540, 320)] }); L('h', .2); L('i', .3
 S(sh_stop, { cam: [C(2.0, 650, 320), C(2.2, 650, 310)] }); L('j', .4);
 MUS('break', 'track:dreamer');
 S(sh_remember, { cam: [C(1.35, 1050, 380), C(1.35, 260, 380)] }); L('k', .3);
-S(sh_remember, {}); M('fact3'); L('l', .3);
-S(sh_tenHours, {}); L('m', .3);
+S(sh_dreams2h, { cam: [C(1.05, 640, 300), C(1.15, 640, 280)] }); M('fact3'); L('l', .3);
+S(sh_tenHours, { cam: [C(1.4, 640, 280), C(1.6, 640, 260)] }); L('m', .3);
 S(sh_stoodUp, { cam: [C(1.4, 640, 300), C(1.6, 640, 260)] }); L('n', .5);
 MUS('soft', 'track:dreamer');
 S(sh_want, { cam: [C(1.3, 700, 400), C(1.45, 720, 390)] }); L('o', .3);
@@ -219,8 +237,7 @@ BANK_GREY = t => seg(t, at('u'), at('u') + 1.6);
 const F3A = at('l') - .1, F3B = at('m');
 CH.overlay = t => {
   let s = '';
-  if (t >= F3A && t < F3B) s += factBig(t, F3A, { big: '2 hours', bigSize: 112, lines: ['On average, people dream for about two', 'hours a night, mostly during REM sleep.'], src: 'Sleep Foundation', col: '#4a90e2' });
   const sh = TL.shots.find(x => t >= x.a && t < x.b) || {};
-  if (!(t >= F3A && t < F3B) && ![sh_remember, sh_tenHours, sh_sheep, sh_pile, sh_fWhale, sh_fSchool, sh_fDog, sh_fGran].includes(sh.f)) { const big = sh.f === sh_grey ? 1 - ioc(seg(t, at('v') + DUR.v * .3, at('v') + DUR.v + .3)) : 0; s += bankCorner(t, { k: 1 - big, bx: 420, by: 220 }); }
+  if (![sh_remember, sh_dreams2h, sh_tenHours, sh_sheep, sh_pile, sh_fWhale, sh_fSchool, sh_fDog, sh_fGran].includes(sh.f)) { const big = sh.f === sh_grey ? 1 - ioc(seg(t, at('v') + DUR.v * .3, at('v') + DUR.v + .3)) : 0; s += bankCorner(t, { k: 1 - big, bx: 420, by: 220 }); }
   return s;
 };

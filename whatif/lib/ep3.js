@@ -487,3 +487,15 @@ function sheep(x, y, s, t, o = {}) {
   g += lie ? `<path d="M1,-1 q3,2 6,0" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>` : `<circle cx="4" cy="-2" r="2.4" fill="#fff"/><circle cx="4.6" cy="-2" r="1.2" fill="#17151f"/>`;
   return g + `</g></g>`;
 }
+// ---- FACT TAG (2026-12-04 rule: no full-screen cards): small capsule pinned in the scene, moves with it ----
+// big: the key number; line: one short line; src: tiny source line under it. Pops in at t0, stays while drawn.
+function factTag(x, y, t, t0, big, line, src, col = '#ff7a3d') {
+  const k = pop(t, t0, .35); if (!k) return '';
+  const bw = Math.max(big.length * 26 + 70, line.length * 9.4 + 40), bob = Math.sin((t - t0) * 2.2) * 4;
+  let g = `<g transform="translate(${x},${y + bob}) scale(${k})" filter="url(#ds)"><rect x="${-bw / 2}" y="-44" width="${bw}" height="88" rx="22" fill="#fff" stroke="#1b1a2a" stroke-width="4"/>`;
+  g += `<rect x="${-bw / 2 + 12}" y="-34" width="52" height="22" rx="11" fill="${col}"/>` + label(-bw / 2 + 38, -18, 'FACT', 13, 700, '#fff');
+  g += label(-bw / 2 + 74, -8, big, 30, 700, col, 'start') + label(0, 28, line, 16, 600, '#3a3550');
+  g += label(0, 62, src, 12, 500, '#e9e3f5') + '</g>';
+  return g;
+}
+const BRAIN = (s, t, half = true) => `<g transform="scale(${s})" opacity=".85"><path d="M0,-30 Q-34,-34 -38,-6 Q-42,22 -14,28 Q-4,32 0,26Z" fill="${half ? '#5b6bb5' : '#ffd23f'}"/><path d="M0,-30 Q34,-34 38,-6 Q42,22 14,28 Q4,32 0,26Z" fill="#ffd23f"/><path d="M-26,-10 q8,-6 14,2 M-24,10 q8,-6 14,2 M26,-10 q-8,-6 -14,2 M24,10 q-8,-6 -14,2" stroke="#1b1a2a" stroke-width="2.5" fill="none" opacity=".5"/>${half ? label(-18, -38 - ((t * 18) % 16), 'z', 16, 700, '#cfe4ff') : ''}<circle cx="20" cy="-22" r="${4 + 2 * Math.sin(t * 6)}" fill="#fff" opacity=".8"/></g>`;

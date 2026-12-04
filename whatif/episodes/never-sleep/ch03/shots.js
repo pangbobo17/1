@@ -158,7 +158,26 @@ function sh_fun(t) {
   return { world: w };
 }
 // ---------- FACT 2 ----------
-function sh_strange(t) { return { world: nightCity(t, { lampX: 520, lightX: 1180 }) + person(hero(t, 640, { mood: 'normal', look: .2, lookY: -.3 }), t) }; }
+function busNight(t) { return busBG(t).replace('fill="#e8e3d3"', 'fill="#4a4a6a"').replace('fill="#2b2f45"', 'fill="#0e1030"') + `<rect x="-400" y="-300" width="2100" height="1300" fill="#0b0d2a" opacity=".2"/>`; }
+// FACT 2 (v3): an old newspaper on the bus seat blows open: 1964, a teen silhouette, a clock that runs up to 264
+function newspaper(x, y, s, t, t0) {
+  const open = ioc(seg(t, t0, t0 + .8)), hrs = Math.round(264 * ioc(seg(t, t0 + .6, t0 + 2.6)));
+  let g = `<g transform="translate(${x},${y}) scale(${s}) rotate(${-6 + Math.sin(t * 3) * 1.5})" filter="url(#ds)">`;
+  g += `<g transform="scale(${lerp(.5, 1, open)},1)"><rect x="-200" y="-130" width="400" height="260" rx="6" fill="#efe6cf"/><path d="M0,-130 V130" stroke="#d6caa8" stroke-width="3"/>`;
+  g += label(-100, -92, 'THE DAILY', 20, 700, '#3a3550') + label(-100, -60, 'JANUARY 1964', 16, 700, '#8a7a5a') + `<rect x="-180" y="-44" width="160" height="5" fill="#bfb393"/>`;
+  for (let i = 0; i < 6; i++) g += `<rect x="-180" y="${-20 + i * 18}" width="${140 + rnd(i) * 20}" height="6" rx="3" fill="#cbbf9e"/>`;
+  g += `<g transform="translate(100,-20)"><circle cx="0" cy="-30" r="26" fill="#3a3550"/><path d="M-36,40 Q-36,0 0,0 Q36,0 36,40Z" fill="#3a3550"/></g>`;   // generic silhouette, not a portrait
+  g += `<g transform="translate(100,90)"><rect x="-80" y="-24" width="160" height="48" rx="10" fill="#1b1a2a"/>${label(0, 12, hrs + ' h', 30, 700, '#ff7a3d')}</g></g>`;
+  return g + '</g>';
+}
+function sh_strange(t) { return { world: busNight(t) + busSeat(640) + person(hero(t, 560, { y: 520, mood: 'normal', look: .6, lookY: .3 }), t) + `<rect x="450" y="470" width="220" height="40" rx="12" fill="#3f7fbf"/><rect x="450" y="505" width="220" height="95" fill="#2f6aa6"/>` + `<g transform="translate(760,466) rotate(-8)"><rect x="-60" y="-14" width="120" height="28" rx="4" fill="#efe6cf"/></g>` }; }
+function sh_paper(t) {
+  const t0 = atw('t', 'In 1964') - .2;
+  let w = busNight(t) + `<rect x="200" y="420" width="900" height="180" rx="20" fill="#3f7fbf"/>` + newspaper(640, 330, 1.05, t, t0);
+  w += factTag(640, 120, t, t0 + 1.2, '264 hours', 'awake for 11 days straight', 'NPR (2024), "Lessons from sleeplessness"', '#7a5cc4');
+  for (let i = 0; i < 8; i++) { const lt = (t * .9 + i / 8) % 1; w += `<path d="M${lerp(-100, 1380, lt)},${200 + i * 50} h60" stroke="#fff" stroke-width="3" opacity="${.25 * Math.sin(lt * Math.PI)}"/>`; }   // draft from the window
+  return { world: w };
+}
 function calendar11(t, t0, x, y, s) {
   let g = `<g transform="translate(${x},${y}) scale(${s})" filter="url(#ds)"><rect x="-260" y="-150" width="520" height="300" rx="20" fill="#fff"/><rect x="-260" y="-150" width="520" height="60" rx="20" fill="#ff5a5a"/>${label(0, -108, '11 DAYS AWAKE', 30, 700, '#fff')}`;
   for (let i = 0; i < 12; i++) { const cx = -200 + (i % 6) * 80, cy = -40 + Math.floor(i / 6) * 100; g += `<rect x="${cx - 32}" y="${cy - 34}" width="64" height="68" rx="10" fill="#f4f1ea"/>` + label(cx, cy + 10, String(i + 1), 26, 700, '#1b1a2a');
@@ -262,8 +281,8 @@ S(sh_people, { cam: [C(1.0, 640, 360), C(1.08, 640, 360)] }); L('q', .3);
 S(sh_hanging, { cam: [C(1.25, 640, 400), C(1.35, 660, 400)] }); L('r', .3);
 S(sh_fun, { cam: [C(1.3, 600, 380), C(1.45, 580, 370)] }); L('s', .45);
 MUS('break', 'track:late_night_radio');
-S(sh_strange, { cam: [C(1.5, 640, 360), C(1.7, 640, 350)] }); L('t', .35);
-TL.shots.push({ a: atw('t', 'In 1964') - .15, f: sh_strange, cam: [C(1.7, 640, 350), C(1.7, 640, 350)] });
+S(sh_strange, { cam: [C(1.4, 620, 380), C(1.6, 660, 370)] }); L('t', .35);
+TL.shots.push({ a: atw('t', 'In 1964') - .15, f: sh_paper, cam: [C(1.05, 620, 320), C(1.3, 660, 300)] });
 TL.shots.push({ a: atw('t', "That's eleven") - .1, f: sh_eleven, cam: [C(1.0, 640, 360), C(1.1, 640, 360)] });
 S(sh_day3, { cam: [C(1.0, 640, 360), C(1.06, 600, 360)] }); L('u', .3);
 S(sh_night4, { cam: [C(1.06, 600, 360), C(1.14, 620, 340)] }); L('v', .35);
@@ -286,8 +305,7 @@ BANK = [[at('a') - .5, 26], [at('x'), 31], [at('ab') - .2, 31], [at('ab') + .4, 
 const F2A = atw('t', 'In 1964') - .15, F2B = atw('t', "That's eleven") - .1;
 CH.overlay = t => {
   let s = '';
-  if (t >= F2A && t < F2B) s += factBig(t, F2A, { big: '264 hours', bigSize: 104, lines: ['In 1964, 17-year-old Randy Gardner', 'stayed awake for 11 days straight.', 'It was a world record.'], src: 'NPR (2024), "Lessons from sleeplessness"', col: '#7a5cc4' });
   const sh = TL.shots.find(x => t >= x.a && t < x.b) || {};
-  if (!(t >= F2A && t < F2B) && ![sh_eleven, sh_day3, sh_night4].includes(sh.f)) { const big = sh.f === sh_bank32 ? 1 : 0; s += bankCorner(t, { k: big ? ioc(seg(t, at('ab') + .6, at('ac'))) : 1, bx: 640, by: 130 }); }
+  if (![sh_eleven, sh_day3, sh_night4, sh_paper].includes(sh.f)) { const big = sh.f === sh_bank32 ? 1 : 0; s += bankCorner(t, { k: big ? ioc(seg(t, at('ab') + .6, at('ac'))) : 1, bx: 640, by: 130 }); }
   return s;
 };

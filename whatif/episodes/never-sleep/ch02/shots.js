@@ -133,7 +133,14 @@ function sea(t, surf = 0) {
   s += `<path d="M-600,560 Q0,520 600,570 T1900,560 L1900,1200 L-600,1200Z" fill="#e9d6a8"/>`;
   return s;
 }
-function sh_sea(t) { return { world: sea(t) + whaleBig(820 + Math.sin(t * .5) * 30, 250, 1.1, t) + dolphin(380 + Math.sin(t * .7) * 40, 420, 1.3, t, { zz: true }) }; }
+function sh_sea(t, lt, sh) {
+  const wx = 820 + Math.sin(t * .5) * 30, dx = 380 + Math.sin(t * .7) * 40, b0 = atw('g', 'Dolphins') - .1;
+  let w = sea(t) + whaleBig(wx, 250, 1.1, t) + dolphin(dx, 420, 1.3, t, { zz: true });
+  const bk = pop(t, b0, .4);
+  if (bk) w += `<g transform="translate(${wx - 20},${120}) scale(${bk})">${BRAIN(1.5, t)}</g><g transform="translate(${dx + 60},${300}) scale(${bk})">${BRAIN(1.2, t)}</g>`;
+  w += factTag(330, 130, t, b0 + .3, 'HALF', 'rest one half of the brain at a time', 'Smithsonian Magazine; UT Marine Science Institute', '#4a90e2');
+  return { world: w };
+}
 function sh_breathe(t) {
   const g0 = atw('g', 'The other half'), k = ioc(seg(t, g0, g0 + 2.2));
   let w = sea(t, 0) + `<rect x="-600" y="-400" width="2500" height="${400 + 60}" fill="#9fd3ff"/><circle cx="1050" cy="-20" r="60" fill="#fff3a8"/>`;
@@ -258,7 +265,7 @@ TL.shots.push({ a: atw('f', 'You build') - .1, f: sh_build, cam: [C(1.3, 760, 40
 TL.shots.push({ a: atw('f', 'There') - .1, f: sh_screw, cam: [C(2.0, 680, 360), C(2.3, 690, 350)] });
 MUS('break', 'track:life_of_riley');
 S(sh_sea, { cam: [C(1.0, 640, 340), C(1.15, 600, 350)] }); X('underwater', 0, { gain: .5 }); L('g', .3);
-M('fact1'); TL.shots.push({ a: atw('g', 'Dolphins') - .15, f: sh_sea, cam: [C(1.0, 640, 340), C(1.0, 640, 340)], fact: true });
+M('fact1'); TL.shots.push({ a: atw('g', 'Dolphins') - .15, f: sh_sea, cam: [C(1.25, 560, 270), C(1.45, 620, 250)] });
 TL.shots.push({ a: atw('g', 'The other half') - .1, f: sh_breathe, cam: [C(1.15, 520, 260), C(1.45, 640, 170)] });
 S(sh_breathe, { cam: [C(1.45, 470, 180), C(1.9, 640, 120)] }); L('h', .1, { dt: -.1 });
 TL.shots.push({ a: atw('h', "You don't") - .1, f: sh_half, cam: [C(2.4, 760, 360), C(2.6, 760, 355)] });
@@ -298,10 +305,9 @@ BANK = [[at('a') - 1, 16], [at('s'), 24]];
 const FACT_A = atw('g', 'Dolphins') - .15, FACT_B = atw('g', 'The other half') - .1;
 CH.overlay = t => {
   let s = '';
-  if (t >= FACT_A && t < FACT_B) s += factBig(t, FACT_A, { big: 'HALF', lines: ['Dolphins and whales rest one half of', 'their brain at a time, so they can', 'keep swimming up to breathe.'], src: 'Smithsonian Magazine; UT Marine Science Institute', col: '#4a90e2' });
   const sh = TL.shots.find(x => t >= x.a && t < x.b) || {};
   const phoneShot = [sh_contacts, sh_send, sh_delivered, sh_thumb].includes(sh.f);
-  if (t >= at('e') - .3 && t < at('s') && !(t >= FACT_A && t < FACT_B) && !phoneShot && ![sh_instr, sh_sea, sh_breathe].includes(sh.f)) s += todoCard(t, TICKS);
-  if (!(t >= FACT_A && t < FACT_B)) { const big = sh.f === sh_bank24 ? 1 - ioc(seg(t, at('w') + DUR.w * .7, at('w') + DUR.w + .2)) : 0; s += bankCorner(t, { k: 1 - big * pop(t, at('w'), .3), bx: 380, by: 300 }); }
+  if (t >= at('e') - .3 && t < at('s') && !phoneShot && ![sh_instr, sh_sea, sh_breathe].includes(sh.f)) s += todoCard(t, TICKS);
+  { const big = sh.f === sh_bank24 ? 1 - ioc(seg(t, at('w') + DUR.w * .7, at('w') + DUR.w + .2)) : 0; s += bankCorner(t, { k: 1 - big * pop(t, at('w'), .3), bx: 380, by: 300 }); }
   return s;
 };
